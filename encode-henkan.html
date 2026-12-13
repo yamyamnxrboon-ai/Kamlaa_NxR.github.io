@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全エンコード変換エディタ（OCR・翻訳・暗号デコード搭載）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/encoding-japanese@2.2.0/encoding.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hiragino Sans', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Inter, "Hiragino Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
+    }
+    .editor-font {
+      font-family: "Noto Sans Mono", "Noto Sans JP", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.65;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter { animation: fadeIn 0.16s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-150">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="file-code-2" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">全エンコード変換エディタ</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" id="totalCountLabel">読み込み中...</p>
+        </div>
+      </div>
+
+      <!-- Desktop Mode Switcher -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg">
+        <button type="button" data-view="editor" class="view-tab px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">エディタ変換</button>
+        <button type="button" data-view="all" class="view-tab px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">全エンコード一覧</button>
+        <button type="button" data-view="ocr" class="view-tab px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">文字判定 (OCR)</button>
+        <button type="button" data-view="translate" class="view-tab px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">多言語翻訳</button>
+        <button type="button" data-view="cipher" class="view-tab px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">暗号→日本語</button>
+      </nav>
+
+      <button type="button" id="themeToggle" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors shrink-0" title="ダーク/ライト切替">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+      </button>
+    </div>
+
+    <!-- Mobile / Tablet Mode Switcher -->
+    <div class="lg:hidden border-t border-slate-100 dark:border-slate-800 px-3 py-1.5 flex items-center gap-1 overflow-x-auto bg-white dark:bg-slate-900">
+      <button type="button" data-view="editor" class="view-tab shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">エディタ変換</button>
+      <button type="button" data-view="all" class="view-tab shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">全一覧</button>
+      <button type="button" data-view="ocr" class="view-tab shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">文字判定(OCR)</button>
+      <button type="button" data-view="translate" class="view-tab shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">翻訳</button>
+      <button type="button" data-view="cipher" class="view-tab shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold transition-colors">暗号→日本語</button>
+    </div>
+
+    <!-- Document Tabs Bar -->
+    <div id="docTabsBar" class="max-w-6xl mx-auto px-3 sm:px-5 flex items-center gap-1 overflow-x-auto border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60">
+      <div id="docTabsList" class="flex items-center"></div>
+      <button type="button" id="addDocTabBtn" class="px-2.5 py-2 text-xs font-medium text-slate-500 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-400 flex items-center gap-1 shrink-0 transition-colors" title="新しいタブを追加">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>追加
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- ==================== VIEW 1: EDITOR CONVERTER ==================== -->
+    <section id="view-editor" class="space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-sm">
+        <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-end">
+          <div class="md:col-span-5 space-y-1">
+            <label class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">① 元のエンコード / 入力形式</label>
+            <button type="button" id="openFromModalBtn" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 hover:border-emerald-500 dark:hover:border-emerald-500 text-left transition-colors">
+              <span id="fromFormatLabel" class="text-xs sm:text-sm font-semibold truncate">Unicode (UTF-8)</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            </button>
+          </div>
+
+          <div class="md:col-span-1 flex justify-center">
+            <button type="button" id="swapFormatsBtn" class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-600 transition-colors" title="元と変換先を入れ替えて逆変換">
+              <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="md:col-span-5 space-y-1">
+            <label class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block">② 変換先エンコード（文字コード・二進数・Base64・記号等すべて選択可）</label>
+            <button type="button" id="openToModalBtn" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border-2 border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-left transition-colors">
+              <span id="toFormatLabel" class="text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-300 truncate">キリル語 (KOI8-R)</span>
+              <i data-lucide="list-filter" class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <span class="text-[11px] text-slate-400 shrink-0 mr-1">よく使う変換先:</span>
+          <div id="quickChips" class="flex items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Dual Editor Panes -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm flex flex-col overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">入力テキスト</span>
+              <span id="inputStats" class="text-[11px] font-mono text-slate-400">0 文字</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <label class="px-2 py-1 rounded text-[11px] font-medium hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer flex items-center gap-1 transition-colors" title="ファイルを開く">
+                <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>開く
+                <input type="file" id="fileOpenInput" class="hidden" />
+              </label>
+              <button type="button" id="pasteBtn" class="px-2 py-1 rounded text-[11px] font-medium hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">貼付</button>
+              <button type="button" id="clearBtn" class="px-2 py-1 rounded text-[11px] font-medium hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">消去</button>
+            </div>
+          </div>
+
+          <div class="flex flex-1 min-h-[210px]">
+            <div id="inputLineNums" class="editor-font select-none w-9 py-3 pr-2 text-right text-xs text-slate-400 bg-slate-50/70 dark:bg-slate-950/40 border-r border-slate-200 dark:border-slate-800 shrink-0">1</div>
+            <textarea id="mainInput" rows="8" placeholder="変換したい文字やコードを入力してください（例: 三十ロイヤリティ）" class="editor-font flex-1 w-full p-3 text-sm sm:text-base bg-white dark:bg-slate-900 focus:outline-none resize-y"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm flex flex-col overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-emerald-50/70 dark:bg-emerald-950/30 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 truncate" id="outputTitle">変換結果</span>
+              <span id="outputStats" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">0 文字</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="chainApplyBtn" class="px-2 py-1 rounded text-[11px] font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-slate-700 dark:text-slate-200 flex items-center gap-1 transition-colors" title="変換結果を入力欄に送ってさらに別のエンコードを重ねる">
+                <i data-lucide="corner-left-up" class="w-3.5 h-3.5"></i>入力へ反映
+              </button>
+              <button type="button" id="copyMainOutBtn" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー
+              </button>
+              <button type="button" id="downloadMainBtn" class="px-2 py-1 rounded text-[11px] font-medium hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 transition-colors" title="テキスト保存">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="mainErrorBox" class="hidden px-3.5 py-2 bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-mono"></div>
+
+          <div class="flex flex-1 min-h-[210px]">
+            <div id="outputLineNums" class="editor-font select-none w-9 py-3 pr-2 text-right text-xs text-slate-400 bg-slate-50/70 dark:bg-slate-950/40 border-r border-slate-200 dark:border-slate-800 shrink-0">1</div>
+            <textarea id="mainOutput" rows="8" readonly placeholder="ここに変換後の結果が表示されます" class="editor-font flex-1 w-full p-3 text-sm sm:text-base bg-white dark:bg-slate-900 focus:outline-none resize-y text-slate-900 dark:text-slate-100"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <details class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm">
+        <summary class="cursor-pointer text-xs font-semibold text-slate-600 dark:text-slate-300 select-none flex items-center justify-between">
+          <span class="flex items-center gap-1.5"><i data-lucide="binary" class="w-3.5 h-3.5 text-emerald-600"></i>内部バイト列 (Hex) を表示</span>
+          <span id="byteCountBadge" class="font-mono text-[11px] text-slate-400">0 バイト</span>
+        </summary>
+        <div id="hexDumpBox" class="mt-2.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-xs break-all text-slate-700 dark:text-slate-300 max-h-36 overflow-y-auto custom-scroll"></div>
+      </details>
+    </section>
+
+    <!-- ==================== VIEW 2: ALL ENCODINGS MATRIX ==================== -->
+    <section id="view-all" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">全エンコード一括変換プレビュー</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">文字コード・二進数・Base系・Webエスケープ・モールス・ハッシュまで全形式をリアルタイム一覧表示します。</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="allSourceFormat" class="px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 max-w-[210px]"></select>
+            <input type="text" id="allSearchInput" placeholder="形式を検索 (例: 二進数, KOI8, Base64...)" class="px-3 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div id="allCatPills" class="flex flex-wrap gap-1.5"></div>
+        <textarea id="allTextInput" rows="2" placeholder="一括変換したい文字を入力..." class="editor-font w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+      <div id="allEncodingsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: OCR (IMAGE / CAMERA / SCREENSHOT) ==================== -->
+    <section id="view-ocr" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-1.5">
+              <i data-lucide="scan-text" class="w-4 h-4 text-emerald-600"></i>画像・カメラ・スクショから文字判定
+            </h2>
+            <select id="ocrLang" class="px-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-medium">
+              <option value="jpn+eng">日本語 + 英語 (推奨)</option>
+              <option value="jpn">日本語のみ</option>
+              <option value="eng">英語 (English)</option>
+              <option value="rus">ロシア語 (Русский)</option>
+              <option value="chi_sim">中国語 簡体字</option>
+              <option value="chi_tra">中国語 繁体字</option>
+              <option value="kor">韓国語 (한국어)</option>
+              <option value="fra">フランス語</option>
+              <option value="deu">ドイツ語</option>
+              <option value="spa">スペイン語</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="px-2.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>画像選択
+              <input type="file" id="ocrFileInput" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="startCameraBtn" class="px-2.5 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>カメラ起動
+            </button>
+            <button type="button" id="pasteImgBtn" class="px-2.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>スクショ貼付
+            </button>
+            <button type="button" id="sampleImgBtn" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>サンプル画像
+            </button>
+          </div>
+
+          <div id="cameraBox" class="hidden space-y-2">
+            <div class="relative rounded-lg overflow-hidden bg-black border border-slate-300 dark:border-slate-700">
+              <video id="cameraVideo" autoplay playsinline class="w-full max-h-60 object-contain"></video>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" id="switchCameraBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">前面/背面切替</button>
+              <div class="flex items-center gap-2">
+                <button type="button" id="captureCameraBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white">撮影して文字判定</button>
+                <button type="button" id="stopCameraBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">停止</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="dropZone" class="rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-4 min-h-[210px] flex flex-col items-center justify-center text-center transition-colors">
+            <div id="dropPlaceholder" class="space-y-1.5 text-slate-500 dark:text-slate-400">
+              <i data-lucide="image-plus" class="w-8 h-8 mx-auto text-slate-400"></i>
+              <p class="text-xs sm:text-sm font-medium">ここに画像をドラッグ＆ドロップ</p>
+              <p class="text-[11px]">スクリーンショットを撮って <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 font-mono">Ctrl+V</kbd> でも貼り付けできます</p>
+            </div>
+            <img id="ocrPreviewImg" alt="OCRプレビュー" class="hidden max-w-full max-h-60 rounded-lg shadow-sm object-contain" />
+          </div>
+
+          <div class="space-y-2">
+            <button type="button" id="runOcrBtn" disabled class="w-full py-2.5 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 dark:disabled:bg-slate-800 disabled:text-slate-500 text-white flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="scan-text" class="w-4 h-4"></i>画像から文字を判定する
+            </button>
+            <div id="ocrProgressWrap" class="hidden space-y-1">
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span id="ocrStatusText">準備中...</span>
+                <span id="ocrPercentText" class="font-mono">0%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div id="ocrProgressBar" class="h-full bg-emerald-600 transition-all duration-150" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold">判定されたテキスト</h2>
+              <span id="ocrConfBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="copyOcrBtn" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">コピー</button>
+              <button type="button" id="clearOcrBtn" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">クリア</button>
+            </div>
+          </div>
+
+          <textarea id="ocrResultText" rows="9" placeholder="画像を読み込んで「画像から文字を判定する」を押すと抽出結果が表示されます。" class="flex-1 w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" id="ocrToEditorBtn" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">エディタ変換へ送る</button>
+            <button type="button" id="ocrToTranslateBtn" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">翻訳する →</button>
+            <button type="button" id="ocrToCipherBtn" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 text-white transition-colors">暗号→日本語へ →</button>
+          </div>
+          <p class="text-[11px] text-slate-400">※ 初回のみ言語認識データを読み込むため数秒かかります。2回目以降は高速に動作します。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MULTI-LANGUAGE TRANSLATOR ==================== -->
+    <section id="view-translate" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-11 gap-2.5 items-center">
+          <div class="md:col-span-5">
+            <label for="trSourceLang" class="text-[11px] font-semibold text-slate-500 block mb-1">翻訳元の言語</label>
+            <select id="trSourceLang" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-medium"></select>
+          </div>
+          <div class="md:col-span-1 flex justify-center md:pt-5">
+            <button type="button" id="trSwapBtn" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors" title="言語を入れ替え">
+              <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="md:col-span-5">
+            <label for="trTargetLang" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block mb-1">翻訳先の言語</label>
+            <select id="trTargetLang" class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border-2 border-emerald-600 font-semibold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">原文 <span id="trDetectedHint" class="text-emerald-600 dark:text-emerald-400 font-normal"></span></span>
+              <span id="trInputCount" class="text-[11px] font-mono text-slate-400">0 文字</span>
+            </div>
+            <textarea id="trInput" rows="7" placeholder="翻訳したい文章を入力（日本語・英語・ロシア語・中国語・韓国語など主要16言語対応）..." class="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-tr-sample="ja" class="tr-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">日本語</button>
+              <button type="button" data-tr-sample="en" class="tr-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">English</button>
+              <button type="button" data-tr-sample="ru" class="tr-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">Русский</button>
+              <button type="button" data-tr-sample="ko" class="tr-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">한국어</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">翻訳結果</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="trSpeakBtn" class="px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1">
+                  <i data-lucide="volume-2" class="w-3 h-3"></i>読上
+                </button>
+                <button type="button" id="trCopyBtn" class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">コピー</button>
+              </div>
+            </div>
+            <div id="trErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300"></div>
+            <textarea id="trOutput" rows="7" readonly placeholder="「翻訳を実行」を押すと結果が表示されます" class="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm text-emerald-800 dark:text-emerald-200 resize-y"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="runTranslateBtn" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 transition-colors">
+            <i data-lucide="languages" class="w-4 h-4"></i>翻訳を実行
+          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" id="trToEditorBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">エディタ変換へ送る →</button>
+            <button type="button" id="trToCipherBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">暗号→日本語へ送る →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: BINARY & CIPHER TO JAPANESE ==================== -->
+    <section id="view-cipher" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">二進数・暗号 ↔ 日本語 変換器</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">二進数（UTF-8 / Shift_JIS）・16進数・Base64/32・URL・Unicode・和文/欧文モールス・ゼロ幅文字・シーザー暗号・KOI8-R/Shift_JIS文字化けを自動判定して日本語へ復元します。</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+            <button type="button" id="cipherModeDec" class="px-3 py-1.5 rounded-md text-xs font-bold transition-colors">暗号・二進数 → 日本語</button>
+            <button type="button" id="cipherModeEnc" class="px-3 py-1.5 rounded-md text-xs font-bold transition-colors">日本語 → 暗号・二進数</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="cipherFormatSelect" class="flex-1 min-w-[220px] px-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 font-semibold"></select>
+          <button type="button" id="cipherAutoBtn" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 transition-colors">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>暗号形式を自動判定して復元
+          </button>
+          <button type="button" id="cipherSwapBtn" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center gap-1 transition-colors">
+            <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>入替
+          </button>
+        </div>
+
+        <div id="cipherAutoBox" class="hidden p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-800 dark:text-emerald-300">自動判定で見つかった復元候補（クリックで適用）</span>
+            <button type="button" id="closeAutoBox" class="text-emerald-700 dark:text-emerald-400 hover:underline">閉じる</button>
+          </div>
+          <div id="cipherAutoList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500" id="cipherInLabel">暗号・二進数入力</span>
+              <button type="button" id="cipherClearBtn" class="text-[11px] text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">クリア</button>
+            </div>
+            <textarea id="cipherInput" rows="6" placeholder="二進数や暗号文を入力..." class="editor-font w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-slate-400">テスト例:</span>
+              <button type="button" data-csample="bin" class="cipher-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">二進数→日本語</button>
+              <button type="button" data-csample="hex" class="cipher-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">16進数→日本語</button>
+              <button type="button" data-csample="b64" class="cipher-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">Base64→日本語</button>
+              <button type="button" data-csample="morse" class="cipher-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">和文モールス</button>
+              <button type="button" data-csample="koi8r" class="cipher-sample px-2 py-0.5 rounded text-[11px] bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50">KOI8-R化け復元</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400" id="cipherOutLabel">日本語変換結果</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="cipherToTranslateBtn" class="px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 hover:bg-indigo-200 transition-colors">翻訳へ送る</button>
+                <button type="button" id="cipherCopyBtn" class="px-2.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">コピー</button>
+              </div>
+            </div>
+            <div id="cipherErrorBox" class="hidden p-2 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-mono"></div>
+            <textarea id="cipherOutput" rows="6" readonly placeholder="ここに変換結果が表示されます" class="editor-font w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 text-sm text-emerald-800 dark:text-emerald-200 resize-y"></textarea>
+          </div>
+        </div>
+
+        <div id="caesarBruteBox" class="hidden p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="text-xs font-bold text-slate-600 dark:text-slate-300">シーザー暗号 全25シフト総当たり結果</div>
+          <div id="caesarBruteList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 editor-font text-xs max-h-44 overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== QUICKEDIT-STYLE ENCODING MODAL ==================== -->
+  <div id="encodingModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md max-h-[86vh] rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
+      <div class="px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 space-y-2.5">
+        <h3 id="modalTitle" class="text-base font-bold text-emerald-600 dark:text-emerald-400">エンコード</h3>
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input type="text" id="modalSearchInput" placeholder="検索 (例: 二進数, Base64, KOI8-R, モールス...)" class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div id="modalCatPills" class="flex flex-wrap gap-1"></div>
+      </div>
+
+      <div id="modalRadioList" class="flex-1 overflow-y-auto custom-scroll px-2 py-2 space-y-0.5"></div>
+
+      <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2 bg-slate-50/50 dark:bg-slate-900">
+        <button type="button" id="modalCancelBtn" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors">キャンセル</button>
+        <button type="button" id="modalOkBtn" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const utf8Enc = new TextEncoder();
+      const utf8Dec = new TextDecoder('utf-8', { fatal: false });
+
+      function showToast(msg, type = 'info') {
+        const box = document.getElementById('toastContainer');
+        const d = document.createElement('div');
+        const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-800 dark:bg-slate-700 text-white';
+        d.className = `toast-enter pointer-events-auto px-3.5 py-2 rounded-lg shadow-lg text-xs font-medium ${cls}`;
+        d.textContent = msg;
+        box.appendChild(d);
+        setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity 0.2s'; setTimeout(() => d.remove(), 200); }, 1900);
+      }
+
+      async function copyText(text) {
+        if (!text) { showToast('コピーするテキストがありません', 'error'); return; }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('コピーしました', 'success');
+            return;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          showToast('コピーしました', 'success');
+        } catch (_) { showToast('コピーに失敗しました', 'error'); }
+      }
+
+      function bytesToHex(bytes, sep = ' ', upper = true) {
+        const arr = [];
+        for (let i = 0; i < bytes.length; i++) {
+          const h = bytes[i].toString(16).padStart(2, '0');
+          arr.push(upper ? h.toUpperCase() : h);
+        }
+        return arr.join(sep);
+      }
+      function hexToBytes(hexStr) {
+        const clean = hexStr.replace(/0x/gi, '').replace(/[^0-9a-fA-F]/g, '');
+        if (!clean.length || clean.length % 2 !== 0) throw new Error('16進数の文字数が奇数です');
+        const out = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+        return out;
+      }
+      function bytesToBin(bytes) { return Array.from(bytes).map(x => x.toString(2).padStart(8, '0')).join(' '); }
+      function binToBytes(str) {
+        const c = str.replace(/[^01]/g, '');
+        if (!c.length || c.length % 8 !== 0) throw new Error('二進数のビット数が8の倍数ではありません');
+        const u = new Uint8Array(c.length / 8);
+        for (let i = 0; i < u.length; i++) u[i] = parseInt(c.slice(i * 8, i * 8 + 8), 2);
+        return u;
+      }
+
+      // =========================================================================
+      // 1. BINARY-TO-TEXT CODECS
+      // =========================================================================
+      function b64Enc(bytes) { let bin = ''; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin); }
+      function b64Dec(str) { const bin = atob(str.replace(/\s+/g, '')); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+      function b32Enc(bytes, alpha) {
+        let bits = 0, val = 0, out = '';
+        for (let i = 0; i < bytes.length; i++) { val = (val << 8) | bytes[i]; bits += 8; while (bits >= 5) { out += alpha[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+        if (bits > 0) out += alpha[(val << (5 - bits)) & 31];
+        while (out.length % 8 !== 0) out += '=';
+        return out;
+      }
+      function b32Dec(str, alpha) {
+        const clean = str.toUpperCase().replace(/[\s=]+/g, '');
+        let bits = 0, val = 0; const out = [];
+        for (let i = 0; i < clean.length; i++) {
+          const idx = alpha.indexOf(clean[i]); if (idx === -1) throw new Error(`Base32不正な文字: ${clean[i]}`);
+          val = (val << 5) | idx; bits += 5;
+          if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+        }
+        return new Uint8Array(out);
+      }
+      const B58_ALPHA = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+      function b58Enc(bytes) {
+        if (!bytes.length) return '';
+        const digits = [0];
+        for (let i = 0; i < bytes.length; i++) {
+          let carry = bytes[i];
+          for (let j = 0; j < digits.length; j++) { carry += digits[j] << 8; digits[j] = carry % 58; carry = (carry / 58) | 0; }
+          while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+        }
+        let res = '';
+        for (let i = 0; i < bytes.length && bytes[i] === 0; i++) res += '1';
+        for (let i = digits.length - 1; i >= 0; i--) res += B58_ALPHA[digits[i]];
+        return res;
+      }
+      function b58Dec(str) {
+        const clean = str.trim(); if (!clean) return new Uint8Array(0);
+        const bytes = [0];
+        for (let i = 0; i < clean.length; i++) {
+          const v = B58_ALPHA.indexOf(clean[i]); if (v === -1) throw new Error(`Base58不正な文字: ${clean[i]}`);
+          let carry = v;
+          for (let j = 0; j < bytes.length; j++) { carry += bytes[j] * 58; bytes[j] = carry & 0xff; carry >>= 8; }
+          while (carry > 0) { bytes.push(carry & 0xff); carry >>= 8; }
+        }
+        const out = [];
+        for (let i = 0; i < clean.length && clean[i] === '1'; i++) out.push(0);
+        for (let i = bytes.length - 1; i >= 0; i--) out.push(bytes[i]);
+        return new Uint8Array(out);
+      }
+      function a85Enc(bytes) {
+        if (!bytes.length) return '<~~>';
+        let out = '<~';
+        for (let i = 0; i < bytes.length; i += 4) {
+          const rem = Math.min(4, bytes.length - i);
+          let val = 0; for (let j = 0; j < 4; j++) val = val * 256 + (j < rem ? bytes[i + j] : 0);
+          if (rem === 4 && val === 0) { out += 'z'; continue; }
+          const ch = new Array(5); for (let j = 4; j >= 0; j--) { ch[j] = String.fromCharCode((val % 85) + 33); val = Math.floor(val / 85); }
+          out += ch.slice(0, rem + 1).join('');
+        }
+        return out + '~>';
+      }
+      function a85Dec(str) {
+        let s = str.trim(); if (s.startsWith('<~')) s = s.slice(2); if (s.endsWith('~>')) s = s.slice(0, -2); s = s.replace(/\s+/g, '');
+        const out = []; let grp = [];
+        for (let i = 0; i < s.length; i++) {
+          if (s[i] === 'z' && grp.length === 0) { out.push(0, 0, 0, 0); continue; }
+          const code = s.charCodeAt(i) - 33; if (code < 0 || code > 84) throw new Error(`Ascii85不正な文字: ${s[i]}`);
+          grp.push(code);
+          if (grp.length === 5) { let v = 0; for (let j = 0; j < 5; j++) v = v * 85 + grp[j]; out.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255); grp = []; }
+        }
+        if (grp.length > 0) {
+          if (grp.length === 1) throw new Error('Ascii85末尾が不正です');
+          const orig = grp.length; while (grp.length < 5) grp.push(84);
+          let v = 0; for (let j = 0; j < 5; j++) v = v * 85 + grp[j];
+          const tmp = [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255];
+          for (let j = 0; j < orig - 1; j++) out.push(tmp[j]);
+        }
+        return new Uint8Array(out);
+      }
+      const Z85_ALPHA = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#';
+      function z85Enc(bytes) {
+        const pad = (4 - (bytes.length % 4)) % 4; const buf = new Uint8Array(bytes.length + pad); buf.set(bytes);
+        let out = '';
+        for (let i = 0; i < buf.length; i += 4) {
+          let v = ((buf[i] * 16777216) + (buf[i + 1] << 16) + (buf[i + 2] << 8) + buf[i + 3]);
+          const ch = new Array(5); for (let j = 4; j >= 0; j--) { ch[j] = Z85_ALPHA[v % 85]; v = Math.floor(v / 85); }
+          out += ch.join('');
+        }
+        return pad ? out.slice(0, out.length - pad) : out;
+      }
+      function z85Dec(str) {
+        const s = str.replace(/\s+/g, ''); if (!s.length) return new Uint8Array(0);
+        const pad = (5 - (s.length % 5)) % 5; const padded = s + '#'.repeat(pad); const out = [];
+        for (let i = 0; i < padded.length; i += 5) {
+          let v = 0; for (let j = 0; j < 5; j++) { const idx = Z85_ALPHA.indexOf(padded[i + j]); if (idx === -1) throw new Error(`Z85不正な文字: ${padded[i + j]}`); v = v * 85 + idx; }
+          out.push((v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255);
+        }
+        return new Uint8Array(pad ? out.slice(0, out.length - pad) : out);
+      }
+      function qpEnc(bytes) {
+        let out = '', len = 0;
+        for (let i = 0; i < bytes.length; i++) {
+          const b = bytes[i];
+          const tok = ((b >= 33 && b <= 60) || (b >= 62 && b <= 126) || b === 32 || b === 9) ? String.fromCharCode(b) : '=' + b.toString(16).toUpperCase().padStart(2, '0');
+          if (len + tok.length > 75) { out += '=\r\n'; len = 0; }
+          out += tok; len += tok.length;
+        }
+        return out;
+      }
+      function qpDec(str) {
+        const s = str.replace(/=\r?\n/g, ''); const out = [];
+        for (let i = 0; i < s.length; i++) {
+          if (s[i] === '=' && i + 2 < s.length && /^[0-9A-Fa-f]{2}$/.test(s.slice(i + 1, i + 3))) { out.push(parseInt(s.slice(i + 1, i + 3), 16)); i += 2; }
+          else out.push(s.charCodeAt(i) & 0xff);
+        }
+        return new Uint8Array(out);
+      }
+      function uuEnc(bytes) {
+        const c = (v) => String.fromCharCode((v & 63) === 0 ? 96 : (v & 63) + 32);
+        const lines = ['begin 644 data.bin'];
+        for (let i = 0; i < bytes.length; i += 45) {
+          const ch = bytes.slice(i, i + 45); let line = c(ch.length);
+          for (let j = 0; j < ch.length; j += 3) {
+            const b0 = ch[j] || 0, b1 = ch[j + 1] || 0, b2 = ch[j + 2] || 0;
+            line += c(b0 >> 2) + c(((b0 & 3) << 4) | (b1 >> 4)) + c(((b1 & 15) << 2) | (b2 >> 6)) + c(b2 & 63);
+          }
+          lines.push(line);
+        }
+        lines.push('`', 'end');
+        return lines.join('\n');
+      }
+      function uuDec(str) {
+        const lines = str.split(/\r?\n/); const out = []; const d = (ch) => (ch.charCodeAt(0) - 32) & 63;
+        for (const line of lines) {
+          if (!line || line.startsWith('begin ') || line === 'end' || line === '`') continue;
+          const len = d(line[0]); if (len === 0) break; let cnt = 0;
+          for (let i = 1; i + 3 < line.length && cnt < len; i += 4) {
+            const c0 = d(line[i]), c1 = d(line[i + 1]), c2 = d(line[i + 2]), c3 = d(line[i + 3]);
+            if (cnt++ < len) out.push((c0 << 2) | (c1 >> 4));
+            if (cnt++ < len) out.push(((c1 & 15) << 4) | (c2 >> 2));
+            if (cnt++ < len) out.push(((c2 & 3) << 6) | c3);
+          }
+        }
+        return new Uint8Array(out);
+      }
+
+      // =========================================================================
+      // 2. WEB, PUNYCODE, MORSE, CIPHERS & HASHES
+      // =========================================================================
+      const punycode = (function () {
+        const base = 36, tMin = 1, tMax = 26, skew = 38, damp = 700, initBias = 72, initN = 128;
+        function adapt(delta, num, first) {
+          delta = first ? Math.floor(delta / damp) : delta >> 1; delta += Math.floor(delta / num); let k = 0;
+          while (delta > ((base - tMin) * tMax) >> 1) { delta = Math.floor(delta / (base - tMin)); k += base; }
+          return Math.floor(k + (base - tMin + 1) * delta / (delta + skew));
+        }
+        const d2b = (d) => d + 22 + 75 * (d < 26 ? 1 : 0);
+        const b2d = (cp) => (cp - 48 < 10 ? cp - 22 : cp - 65 < 26 ? cp - 65 : cp - 97 < 26 ? cp - 97 : base);
+        function encLabel(input) {
+          const cps = Array.from(input).map(c => c.codePointAt(0)); const out = [];
+          for (const cp of cps) if (cp < 0x80) out.push(String.fromCharCode(cp));
+          const bLen = out.length; let handled = bLen; if (bLen > 0) out.push('-');
+          let n = initN, delta = 0, bias = initBias;
+          while (handled < cps.length) {
+            let m = 0x7fffffff; for (const cp of cps) if (cp >= n && cp < m) m = cp;
+            delta += (m - n) * (handled + 1); n = m;
+            for (const cp of cps) {
+              if (cp < n) delta++;
+              if (cp === n) {
+                let q = delta;
+                for (let k = base; ; k += base) {
+                  const t = k <= bias ? tMin : (k >= bias + tMax ? tMax : k - bias); if (q < t) break;
+                  out.push(String.fromCharCode(d2b(t + ((q - t) % (base - t))))); q = Math.floor((q - t) / (base - t));
+                }
+                out.push(String.fromCharCode(d2b(q))); bias = adapt(delta, handled + 1, handled === bLen); delta = 0; handled++;
+              }
+            }
+            delta++; n++;
+          }
+          return out.join('');
+        }
+        function decLabel(input) {
+          const out = []; let basic = input.lastIndexOf('-'); if (basic < 0) basic = 0;
+          for (let j = 0; j < basic; j++) out.push(input.charCodeAt(j));
+          let n = initN, i = 0, bias = initBias;
+          for (let idx = basic > 0 ? basic + 1 : 0; idx < input.length; ) {
+            const oldi = i; let w = 1;
+            for (let k = base; ; k += base) {
+              if (idx >= input.length) throw new Error('Punycode形式が不正です');
+              const d = b2d(input.charCodeAt(idx++)); if (d >= base) throw new Error('Punycode不正な文字です');
+              i += d * w; const t = k <= bias ? tMin : (k >= bias + tMax ? tMax : k - bias); if (d < t) break; w *= (base - t);
+            }
+            const len = out.length + 1; bias = adapt(i - oldi, len, oldi === 0); n += Math.floor(i / len); i %= len; out.splice(i++, 0, n);
+          }
+          return String.fromCodePoint(...out);
+        }
+        return {
+          toASCII: (s) => s.split('.').map(p => /[^\x00-\x7F]/.test(p) ? 'xn--' + encLabel(p) : p).join('.'),
+          toUnicode: (s) => s.split('.').map(p => p.toLowerCase().startsWith('xn--') ? decLabel(p.slice(4)) : p).join('.'),
+        };
+      })();
+
+      const MORSE_EN = {
+        A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',
+        P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+        '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',
+        '.':'.-.-.-',',':'--..--','?':'..--..','!':'-.-.--','/':'-..-.','-':'-....-','@':'.--.-.'
+      };
+      const MORSE_EN_REV = Object.fromEntries(Object.entries(MORSE_EN).map(([k, v]) => [v, k]));
+
+      const MORSE_JA = {
+        'イ':'.-','ロ':'.-.-','ハ':'-...','ニ':'-.-.','ホ':'-..','ヘ':'.','ト':'..-..','チ':'..-.','リ':'--.','ヌ':'....',
+        'ル':'-.--.','ヲ':'.---','ワ':'-.-','カ':'.-..','ヨ':'--','タ':'-.','レ':'---','ソ':'---.','ツ':'.--.','ネ':'--.-',
+        'ナ':'.-.','ラ':'...','ム':'-','ウ':'..-','ヰ':'.-..-','ノ':'..--','オ':'.-...','ク':'...-','ヤ':'.--','マ':'-..-',
+        'ケ':'-.--','フ':'--..','コ':'----','エ':'-.---','テ':'.-.--','ア':'--.--','サ':'-.-.-','キ':'-.-..','ユ':'-..--',
+        'メ':'-...-','ミ':'..-.-','シ':'--.-.','ヱ':'.--..','ヒ':'--..-','モ':'-..-.','セ':'.---.','ス':'---.-','ン':'.-.-.',
+        '゛':'..','゜':'..--.','ー':'.--.-','、':'.-.-.-','。':'.-.-..'
+      };
+      const MORSE_JA_REV = Object.fromEntries(Object.entries(MORSE_JA).map(([k, v]) => [v, k]));
+      function decompKana(str) {
+        const dak = 'ガギグゲゴザジズゼゾダヂヅデドバビブベボヴ', bD = 'カキクケコサシスセソタチツテトハヒフヘホウ';
+        const han = 'パピプペポ', bH = 'ハヒフヘホ', sm = 'ァィゥェォッャュョヮ', lg = 'アイウエオツヤユヨワ';
+        let r = '';
+        for (const ch of str.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))) {
+          let i;
+          if ((i = dak.indexOf(ch)) !== -1) r += bD[i] + '゛';
+          else if ((i = han.indexOf(ch)) !== -1) r += bH[i] + '゜';
+          else if ((i = sm.indexOf(ch)) !== -1) r += lg[i];
+          else r += ch;
+        }
+        return r;
+      }
+      function compKana(str) {
+        const dak = 'ガギグゲゴザジズゼゾダヂヅデドバビブベボヴ', bD = 'カキクケコサシスセソタチツテトハヒフヘホウ';
+        const han = 'パピプペポ', bH = 'ハヒフヘホ';
+        let out = '';
+        for (let i = 0; i < str.length; i++) {
+          const ch = str[i], nx = str[i + 1];
+          if (nx === '゛' && bD.includes(ch)) { out += dak[bD.indexOf(ch)]; i++; }
+          else if (nx === '゜' && bH.includes(ch)) { out += han[bH.indexOf(ch)]; i++; }
+          else out += ch;
+        }
+        return out;
+      }
+
+      const NATO_MAP = {
+        A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',
+        K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',
+        U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu',
+        '0':'Zero','1':'One','2':'Two','3':'Three','4':'Four','5':'Five','6':'Six','7':'Seven','8':'Eight','9':'Nine'
+      };
+      const NATO_REV = Object.fromEntries(Object.entries(NATO_MAP).map(([k, v]) => [v.toLowerCase(), k]));
+
+      const BRAILLE_MAP = {
+        a:'⠁',b:'⠃',c:'⠉',d:'⠙',e:'⠑',f:'⠋',g:'⠛',h:'⠓',i:'⠊',j:'⠚',k:'⠅',l:'⠇',m:'⠍',n:'⠝',o:'⠕',
+        p:'⠏',q:'⠟',r:'⠗',s:'⠎',t:'⠞',u:'⠥',v:'⠧',w:'⠺',x:'⠭',y:'⠽',z:'⠵',' ':'⠀',',':'⠂','.':'⠲','!':'⠖','?':'⠦','-':'⠤',
+        '1':'⠼⠁','2':'⠼⠃','3':'⠼⠉','4':'⠼⠙','5':'⠼⠑','6':'⠼⠋','7':'⠼⠛','8':'⠼⠓','9':'⠼⠊','0':'⠼⠚'
+      };
+      const BRAILLE_REV = {
+        '⠁':'a','⠃':'b','⠉':'c','⠙':'d','⠑':'e','⠋':'f','⠛':'g','⠓':'h','⠊':'i','⠚':'j','⠅':'k','⠇':'l','⠍':'m','⠝':'n','⠕':'o',
+        '⠏':'p','⠟':'q','⠗':'r','⠎':'s','⠞':'t','⠥':'u','⠧':'v','⠺':'w','⠭':'x','⠽':'y','⠵':'z','⠀':' ','⠂':',','⠲':'.','⠖':'!','⠦':'?','⠤':'-'
+      };
+      const BRAILLE_NUM = { '⠁':'1','⠃':'2','⠉':'3','⠙':'4','⠑':'5','⠋':'6','⠛':'7','⠓':'8','⠊':'9','⠚':'0' };
+
+      function md5Hex(bytes) {
+        const rotl = (x, n) => (x << n) | (x >>> (32 - n)); const add = (a, b) => (a + b) | 0;
+        const s = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+        const K = new Uint32Array(64); for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296);
+        const bitLen = bytes.length * 8; const padLen = ((56 - (bytes.length + 1) % 64) + 64) % 64;
+        const padded = new Uint8Array(bytes.length + 1 + padLen + 8); padded.set(bytes); padded[bytes.length] = 0x80;
+        const dv = new DataView(padded.buffer); dv.setUint32(padded.length - 8, bitLen >>> 0, true); dv.setUint32(padded.length - 4, Math.floor(bitLen / 4294967296) >>> 0, true);
+        let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+        for (let i = 0; i < padded.length; i += 64) {
+          const M = new Uint32Array(16); for (let j = 0; j < 16; j++) M[j] = dv.getUint32(i + j * 4, true);
+          let A = a0, B = b0, C = c0, D = d0;
+          for (let j = 0; j < 64; j++) {
+            let F, g;
+            if (j < 16) { F = (B & C) | ((~B) & D); g = j; }
+            else if (j < 32) { F = (D & B) | ((~D) & C); g = (5 * j + 1) % 16; }
+            else if (j < 48) { F = B ^ C ^ D; g = (3 * j + 5) % 16; }
+            else { F = C ^ (B | (~D)); g = (7 * j) % 16; }
+            const tmp = D; D = C; C = B; B = add(B, rotl(add(add(A, F), add(K[j], M[g])), s[j])); A = tmp;
+          }
+          a0 = add(a0, A); b0 = add(b0, B); c0 = add(c0, C); d0 = add(d0, D);
+        }
+        const out = new Uint8Array(16), odv = new DataView(out.buffer);
+        odv.setUint32(0, a0, true); odv.setUint32(4, b0, true); odv.setUint32(8, c0, true); odv.setUint32(12, d0, true);
+        return bytesToHex(out, '', false);
+      }
+      const CRC32_T = (function () {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1); t[i] = c >>> 0; }
+        return t;
+      })();
+      function crc32Hex(bytes) { let crc = 0xffffffff; for (let i = 0; i < bytes.length; i++) crc = CRC32_T[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8); return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0'); }
+      function adler32Hex(bytes) { let a = 1, b = 0; for (let i = 0; i < bytes.length; i++) { a = (a + bytes[i]) % 65521; b = (b + a) % 65521; } return (((b << 16) | a) >>> 0).toString(16).padStart(8, '0'); }
+      async function webHash(algo, bytes) { if (!window.crypto || !crypto.subtle) throw new Error('Web Crypto APIが利用できません'); return bytesToHex(new Uint8Array(await crypto.subtle.digest(algo, bytes)), '', false); }
+
+      // =========================================================================
+      // 3. CHARACTER ENCODING HELPERS
+      // =========================================================================
+      const sbRevCache = new Map();
+      function getSbRevMap(label) {
+        if (sbRevCache.has(label)) return sbRevCache.get(label);
+        const dec = new TextDecoder(label); const map = new Map(); const b = new Uint8Array(1);
+        for (let i = 0; i < 256; i++) { b[0] = i; const ch = dec.decode(b); if (ch && ch !== '\uFFFD' && !map.has(ch)) map.set(ch, i); }
+        sbRevCache.set(label, map); return map;
+      }
+      function encodeCharset(str, csId) {
+        if (csId === 'utf-8') return utf8Enc.encode(str);
+        if (csId === 'utf-16le' || csId === 'utf-16be') {
+          const le = csId === 'utf-16le'; const out = new Uint8Array(str.length * 2), dv = new DataView(out.buffer);
+          for (let i = 0; i < str.length; i++) dv.setUint16(i * 2, str.charCodeAt(i), le); return out;
+        }
+        if (csId === 'utf-32le' || csId === 'utf-32be') {
+          const le = csId === 'utf-32le'; const cps = Array.from(str).map(c => c.codePointAt(0));
+          const out = new Uint8Array(cps.length * 4), dv = new DataView(out.buffer);
+          for (let i = 0; i < cps.length; i++) dv.setUint32(i * 4, cps[i], le); return out;
+        }
+        if ((csId === 'shift_jis' || csId === 'euc-jp' || csId === 'iso-2022-jp') && window.Encoding) {
+          const tgt = csId === 'shift_jis' ? 'SJIS' : (csId === 'euc-jp' ? 'EUCJP' : 'JIS');
+          return new Uint8Array(window.Encoding.convert(window.Encoding.stringToCode(str), { to: tgt, from: 'UNICODE' }));
+        }
+        const map = getSbRevMap(csId); const out = [];
+        for (const ch of str) out.push(map.has(ch) ? map.get(ch) : 0x3f);
+        return new Uint8Array(out);
+      }
+      function decodeCharset(bytes, csId) {
+        const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+        if (csId === 'utf-32le' || csId === 'utf-32be') {
+          const le = csId === 'utf-32le'; const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); const cps = [];
+          for (let i = 0; i + 3 < u8.byteLength; i += 4) { const cp = dv.getUint32(i, le); cps.push(cp <= 0x10ffff ? cp : 0xfffd); }
+          return String.fromCodePoint(...cps);
+        }
+        if ((csId === 'shift_jis' || csId === 'euc-jp' || csId === 'iso-2022-jp') && window.Encoding) {
+          const src = csId === 'shift_jis' ? 'SJIS' : (csId === 'euc-jp' ? 'EUCJP' : 'JIS');
+          return window.Encoding.codeToString(window.Encoding.convert(Array.from(u8), { to: 'UNICODE', from: src }));
+        }
+        return new TextDecoder(csId, { fatal: false }).decode(u8);
+      }
+
+      // =========================================================================
+      // 4. UNIFIED 80-FORMAT REGISTRY
+      // =========================================================================
+      const CATEGORIES = [
+        { id: 'all', name: 'すべて' },
+        { id: 'charset', name: '文字コード' },
+        { id: 'binary', name: '二進数・進数・Base系' },
+        { id: 'web', name: 'Web・エスケープ' },
+        { id: 'cipher', name: 'モールス・暗号・記号' },
+        { id: 'hash', name: 'ハッシュ' },
+      ];
+
+      const RAW_CHARSETS = [
+        { id: 'utf-8', label: 'Unicode (UTF-8)', canSource: true },
+        { id: 'utf-16le', label: 'Unicode (UTF-16LE)', canSource: true },
+        { id: 'utf-16be', label: 'Unicode (UTF-16BE)', canSource: true },
+        { id: 'utf-32le', label: 'Unicode (UTF-32LE)', canSource: true },
+        { id: 'utf-32be', label: 'Unicode (UTF-32BE)', canSource: true },
+        { id: 'shift_jis', label: '日本語 (Shift_JIS)', canSource: true },
+        { id: 'euc-jp', label: '日本語 (EUC-JP)', canSource: true },
+        { id: 'iso-2022-jp', label: '日本語 (ISO-2022-JP)', canSource: true },
+        { id: 'iso-8859-6', label: 'アラビア語 (ISO-8859-6)', canSource: true },
+        { id: 'windows-1256', label: 'アラビア語 (windows-1256)', canSource: true },
+        { id: 'iso-8859-4', label: 'バルト語 (ISO-8859-4)', canSource: true },
+        { id: 'iso-8859-13', label: 'バルト語 (ISO-8859-13)', canSource: true },
+        { id: 'windows-1257', label: 'バルト語 (windows-1257)', canSource: true },
+        { id: 'iso-8859-14', label: 'ケルト語 (ISO-8859-14)', canSource: true },
+        { id: 'ibm866', label: 'キリル語 (IBM866)', canSource: true },
+        { id: 'iso-8859-5', label: 'キリル語 (ISO-8859-5)', canSource: true },
+        { id: 'koi8-r', label: 'キリル語 (KOI8-R)', canSource: true },
+        { id: 'koi8-u', label: 'キリル語 (KOI8-U)', canSource: true },
+        { id: 'windows-1251', label: 'キリル語 (windows-1251)', canSource: true },
+        { id: 'x-mac-cyrillic', label: 'キリル語 (x-mac-cyrillic)', canSource: true },
+        { id: 'windows-1250', label: '中央ヨーロッパ語圏 (windows-1250)', canSource: true },
+        { id: 'iso-8859-2', label: '東ヨーロッパ語圏 (ISO-8859-2)', canSource: true },
+        { id: 'iso-8859-3', label: '南ヨーロッパ語圏 (ISO-8859-3)', canSource: true },
+        { id: 'iso-8859-10', label: '北欧語圏 (ISO-8859-10)', canSource: true },
+        { id: 'iso-8859-16', label: 'ルーマニア語 (ISO-8859-16)', canSource: true },
+        { id: 'windows-1252', label: '西ヨーロッパ語圏 (windows-1252)', canSource: true },
+        { id: 'iso-8859-15', label: '西ヨーロッパ語圏 (ISO-8859-15)', canSource: true },
+        { id: 'macintosh', label: '西ヨーロッパ語圏 (MacRoman)', canSource: true },
+        { id: 'iso-8859-7', label: 'ギリシャ語 (ISO-8859-7)', canSource: true },
+        { id: 'windows-1253', label: 'ギリシャ語 (windows-1253)', canSource: true },
+        { id: 'iso-8859-8', label: 'ヘブライ語 (ISO-8859-8)', canSource: true },
+        { id: 'iso-8859-8-i', label: 'ヘブライ語 (ISO-8859-8-I)', canSource: true },
+        { id: 'windows-1255', label: 'ヘブライ語 (windows-1255)', canSource: true },
+        { id: 'windows-1254', label: 'トルコ語 (ISO-8859-9 / windows-1254)', canSource: true },
+        { id: 'windows-874', label: 'タイ語 (windows-874)', canSource: true },
+        { id: 'windows-1258', label: 'ベトナム語 (windows-1258)', canSource: true },
+        { id: 'gbk', label: '簡体字中国語 (GBK)', canSource: false },
+        { id: 'gb18030', label: '簡体字中国語 (GB18030)', canSource: false },
+        { id: 'big5', label: '繁体字中国語 (Big5)', canSource: false },
+        { id: 'euc-kr', label: '韓国語 (EUC-KR)', canSource: false },
+      ].filter(cs => {
+        if (['utf-8', 'utf-16le', 'utf-16be', 'utf-32le', 'utf-32be'].includes(cs.id)) return true;
+        if (['shift_jis', 'euc-jp', 'iso-2022-jp'].includes(cs.id) && window.Encoding) return true;
+        try { new TextDecoder(cs.id); return true; } catch (_) { return false; }
+      });
+
+      const FORMATS = [
+        ...RAW_CHARSETS.map(cs => ({
+          id: cs.id, label: cs.label, short: cs.label.replace(/^.+\((.+)\)$/, '$1'), category: 'charset', kind: 'charset', canSource: cs.canSource,
+          toBytes: (s) => encodeCharset(s, cs.id), fromBytes: (b) => decodeCharset(b, cs.id),
+        })),
+        { id: 'binary', label: '二進数 (Binary 8-bit)', short: '二進数', category: 'binary', kind: 'bytes', canSource: true, toBytes: binToBytes, fromBytes: bytesToBin },
+        { id: 'octal', label: '八進数 (Octal)', short: '八進数', category: 'binary', kind: 'bytes', canSource: true,
+          toBytes: (s) => new Uint8Array(s.trim().split(/\s+/).filter(Boolean).map(t => { if (!/^[0-7]+$/.test(t)) throw new Error(`不正な8進数: ${t}`); return parseInt(t, 8); })),
+          fromBytes: (b) => Array.from(b).map(x => x.toString(8).padStart(3, '0')).join(' '),
+        },
+        { id: 'decimal', label: '十進数バイト列 (Decimal)', short: '十進数', category: 'binary', kind: 'bytes', canSource: true,
+          toBytes: (s) => new Uint8Array(s.trim().split(/[\s,]+/).filter(Boolean).map(t => { const n = Number(t); if (!Number.isInteger(n) || n < 0 || n > 255) throw new Error(`不正な数値: ${t}`); return n; })),
+          fromBytes: (b) => Array.from(b).join(' '),
+        },
+        { id: 'hex', label: '十六進数 (Hex / Base16)', short: 'Hex', category: 'binary', kind: 'bytes', canSource: true, toBytes: hexToBytes, fromBytes: (b) => bytesToHex(b, ' ', true) },
+        { id: 'hex_compact', label: '十六進数 (連続・小文字)', short: 'Hex連続', category: 'binary', kind: 'bytes', canSource: true, toBytes: hexToBytes, fromBytes: (b) => bytesToHex(b, '', false) },
+        { id: 'base64', label: 'Base64 (RFC 4648)', short: 'Base64', category: 'binary', kind: 'bytes', canSource: true, toBytes: b64Dec, fromBytes: b64Enc },
+        { id: 'base64url', label: 'Base64URL (URL安全)', short: 'Base64URL', category: 'binary', kind: 'bytes', canSource: true,
+          toBytes: (s) => { let t = s.trim().replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; return b64Dec(t); },
+          fromBytes: (b) => b64Enc(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+        },
+        { id: 'base32', label: 'Base32 (RFC 4648)', short: 'Base32', category: 'binary', kind: 'bytes', canSource: true, toBytes: (s) => b32Dec(s, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'), fromBytes: (b) => b32Enc(b, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567') },
+        { id: 'base32hex', label: 'Base32hex (拡張16進)', short: 'Base32hex', category: 'binary', kind: 'bytes', canSource: true, toBytes: (s) => b32Dec(s, '0123456789ABCDEFGHIJKLMNOPQRSTUV'), fromBytes: (b) => b32Enc(b, '0123456789ABCDEFGHIJKLMNOPQRSTUV') },
+        { id: 'base58', label: 'Base58 (Bitcoin)', short: 'Base58', category: 'binary', kind: 'bytes', canSource: true, toBytes: b58Dec, fromBytes: b58Enc },
+        { id: 'ascii85', label: 'Ascii85 (Adobe Base85)', short: 'Ascii85', category: 'binary', kind: 'bytes', canSource: true, toBytes: a85Dec, fromBytes: a85Enc },
+        { id: 'z85', label: 'Z85 (ZeroMQ Base85)', short: 'Z85', category: 'binary', kind: 'bytes', canSource: true, toBytes: z85Dec, fromBytes: z85Enc },
+        { id: 'qp', label: 'Quoted-Printable (MIME)', short: 'QP', category: 'binary', kind: 'bytes', canSource: true, toBytes: qpDec, fromBytes: qpEnc },
+        { id: 'uuencode', label: 'UUencode', short: 'UUencode', category: 'binary', kind: 'bytes', canSource: true, toBytes: uuDec, fromBytes: uuEnc },
+        { id: 'url', label: 'URLエンコード (Percent)', short: 'URL', category: 'web', kind: 'text', canSource: true, decodeText: (s) => decodeURIComponent(s.replace(/\+/g, ' ')), encodeText: (s) => encodeURIComponent(s) },
+        { id: 'url_all', label: 'URL全バイトエンコード (%XX)', short: 'URL全バイト', category: 'web', kind: 'bytes', canSource: true, toBytes: (s) => utf8Enc.encode(decodeURIComponent(s)), fromBytes: (b) => Array.from(b).map(x => '%' + x.toString(16).toUpperCase().padStart(2, '0')).join('') },
+        { id: 'html_basic', label: 'HTMLエンティティ (基本)', short: 'HTML', category: 'web', kind: 'text', canSource: true, decodeText: (s) => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }, encodeText: (s) => s.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])) },
+        { id: 'html_dec', label: 'HTML数値文字参照 (10進 &#...;)', short: 'HTML 10進', category: 'web', kind: 'text', canSource: true, decodeText: (s) => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }, encodeText: (s) => Array.from(s).map(c => `&#${c.codePointAt(0)};`).join('') },
+        { id: 'html_hex', label: 'HTML数値文字参照 (16進 &#x...;)', short: 'HTML 16進', category: 'web', kind: 'text', canSource: true, decodeText: (s) => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }, encodeText: (s) => Array.from(s).map(c => `&#x${c.codePointAt(0).toString(16).toUpperCase()};`).join('') },
+        { id: 'unicode_esc', label: 'Unicodeエスケープ (\\uXXXX)', short: '\\uXXXX', category: 'web', kind: 'text', canSource: true,
+          decodeText: (s) => s.replace(/\\u\{([0-9a-fA-F]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))),
+          encodeText: (s) => { let out = ''; for (let i = 0; i < s.length; i++) { const code = s.charCodeAt(i); out += (code >= 32 && code <= 126) ? s[i] : '\\u' + code.toString(16).padStart(4, '0'); } return out; },
+        },
+        { id: 'unicode_cp', label: 'Unicodeコードポイント (U+XXXX)', short: 'U+XXXX', category: 'web', kind: 'text', canSource: true,
+          decodeText: (s) => { const m = s.match(/U\+([0-9a-fA-F]{4,6})/gi); if (!m) throw new Error('U+XXXX 形式が見つかりません'); return String.fromCodePoint(...m.map(x => parseInt(x.slice(2), 16))); },
+          encodeText: (s) => Array.from(s).map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')).join(' '),
+        },
+        { id: 'css_esc', label: 'CSSエスケープ (\\XXXXXX)', short: 'CSS', category: 'web', kind: 'text', canSource: true, decodeText: (s) => s.replace(/\\([0-9a-fA-F]{1,6})\s?/g, (_, h) => String.fromCodePoint(parseInt(h, 16))), encodeText: (s) => Array.from(s).map(c => '\\' + c.codePointAt(0).toString(16).toUpperCase() + ' ').join('').trim() },
+        { id: 'json_str', label: 'JSON文字列エスケープ', short: 'JSON', category: 'web', kind: 'text', canSource: true, decodeText: (s) => { const t = s.trim(); return JSON.parse(t.startsWith('"') ? t : `"${t}"`); }, encodeText: (s) => JSON.stringify(s) },
+        { id: 'punycode', label: 'Punycode (国際化ドメイン xn--)', short: 'Punycode', category: 'web', kind: 'text', canSource: true, decodeText: (s) => punycode.toUnicode(s), encodeText: (s) => punycode.toASCII(s) },
+        { id: 'morse_en', label: '欧文モールス信号 (ITU-R)', short: '欧文モールス', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => s.trim().split(/\s*\/\s*/).map(w => w.trim().split(/\s+/).map(c => MORSE_EN_REV[c] || (c ? '?' : '')).join('')).join(' '),
+          encodeText: (s) => s.toUpperCase().split(' ').map(w => Array.from(w).map(c => MORSE_EN[c] || '?').join(' ')).join(' / '),
+        },
+        { id: 'morse_ja', label: '和文モールス信号 (カナ)', short: '和文モールス', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => compKana(s.trim().split(/\s+/).map(c => c === '/' ? ' ' : (MORSE_JA_REV[c] || '')).join('')),
+          encodeText: (s) => Array.from(decompKana(s)).map(c => (c === ' ' || c === '　') ? '/' : (MORSE_JA[c] || '?')).join(' '),
+        },
+        { id: 'rot13', label: 'ROT13', short: 'ROT13', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => s.replace(/[a-zA-Z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode(((c.charCodeAt(0) - b + 13) % 26) + b); }),
+          encodeText: (s) => s.replace(/[a-zA-Z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode(((c.charCodeAt(0) - b + 13) % 26) + b); }),
+        },
+        { id: 'rot47', label: 'ROT47 (ASCII記号含む)', short: 'ROT47', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => s.replace(/[\x21-\x7E]/g, c => String.fromCharCode(33 + ((c.charCodeAt(0) - 33 + 47) % 94))),
+          encodeText: (s) => s.replace(/[\x21-\x7E]/g, c => String.fromCharCode(33 + ((c.charCodeAt(0) - 33 + 47) % 94))),
+        },
+        { id: 'caesar3', label: 'シーザー暗号 (Caesar +3)', short: 'シーザー', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => s.replace(/[a-zA-Z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode(((c.charCodeAt(0) - b + 23) % 26) + b); }),
+          encodeText: (s) => s.replace(/[a-zA-Z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode(((c.charCodeAt(0) - b + 3) % 26) + b); }),
+        },
+        { id: 'atbash', label: 'アトバシュ暗号 (A↔Z反転)', short: 'Atbash', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => s.replace(/[a-zA-Z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode(b + (25 - (c.charCodeAt(0) - b))); }),
+          encodeText: (s) => s.replace(/[a-zA-Z]/g, c => { const b = c <= 'Z' ? 65 : 97; return String.fromCharCode(b + (25 - (c.charCodeAt(0) - b))); }),
+        },
+        { id: 'nato', label: 'NATOフォネティックコード', short: 'NATO', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => s.trim().split(/\s+/).map(w => w === '/' ? ' ' : (NATO_REV[w.toLowerCase()] || w)).join(''),
+          encodeText: (s) => Array.from(s.toUpperCase()).map(c => c === ' ' ? '/' : (NATO_MAP[c] || c)).join(' '),
+        },
+        { id: 'braille', label: '点字 (Unicode Braille)', short: '点字', category: 'cipher', kind: 'text', canSource: true,
+          decodeText: (s) => {
+            let out = '', num = false;
+            for (const c of s) { if (c === '⠼') { num = true; continue; } if (c === '⠀' || c === ' ') { num = false; out += ' '; continue; } if (num && BRAILLE_NUM[c]) out += BRAILLE_NUM[c]; else { num = false; out += BRAILLE_REV[c] || c; } }
+            return out;
+          },
+          encodeText: (s) => Array.from(s.toLowerCase()).map(c => BRAILLE_MAP[c] || c).join(''),
+        },
+        { id: 'zerowidth', label: 'ゼロ幅ステガノグラフィ (不可視)', short: 'ゼロ幅', category: 'cipher', kind: 'bytes', canSource: true,
+          toBytes: (s) => { const f = s.replace(/[^\u200B\u200C\u200D]/g, ''); if (!f) return new Uint8Array(0); return new Uint8Array(f.split('\u200D').filter(Boolean).map(p => parseInt(p.replace(/\u200B/g, '0').replace(/\u200C/g, '1'), 2))); },
+          fromBytes: (b) => Array.from(b).map(x => x.toString(2).padStart(8, '0').replace(/0/g, '\u200B').replace(/1/g, '\u200C')).join('\u200D'),
+        },
+        { id: 'sha256', label: 'SHA-256 (一方向ハッシュ)', short: 'SHA-256', category: 'hash', kind: 'hash', canSource: false, fromBytes: (b) => webHash('SHA-256', b) },
+        { id: 'sha512', label: 'SHA-512 (一方向ハッシュ)', short: 'SHA-512', category: 'hash', kind: 'hash', canSource: false, fromBytes: (b) => webHash('SHA-512', b) },
+        { id: 'sha384', label: 'SHA-384 (一方向ハッシュ)', short: 'SHA-384', category: 'hash', kind: 'hash', canSource: false, fromBytes: (b) => webHash('SHA-384', b) },
+        { id: 'sha1', label: 'SHA-1 (一方向ハッシュ)', short: 'SHA-1', category: 'hash', kind: 'hash', canSource: false, fromBytes: (b) => webHash('SHA-1', b) },
+        { id: 'md5', label: 'MD5 (一方向ハッシュ)', short: 'MD5', category: 'hash', kind: 'hash', canSource: false, fromBytes: (b) => md5Hex(b) },
+        { id: 'crc32', label: 'CRC32 (チェックサム)', short: 'CRC32', category: 'hash', kind: 'hash', canSource: false, fromBytes: (b) => crc32Hex(b) },
+        { id: 'adler32', label: 'Adler-32 (チェックサム)', short: 'Adler-32', category: 'hash', kind: 'hash', canSource: false, fromBytes: (b) => adler32Hex(b) },
+      ];
+      const FORMAT_MAP = Object.fromEntries(FORMATS.map(f => [f.id, f]));
+
+      async function convertAny(inputStr, fromId, toId) {
+        const src = FORMAT_MAP[fromId], dst = FORMAT_MAP[toId];
+        if (!src || !dst) throw new Error('指定された形式が見つかりません');
+        let bytes, plainText;
+        if (src.kind === 'charset') { plainText = inputStr; bytes = src.toBytes(inputStr); }
+        else if (src.kind === 'bytes') { bytes = src.toBytes(inputStr); plainText = utf8Dec.decode(bytes); }
+        else if (src.kind === 'text') { plainText = src.decodeText(inputStr); bytes = utf8Enc.encode(plainText); }
+        else throw new Error('一方向ハッシュは変換元に設定できません');
+        const output = (dst.kind === 'charset' || dst.kind === 'bytes' || dst.kind === 'hash') ? await dst.fromBytes(bytes) : dst.encodeText(plainText);
+        return { output, bytes };
+      }
+
+      // =========================================================================
+      // 5. STATE & DOM
+      // =========================================================================
+      let nextTabNum = 3;
+      const state = {
+        view: 'editor',
+        activeDocId: 'doc-1',
+        docs: [
+          { id: 'doc-1', title: 'エンコヨウ1.txt', text: '三十ロイヤリティ', from: 'utf-8', to: 'koi8-r' },
+          { id: 'doc-2', title: 'エンコヨウ2.txt', text: '三十ロイヤリティ', from: 'utf-8', to: 'binary' },
+        ],
+        modalTarget: 'to',
+        modalTempSelected: 'koi8-r',
+        modalCat: 'all',
+        allCat: 'all',
+      };
+      const getActiveDoc = () => state.docs.find(d => d.id === state.activeDocId) || state.docs[0];
+
+      const el = {
+        totalCountLabel: document.getElementById('totalCountLabel'),
+        themeToggle: document.getElementById('themeToggle'),
+        docTabsBar: document.getElementById('docTabsBar'),
+        docTabsList: document.getElementById('docTabsList'),
+        addDocTabBtn: document.getElementById('addDocTabBtn'),
+        openFromModalBtn: document.getElementById('openFromModalBtn'),
+        openToModalBtn: document.getElementById('openToModalBtn'),
+        fromFormatLabel: document.getElementById('fromFormatLabel'),
+        toFormatLabel: document.getElementById('toFormatLabel'),
+        swapFormatsBtn: document.getElementById('swapFormatsBtn'),
+        quickChips: document.getElementById('quickChips'),
+        mainInput: document.getElementById('mainInput'),
+        mainOutput: document.getElementById('mainOutput'),
+        mainErrorBox: document.getElementById('mainErrorBox'),
+        inputLineNums: document.getElementById('inputLineNums'),
+        outputLineNums: document.getElementById('outputLineNums'),
+        inputStats: document.getElementById('inputStats'),
+        outputStats: document.getElementById('outputStats'),
+        outputTitle: document.getElementById('outputTitle'),
+        fileOpenInput: document.getElementById('fileOpenInput'),
+        pasteBtn: document.getElementById('pasteBtn'),
+        clearBtn: document.getElementById('clearBtn'),
+        chainApplyBtn: document.getElementById('chainApplyBtn'),
+        copyMainOutBtn: document.getElementById('copyMainOutBtn'),
+        downloadMainBtn: document.getElementById('downloadMainBtn'),
+        byteCountBadge: document.getElementById('byteCountBadge'),
+        hexDumpBox: document.getElementById('hexDumpBox'),
+        allSourceFormat: document.getElementById('allSourceFormat'),
+        allSearchInput: document.getElementById('allSearchInput'),
+        allCatPills: document.getElementById('allCatPills'),
+        allTextInput: document.getElementById('allTextInput'),
+        allEncodingsGrid: document.getElementById('allEncodingsGrid'),
+        encodingModal: document.getElementById('encodingModal'),
+        modalTitle: document.getElementById('modalTitle'),
+        modalSearchInput: document.getElementById('modalSearchInput'),
+        modalCatPills: document.getElementById('modalCatPills'),
+        modalRadioList: document.getElementById('modalRadioList'),
+        modalCancelBtn: document.getElementById('modalCancelBtn'),
+        modalOkBtn: document.getElementById('modalOkBtn'),
+      };
+
+      function setView(viewName) {
+        state.view = viewName;
+        ['editor', 'all', 'ocr', 'translate', 'cipher'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        });
+        el.docTabsBar.classList.toggle('hidden', viewName !== 'editor');
+        document.querySelectorAll('.view-tab').forEach(btn => {
+          const active = btn.dataset.view === viewName;
+          btn.classList.toggle('bg-white', active);
+          btn.classList.toggle('dark:bg-slate-900', active);
+          btn.classList.toggle('text-emerald-700', active);
+          btn.classList.toggle('dark:text-emerald-400', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+        if (viewName === 'all') {
+          el.allTextInput.value = getActiveDoc().text;
+          el.allSourceFormat.value = getActiveDoc().from;
+          renderAllCatPills();
+          renderAllEncodings();
+        }
+      }
+
+      function renderDocTabs() {
+        el.docTabsList.innerHTML = '';
+        state.docs.forEach(doc => {
+          const active = doc.id === state.activeDocId;
+          const wrap = document.createElement('div');
+          wrap.className = active
+            ? 'flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white border-b-2 border-emerald-600 bg-white dark:bg-slate-900 shrink-0 cursor-pointer'
+            : 'flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-500 dark:text-slate-400 border-b-2 border-transparent hover:text-slate-800 dark:hover:text-slate-200 shrink-0 cursor-pointer';
+          const sp = document.createElement('span'); sp.textContent = doc.title; wrap.appendChild(sp);
+          if (state.docs.length > 1) {
+            const cb = document.createElement('button');
+            cb.type = 'button'; cb.className = 'text-slate-400 hover:text-rose-500 ml-1 text-[11px] leading-none'; cb.textContent = '×';
+            cb.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.docs = state.docs.filter(d => d.id !== doc.id);
+              if (state.activeDocId === doc.id) state.activeDocId = state.docs[0].id;
+              syncActiveDocToUI();
+            });
+            wrap.appendChild(cb);
+          }
+          wrap.addEventListener('click', () => { state.activeDocId = doc.id; syncActiveDocToUI(); });
+          el.docTabsList.appendChild(wrap);
+        });
+      }
+
+      function updateLineNums(ta, box) {
+        const lines = Math.max(1, ta.value.split('\n').length);
+        let html = ''; for (let i = 1; i <= lines; i++) html += `<div>${i}</div>`;
+        box.innerHTML = html;
+      }
+
+      function renderQuickChips() {
+        const popular = ['koi8-r', 'ibm866', 'shift_jis', 'binary', 'hex', 'base64', 'url', 'morse_ja', 'morse_en', 'gbk', 'big5', 'euc-kr', 'sha256'];
+        const doc = getActiveDoc();
+        el.quickChips.innerHTML = '';
+        popular.forEach(id => {
+          const fmt = FORMAT_MAP[id]; if (!fmt) return;
+          const active = doc.to === id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-600 text-white shrink-0 transition-colors'
+            : 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 shrink-0 transition-colors';
+          btn.textContent = fmt.short; btn.title = fmt.label;
+          btn.addEventListener('click', () => { doc.to = id; syncActiveDocToUI(); });
+          el.quickChips.appendChild(btn);
+        });
+      }
+
+      function syncActiveDocToUI() {
+        const doc = getActiveDoc();
+        renderDocTabs(); renderQuickChips();
+        el.fromFormatLabel.textContent = FORMAT_MAP[doc.from]?.label || doc.from;
+        el.toFormatLabel.textContent = FORMAT_MAP[doc.to]?.label || doc.to;
+        el.outputTitle.textContent = `変換結果 (${FORMAT_MAP[doc.to]?.label || doc.to})`;
+        el.mainInput.value = doc.text;
+        runMainConvert();
+      }
+
+      let mainSeq = 0;
+      async function runMainConvert() {
+        const seq = ++mainSeq; const doc = getActiveDoc();
+        doc.text = el.mainInput.value;
+        updateLineNums(el.mainInput, el.inputLineNums);
+        el.inputStats.textContent = `${Array.from(doc.text).length} 文字`;
+        el.mainErrorBox.classList.add('hidden');
+        if (!doc.text) {
+          el.mainOutput.value = ''; updateLineNums(el.mainOutput, el.outputLineNums);
+          el.outputStats.textContent = '0 文字'; el.byteCountBadge.textContent = '0 バイト'; el.hexDumpBox.textContent = '—';
+          return;
+        }
+        try {
+          const { output, bytes } = await convertAny(doc.text, doc.from, doc.to);
+          if (seq !== mainSeq) return;
+          el.mainOutput.value = output; updateLineNums(el.mainOutput, el.outputLineNums);
+          el.outputStats.textContent = `${Array.from(output).length} 文字`;
+          el.byteCountBadge.textContent = `${bytes.length} バイト (${FORMAT_MAP[doc.from]?.short || doc.from})`;
+          el.hexDumpBox.textContent = bytesToHex(bytes, ' ', true) || '—';
+        } catch (err) {
+          if (seq !== mainSeq) return;
+          el.mainOutput.value = ''; el.outputStats.textContent = 'エラー';
+          el.mainErrorBox.textContent = `変換エラー: ${err.message || err}`;
+          el.mainErrorBox.classList.remove('hidden');
+        }
+      }
+
+      // Modal
+      function openModal(target) {
+        const doc = getActiveDoc();
+        state.modalTarget = target; state.modalTempSelected = target === 'from' ? doc.from : doc.to; state.modalCat = 'all';
+        el.modalTitle.textContent = target === 'from' ? '元のエンコード / 入力形式' : 'エンコード';
+        el.modalSearchInput.value = ''; renderModalCatPills(); renderModalList();
+        el.encodingModal.classList.remove('hidden'); setTimeout(() => el.modalSearchInput.focus(), 50);
+      }
+      function renderModalCatPills() {
+        el.modalCatPills.innerHTML = '';
+        CATEGORIES.forEach(c => {
+          if (state.modalTarget === 'from' && c.id === 'hash') return;
+          const active = state.modalCat === c.id;
+          const btn = document.createElement('button'); btn.type = 'button';
+          btn.className = active ? 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white' : 'px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          btn.textContent = c.name;
+          btn.addEventListener('click', () => { state.modalCat = c.id; renderModalCatPills(); renderModalList(); });
+          el.modalCatPills.appendChild(btn);
+        });
+      }
+      function renderModalList() {
+        const q = el.modalSearchInput.value.trim().toLowerCase();
+        const list = FORMATS.filter(f => {
+          if (state.modalTarget === 'from' && !f.canSource) return false;
+          if (state.modalCat !== 'all' && f.category !== state.modalCat) return false;
+          if (!q) return true;
+          return f.label.toLowerCase().includes(q) || f.id.toLowerCase().includes(q) || f.short.toLowerCase().includes(q);
+        });
+        el.modalRadioList.innerHTML = '';
+        if (!list.length) { el.modalRadioList.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">該当するエンコードがありません</div>'; return; }
+        list.forEach(fmt => {
+          const selected = fmt.id === state.modalTempSelected;
+          const row = document.createElement('button'); row.type = 'button';
+          row.className = 'w-full flex items-center gap-3.5 px-4 py-2.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition-colors';
+          row.innerHTML = `<span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'border-emerald-600' : 'border-slate-400 dark:border-slate-600'}">${selected ? '<span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>' : ''}</span><span class="text-sm ${selected ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200'} flex-1 truncate">${fmt.label}</span>`;
+          row.addEventListener('click', () => { state.modalTempSelected = fmt.id; renderModalList(); });
+          row.addEventListener('dblclick', () => { state.modalTempSelected = fmt.id; commitModalSelection(); });
+          el.modalRadioList.appendChild(row);
+        });
+      }
+      function commitModalSelection() {
+        const doc = getActiveDoc();
+        if (state.modalTarget === 'from') doc.from = state.modalTempSelected; else doc.to = state.modalTempSelected;
+        el.encodingModal.classList.add('hidden'); syncActiveDocToUI();
+      }
+
+      // All View
+      function renderAllCatPills() {
+        el.allCatPills.innerHTML = '';
+        CATEGORIES.forEach(c => {
+          const cnt = c.id === 'all' ? FORMATS.length : FORMATS.filter(f => f.category === c.id).length;
+          const active = state.allCat === c.id;
+          const btn = document.createElement('button'); btn.type = 'button';
+          btn.className = active ? 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-600 text-white' : 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          btn.textContent = `${c.name} (${cnt})`;
+          btn.addEventListener('click', () => { state.allCat = c.id; renderAllCatPills(); renderAllEncodings(); });
+          el.allCatPills.appendChild(btn);
+        });
+      }
+      let allSeq = 0;
+      async function renderAllEncodings() {
+        const seq = ++allSeq; const text = el.allTextInput.value; const fromId = el.allSourceFormat.value; const q = el.allSearchInput.value.trim().toLowerCase();
+        const list = FORMATS.filter(f => (state.allCat === 'all' || f.category === state.allCat) && (!q || f.label.toLowerCase().includes(q) || f.id.toLowerCase().includes(q) || f.short.toLowerCase().includes(q)));
+        el.allEncodingsGrid.innerHTML = '';
+        for (const fmt of list) {
+          let val = '', isErr = false;
+          if (text) { try { val = (await convertAny(text, fromId, fmt.id)).output; } catch (err) { val = `エラー: ${err.message}`; isErr = true; } }
+          if (seq !== allSeq) return;
+          const card = document.createElement('div'); card.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-sm flex flex-col gap-2';
+          const header = document.createElement('div'); header.className = 'flex items-center justify-between gap-2';
+          const title = document.createElement('span'); title.className = 'text-xs font-bold text-slate-800 dark:text-slate-100 truncate'; title.textContent = fmt.label;
+          const btns = document.createElement('div'); btns.className = 'flex items-center gap-1 shrink-0';
+          const useBtn = document.createElement('button'); useBtn.type = 'button'; useBtn.className = 'px-2 py-1 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-slate-600 dark:text-slate-300'; useBtn.textContent = 'エディタで開く';
+          useBtn.addEventListener('click', () => { const doc = getActiveDoc(); doc.text = text; doc.from = fromId; doc.to = fmt.id; setView('editor'); syncActiveDocToUI(); });
+          const cpBtn = document.createElement('button'); cpBtn.type = 'button'; cpBtn.className = 'px-2 py-1 rounded text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white'; cpBtn.textContent = 'コピー';
+          cpBtn.addEventListener('click', () => copyText(val));
+          btns.appendChild(useBtn); btns.appendChild(cpBtn); header.appendChild(title); header.appendChild(btns);
+          const body = document.createElement('div'); body.className = `editor-font text-xs sm:text-sm p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 break-all max-h-24 overflow-y-auto custom-scroll ${isErr ? 'text-rose-500' : ''}`;
+          body.textContent = (fmt.id === 'zerowidth' && val) ? `[不可視文字 ${val.length} 文字 — コピーして使用]` : (val || '—');
+          card.appendChild(header); card.appendChild(body); el.allEncodingsGrid.appendChild(card);
+        }
+      }
+
+      // =========================================================================
+      // 6. OCR MODULE
+      // =========================================================================
+      const ocrEl = {
+        lang: document.getElementById('ocrLang'), fileInput: document.getElementById('ocrFileInput'),
+        startCamBtn: document.getElementById('startCameraBtn'), switchCamBtn: document.getElementById('switchCameraBtn'),
+        captureCamBtn: document.getElementById('captureCameraBtn'), stopCamBtn: document.getElementById('stopCameraBtn'),
+        cameraBox: document.getElementById('cameraBox'), cameraVideo: document.getElementById('cameraVideo'),
+        pasteImgBtn: document.getElementById('pasteImgBtn'), sampleImgBtn: document.getElementById('sampleImgBtn'),
+        dropZone: document.getElementById('dropZone'), dropPlaceholder: document.getElementById('dropPlaceholder'),
+        previewImg: document.getElementById('ocrPreviewImg'), runBtn: document.getElementById('runOcrBtn'),
+        progWrap: document.getElementById('ocrProgressWrap'), statusTxt: document.getElementById('ocrStatusText'),
+        pctTxt: document.getElementById('ocrPercentText'), progBar: document.getElementById('ocrProgressBar'),
+        resultText: document.getElementById('ocrResultText'), confBadge: document.getElementById('ocrConfBadge'),
+        copyBtn: document.getElementById('copyOcrBtn'), clearBtn: document.getElementById('clearOcrBtn'),
+        toEditorBtn: document.getElementById('ocrToEditorBtn'), toTranslateBtn: document.getElementById('ocrToTranslateBtn'), toCipherBtn: document.getElementById('ocrToCipherBtn'),
+      };
+      let currentOcrImg = null, mediaStream = null, camFacing = 'environment', isOcrBusy = false;
+      function setOcrPreview(url) {
+        currentOcrImg = url; ocrEl.previewImg.src = url; ocrEl.previewImg.classList.remove('hidden'); ocrEl.dropPlaceholder.classList.add('hidden'); ocrEl.runBtn.disabled = false;
+      }
+      function loadImgBlob(blob) { const r = new FileReader(); r.onload = () => setOcrPreview(String(r.result)); r.readAsDataURL(blob); }
+      function stopCamera() { if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; } ocrEl.cameraVideo.srcObject = null; ocrEl.cameraBox.classList.add('hidden'); }
+      async function startCamera() {
+        stopCamera();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast('この環境ではカメラAPIが利用できません', 'error'); return; }
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false });
+          ocrEl.cameraVideo.srcObject = mediaStream; ocrEl.cameraBox.classList.remove('hidden'); showToast('カメラを起動しました', 'success');
+        } catch (_) { showToast('カメラを起動できませんでした（権限または未接続）', 'error'); }
+      }
+      async function runOcr() {
+        if (!currentOcrImg || isOcrBusy) return;
+        if (!window.Tesseract) { showToast('OCRエンジンが読み込めませんでした', 'error'); return; }
+        isOcrBusy = true; ocrEl.runBtn.disabled = true; ocrEl.progWrap.classList.remove('hidden'); ocrEl.confBadge.classList.add('hidden');
+        ocrEl.statusTxt.textContent = '初期化中...'; ocrEl.pctTxt.textContent = '0%'; ocrEl.progBar.style.width = '0%';
+        try {
+          const res = await window.Tesseract.recognize(currentOcrImg, ocrEl.lang.value, {
+            logger: (m) => {
+              if (m.status) {
+                const map = { 'loading tesseract core':'コア読込中...','initializing tesseract':'初期化中...','loading language traineddata':'言語データ読込中...','recognizing text':'文字を認識中...' };
+                ocrEl.statusTxt.textContent = map[m.status] || m.status;
+              }
+              if (typeof m.progress === 'number') { const p = Math.round(m.progress * 100); ocrEl.pctTxt.textContent = `${p}%`; ocrEl.progBar.style.width = `${p}%`; }
+            }
+          });
+          const txt = (res.data && res.data.text ? res.data.text : '').trim();
+          ocrEl.resultText.value = txt;
+          if (res.data && typeof res.data.confidence === 'number') { ocrEl.confBadge.textContent = `信頼度 ${Math.round(res.data.confidence)}%`; ocrEl.confBadge.classList.remove('hidden'); }
+          showToast(txt ? '文字を判定しました' : '文字が検出されませんでした', txt ? 'success' : 'info');
+        } catch (err) { showToast(`OCRエラー: ${err.message}`, 'error'); }
+        finally { isOcrBusy = false; ocrEl.runBtn.disabled = false; ocrEl.statusTxt.textContent = '完了'; }
+      }
+
+      // =========================================================================
+      // 7. TRANSLATION MODULE
+      // =========================================================================
+      const LANGUAGES = [
+        { code: 'ja', name: '日本語 (Japanese)' }, { code: 'en', name: '英語 (English)' }, { code: 'ru', name: 'ロシア語 (Русский)' },
+        { code: 'zh-CN', name: '中国語 簡体字 (中文)' }, { code: 'zh-TW', name: '中国語 繁体字 (繁體)' }, { code: 'ko', name: '韓国語 (한국어)' },
+        { code: 'fr', name: 'フランス語 (Français)' }, { code: 'de', name: 'ドイツ語 (Deutsch)' }, { code: 'es', name: 'スペイン語 (Español)' },
+        { code: 'it', name: 'イタリア語 (Italiano)' }, { code: 'pt', name: 'ポルトガル語 (Português)' }, { code: 'uk', name: 'ウクライナ語 (Українська)' },
+        { code: 'pl', name: 'ポーランド語 (Polski)' }, { code: 'ar', name: 'アラビア語 (العربية)' }, { code: 'th', name: 'タイ語 (ไทย)' }, { code: 'vi', name: 'ベトナム語 (Tiếng Việt)' },
+      ];
+      function detectScriptLang(text) {
+        if (/[\u3040-\u309F\u30A0-\u30FF]/.test(text)) return 'ja';
+        if (/[\uAC00-\uD7AF]/.test(text)) return 'ko';
+        if (/[\u0400-\u04FF]/.test(text)) return 'ru';
+        if (/[\u0600-\u06FF]/.test(text)) return 'ar';
+        if (/[\u0E00-\u0E7F]/.test(text)) return 'th';
+        if (/[\u4E00-\u9FFF]/.test(text)) return 'zh-CN';
+        return 'en';
+      }
+      const trEl = {
+        src: document.getElementById('trSourceLang'), tgt: document.getElementById('trTargetLang'), swapBtn: document.getElementById('trSwapBtn'),
+        input: document.getElementById('trInput'), output: document.getElementById('trOutput'), inCount: document.getElementById('trInputCount'),
+        detectedHint: document.getElementById('trDetectedHint'), errBox: document.getElementById('trErrorBox'), runBtn: document.getElementById('runTranslateBtn'),
+        copyBtn: document.getElementById('trCopyBtn'), speakBtn: document.getElementById('trSpeakBtn'),
+        toEditorBtn: document.getElementById('trToEditorBtn'), toCipherBtn: document.getElementById('trToCipherBtn'),
+      };
+      const TR_SAMPLES = {
+        ja: '画像から読み取った文章や、暗号を解読した日本語を主要な言語へ翻訳できます。',
+        en: 'This tool extracts text from images, translates major languages, and decodes binary ciphers into Japanese.',
+        ru: 'Этот инструмент распознаёт текст с изображений и переводит его на японский язык.',
+        ko: '이미지에서 텍스트를 인식하고 일본어와 주요 언어로 번역할 수 있습니다.',
+      };
+      async function translateChunk(chunk, sCode, tCode) {
+        const resp = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=${encodeURIComponent(sCode + '|' + tCode)}`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (data.responseStatus && Number(data.responseStatus) !== 200) throw new Error(data.responseDetails || '翻訳APIエラー');
+        return data.responseData ? data.responseData.translatedText : '';
+      }
+      async function runTranslate() {
+        const text = trEl.input.value.trim(); trEl.errBox.classList.add('hidden');
+        if (!text) { showToast('翻訳する文章を入力してください', 'error'); return; }
+        let sCode = trEl.src.value; const tCode = trEl.tgt.value;
+        if (sCode === 'auto') { sCode = detectScriptLang(text); const f = LANGUAGES.find(l => l.code === sCode); trEl.detectedHint.textContent = f ? `（自動判定: ${f.name}）` : ''; }
+        else trEl.detectedHint.textContent = '';
+        if (sCode === tCode) { trEl.output.value = text; showToast('翻訳元と翻訳先が同じ言語です', 'info'); return; }
+        trEl.runBtn.disabled = true; trEl.output.value = '翻訳中...';
+        try {
+          const lines = text.split('\n'), out = [];
+          for (const line of lines) {
+            if (!line.trim()) { out.push(''); continue; }
+            if (line.length <= 450) out.push(await translateChunk(line, sCode, tCode));
+            else { let acc = ''; for (let i = 0; i < line.length; i += 450) acc += await translateChunk(line.slice(i, i + 450), sCode, tCode); out.push(acc); }
+          }
+          trEl.output.value = out.join('\n'); showToast('翻訳しました', 'success');
+        } catch (err) {
+          trEl.output.value = ''; trEl.errBox.textContent = `翻訳エラー: ${err.message}（接続や制限を確認してください）`; trEl.errBox.classList.remove('hidden');
+        } finally { trEl.runBtn.disabled = false; }
+      }
+
+      // =========================================================================
+      // 8. BINARY & CIPHER TO JAPANESE MODULE
+      // =========================================================================
+      const CIPHERS = [
+        { id: 'bin_utf8', name: '二進数 (Binary 8-bit / UTF-8 日本語)', decode: (s) => utf8Dec.decode(binToBytes(s)), encode: (s) => bytesToBin(utf8Enc.encode(s)) },
+        { id: 'bin_sjis', name: '二進数 (Binary 8-bit / Shift_JIS 日本語)', decode: (s) => decodeCharset(binToBytes(s), 'shift_jis'), encode: (s) => bytesToBin(encodeCharset(s, 'shift_jis')) },
+        { id: 'hex_utf8', name: '十六進数 (Hex / UTF-8 日本語)', decode: (s) => utf8Dec.decode(hexToBytes(s)), encode: (s) => bytesToHex(utf8Enc.encode(s), ' ', true) },
+        { id: 'oct_utf8', name: '八進数 (Octal / UTF-8 日本語)', decode: (s) => utf8Dec.decode(FORMAT_MAP.octal.toBytes(s)), encode: (s) => FORMAT_MAP.octal.fromBytes(utf8Enc.encode(s)) },
+        { id: 'dec_utf8', name: '十進数バイト列 (Decimal / UTF-8 日本語)', decode: (s) => utf8Dec.decode(FORMAT_MAP.decimal.toBytes(s)), encode: (s) => FORMAT_MAP.decimal.fromBytes(utf8Enc.encode(s)) },
+        { id: 'base64', name: 'Base64 (UTF-8 日本語)', decode: (s) => utf8Dec.decode(b64Dec(s)), encode: (s) => b64Enc(utf8Enc.encode(s)) },
+        { id: 'base32', name: 'Base32 (UTF-8 日本語)', decode: (s) => utf8Dec.decode(b32Dec(s, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567')), encode: (s) => b32Enc(utf8Enc.encode(s), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567') },
+        { id: 'url', name: 'URLエンコード (%XX → 日本語)', decode: (s) => decodeURIComponent(s.replace(/\+/g, ' ')), encode: (s) => encodeURIComponent(s) },
+        { id: 'unicode', name: 'Unicodeエスケープ (\\uXXXX → 日本語)', decode: FORMAT_MAP.unicode_esc.decodeText, encode: FORMAT_MAP.unicode_esc.encodeText },
+        { id: 'html', name: 'HTML数値文字参照 (&#...; → 日本語)', decode: FORMAT_MAP.html_hex.decodeText, encode: FORMAT_MAP.html_hex.encodeText },
+        { id: 'morse_ja', name: '和文モールス信号 (カナ ↔ モールス)', decode: FORMAT_MAP.morse_ja.decodeText, encode: FORMAT_MAP.morse_ja.encodeText },
+        { id: 'morse_en', name: '欧文モールス信号 (英数字 ↔ モールス)', decode: FORMAT_MAP.morse_en.decodeText, encode: FORMAT_MAP.morse_en.encodeText },
+        { id: 'zerowidth', name: 'ゼロ幅ステガノグラフィ (不可視 ↔ 日本語)', decode: (s) => utf8Dec.decode(FORMAT_MAP.zerowidth.toBytes(s)), encode: (s) => FORMAT_MAP.zerowidth.fromBytes(utf8Enc.encode(s)) },
+        { id: 'caesar', name: 'シーザー暗号 (Caesar / 全25シフト対応)', decode: FORMAT_MAP.caesar3.decodeText, encode: FORMAT_MAP.caesar3.encodeText },
+        { id: 'rot13', name: 'ROT13', decode: FORMAT_MAP.rot13.decodeText, encode: FORMAT_MAP.rot13.encodeText },
+        { id: 'koi8r_fix', name: '文字化け復元 (KOI8-R誤読 → UTF-8 日本語)', decode: (s) => utf8Dec.decode(encodeCharset(s, 'koi8-r')), encode: (s) => decodeCharset(utf8Enc.encode(s), 'koi8-r') },
+        { id: 'sjis_fix', name: '文字化け復元 (Shift_JIS誤読 → UTF-8 日本語)', decode: (s) => utf8Dec.decode(encodeCharset(s, 'shift_jis')), encode: (s) => decodeCharset(utf8Enc.encode(s), 'shift_jis') },
+      ];
+      const CIPHER_MAP = Object.fromEntries(CIPHERS.map(c => [c.id, c]));
+      let cipherDir = 'decode';
+      const cEl = {
+        modeDec: document.getElementById('cipherModeDec'), modeEnc: document.getElementById('cipherModeEnc'),
+        select: document.getElementById('cipherFormatSelect'), autoBtn: document.getElementById('cipherAutoBtn'),
+        swapBtn: document.getElementById('cipherSwapBtn'), autoBox: document.getElementById('cipherAutoBox'),
+        autoList: document.getElementById('cipherAutoList'), closeAutoBox: document.getElementById('closeAutoBox'),
+        inLabel: document.getElementById('cipherInLabel'), outLabel: document.getElementById('cipherOutLabel'),
+        input: document.getElementById('cipherInput'), output: document.getElementById('cipherOutput'),
+        errBox: document.getElementById('cipherErrorBox'), clearBtn: document.getElementById('cipherClearBtn'),
+        copyBtn: document.getElementById('cipherCopyBtn'), toTranslateBtn: document.getElementById('cipherToTranslateBtn'),
+        caesarBox: document.getElementById('caesarBruteBox'), caesarList: document.getElementById('caesarBruteList'),
+      };
+      function updateCipherModeUI() {
+        const isDec = cipherDir === 'decode';
+        cEl.modeDec.className = isDec ? 'px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-600 text-white shadow-sm' : 'px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 dark:text-slate-300';
+        cEl.modeEnc.className = !isDec ? 'px-3 py-1.5 rounded-md text-xs font-bold bg-emerald-600 text-white shadow-sm' : 'px-3 py-1.5 rounded-md text-xs font-bold text-slate-600 dark:text-slate-300';
+        cEl.inLabel.textContent = isDec ? '暗号・二進数入力' : '日本語テキスト入力';
+        cEl.outLabel.textContent = isDec ? '日本語変換結果' : '暗号・二進数出力';
+        runCipherConvert();
+      }
+      function runCipherConvert() {
+        const fmt = CIPHER_MAP[cEl.select.value], text = cEl.input.value;
+        cEl.errBox.classList.add('hidden'); cEl.caesarBox.classList.add('hidden');
+        if (!text) { cEl.output.value = ''; return; }
+        try {
+          cEl.output.value = cipherDir === 'decode' ? fmt.decode(text) : fmt.encode(text);
+          if (fmt.id === 'caesar' && cipherDir === 'decode') {
+            cEl.caesarList.innerHTML = '';
+            for (let shift = 1; shift <= 25; shift++) {
+              const dec = text.replace(/[a-zA-Z]/g, ch => { const b = ch <= 'Z' ? 65 : 97; return String.fromCharCode(((ch.charCodeAt(0) - b - shift + 26) % 26) + b); });
+              const row = document.createElement('div'); row.className = 'p-1.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 truncate';
+              row.textContent = `-${shift}: ${dec}`; cEl.caesarList.appendChild(row);
+            }
+            cEl.caesarBox.classList.remove('hidden');
+          }
+        } catch (err) { cEl.output.value = ''; cEl.errBox.textContent = `変換エラー: ${err.message}`; cEl.errBox.classList.remove('hidden'); }
+      }
+      function runCipherAutoDetect() {
+        const s = cEl.input.value.trim(); if (!s) { showToast('判定する暗号・コードを入力してください', 'error'); return; }
+        const candidates = [];
+        const tryId = (id) => { try { const out = CIPHER_MAP[id].decode(s); if (out && out !== s && !out.includes('\uFFFD')) candidates.push({ id, name: CIPHER_MAP[id].name, out }); } catch (_) {} };
+        if (/[\u200B\u200C]/.test(s)) tryId('zerowidth');
+        if (/^[01\s]+$/.test(s)) { tryId('bin_utf8'); tryId('bin_sjis'); }
+        if (/^[0-9a-fA-F\s]+$/.test(s) && s.replace(/\s+/g, '').length >= 4) tryId('hex_utf8');
+        if (/^[0-7\s]+$/.test(s)) tryId('oct_utf8');
+        if (/^[\d\s,]+$/.test(s)) tryId('dec_utf8');
+        if (/^[A-Za-z0-9+/=\s]+$/.test(s) && s.length >= 4) tryId('base64');
+        if (/^[A-Z2-7=\s]+$/i.test(s) && s.length >= 8) tryId('base32');
+        if (/%[0-9A-Fa-f]{2}/.test(s)) tryId('url');
+        if (/\\u[0-9a-fA-F]{4}|\\u\{/.test(s)) tryId('unicode');
+        if (/&#x?[0-9a-fA-F]+;/.test(s)) tryId('html');
+        if (/^[.\-/\s]+$/.test(s)) { tryId('morse_ja'); tryId('morse_en'); }
+        tryId('koi8r_fix'); tryId('sjis_fix');
+        cEl.autoList.innerHTML = '';
+        if (!candidates.length) cEl.autoList.innerHTML = '<div class="text-xs text-slate-500">一致する形式が見つかりませんでした。プルダウンから手動で選択してください。</div>';
+        else candidates.forEach(c => {
+          const btn = document.createElement('button'); btn.type = 'button';
+          btn.className = 'p-2 rounded-lg bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-left transition-colors';
+          btn.innerHTML = `<div class="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">${c.name}</div><div class="text-xs truncate text-slate-700 dark:text-slate-200 mt-0.5"></div>`;
+          btn.querySelector('div:last-child').textContent = c.out;
+          btn.addEventListener('click', () => { cipherDir = 'decode'; cEl.select.value = c.id; updateCipherModeUI(); cEl.autoBox.classList.add('hidden'); });
+          cEl.autoList.appendChild(btn);
+        });
+        cEl.autoBox.classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // 9. INIT & WIRING
+      // =========================================================================
+      function init() {
+        try { if (localStorage.getItem('enc_editor_theme') === 'dark') document.documentElement.classList.add('dark'); } catch (_) {}
+        el.themeToggle.addEventListener('click', () => { const isDark = document.documentElement.classList.toggle('dark'); try { localStorage.setItem('enc_editor_theme', isDark ? 'dark' : 'light'); } catch (_) {} });
+        el.totalCountLabel.textContent = `全 ${FORMATS.length} 種エンコード + OCR文字判定 + 16言語翻訳 + 暗号→日本語`;
+
+        document.querySelectorAll('.view-tab').forEach(btn => btn.addEventListener('click', () => setView(btn.dataset.view)));
+        el.addDocTabBtn.addEventListener('click', () => { const id = 'doc-' + Date.now(); state.docs.push({ id, title: `エンコヨウ${nextTabNum++}.txt`, text: '', from: 'utf-8', to: 'koi8-r' }); state.activeDocId = id; syncActiveDocToUI(); });
+
+        // Editor & Modal events
+        el.openFromModalBtn.addEventListener('click', () => openModal('from'));
+        el.openToModalBtn.addEventListener('click', () => openModal('to'));
+        el.modalSearchInput.addEventListener('input', renderModalList);
+        el.modalCancelBtn.addEventListener('click', () => el.encodingModal.classList.add('hidden'));
+        el.modalOkBtn.addEventListener('click', commitModalSelection);
+        el.encodingModal.addEventListener('click', (e) => { if (e.target === el.encodingModal) el.encodingModal.classList.add('hidden'); });
+        el.swapFormatsBtn.addEventListener('click', () => {
+          const doc = getActiveDoc();
+          if (!FORMAT_MAP[doc.to]?.canSource) { showToast(`${FORMAT_MAP[doc.to]?.label} は変換元に設定できません`, 'error'); return; }
+          const out = el.mainOutput.value, prevFrom = doc.from; doc.from = doc.to; doc.to = prevFrom; if (out) doc.text = out;
+          syncActiveDocToUI(); showToast('変換元と変換先を入れ替えました', 'success');
+        });
+        el.mainInput.addEventListener('input', runMainConvert);
+        el.clearBtn.addEventListener('click', () => { el.mainInput.value = ''; runMainConvert(); });
+        el.pasteBtn.addEventListener('click', async () => { try { const t = await navigator.clipboard.readText(); if (t) { el.mainInput.value = t; runMainConvert(); showToast('貼り付けました', 'success'); } } catch (_) { showToast('Ctrl+V で貼り付けてください', 'info'); } });
+        el.fileOpenInput.addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          const r = new FileReader(); r.onload = () => { const doc = getActiveDoc(); doc.title = f.name; doc.text = String(r.result || ''); syncActiveDocToUI(); showToast(`${f.name} を開きました`, 'success'); }; r.readAsText(f); e.target.value = '';
+        });
+        el.chainApplyBtn.addEventListener('click', () => { const out = el.mainOutput.value; if (!out) return; el.mainInput.value = out; runMainConvert(); showToast('変換結果を入力欄へ反映しました', 'success'); });
+        el.copyMainOutBtn.addEventListener('click', () => copyText(el.mainOutput.value));
+        el.downloadMainBtn.addEventListener('click', () => {
+          const out = el.mainOutput.value; if (!out) { showToast('保存するテキストがありません', 'error'); return; }
+          const doc = getActiveDoc(), blob = new Blob([out], { type: 'text/plain;charset=utf-8' }), url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = doc.title.endsWith('.txt') ? doc.title : `${doc.title}.txt`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('テキストを保存しました', 'success');
+        });
+
+        // All View
+        FORMATS.filter(f => f.canSource).forEach(f => { const opt = document.createElement('option'); opt.value = f.id; opt.textContent = `元: ${f.label}`; el.allSourceFormat.appendChild(opt); });
+        el.allSourceFormat.value = 'utf-8';
+        el.allSourceFormat.addEventListener('change', renderAllEncodings);
+        el.allSearchInput.addEventListener('input', renderAllEncodings);
+        el.allTextInput.addEventListener('input', renderAllEncodings);
+
+        // OCR View
+        ocrEl.fileInput.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) loadImgBlob(f); e.target.value = ''; });
+        ocrEl.startCamBtn.addEventListener('click', startCamera);
+        ocrEl.switchCamBtn.addEventListener('click', () => { camFacing = camFacing === 'environment' ? 'user' : 'environment'; startCamera(); });
+        ocrEl.captureCamBtn.addEventListener('click', () => {
+          const v = ocrEl.cameraVideo; if (!v.videoWidth || !v.videoHeight) return;
+          const cv = document.createElement('canvas'); cv.width = v.videoWidth; cv.height = v.videoHeight; cv.getContext('2d').drawImage(v, 0, 0);
+          setOcrPreview(cv.toDataURL('image/png')); stopCamera(); runOcr();
+        });
+        ocrEl.stopCamBtn.addEventListener('click', stopCamera);
+        ocrEl.sampleImgBtn.addEventListener('click', () => {
+          const cv = document.createElement('canvas'); cv.width = 720; cv.height = 240; const ctx = cv.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 720, 240); ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px "Noto Sans JP", sans-serif';
+          ctx.fillText('こんにちは、OCRテストです！', 40, 82); ctx.font = '28px Arial, sans-serif'; ctx.fillText('Hello World 2026 - Image OCR', 40, 145);
+          ctx.font = '22px monospace'; ctx.fillText('01001000 01101001', 40, 198);
+          setOcrPreview(cv.toDataURL('image/png')); showToast('サンプル画像を生成しました', 'success');
+        });
+        ocrEl.runBtn.addEventListener('click', runOcr);
+        ocrEl.copyBtn.addEventListener('click', () => copyText(ocrEl.resultText.value));
+        ocrEl.clearBtn.addEventListener('click', () => { ocrEl.resultText.value = ''; ocrEl.confBadge.classList.add('hidden'); });
+        ocrEl.pasteImgBtn.addEventListener('click', async () => {
+          if (!navigator.clipboard || !navigator.clipboard.read) { showToast('画面上で Ctrl+V を押してスクショを貼り付けてください', 'info'); return; }
+          try {
+            const items = await navigator.clipboard.read();
+            for (const item of items) { const t = item.types.find(x => x.startsWith('image/')); if (t) { loadImgBlob(await item.getType(t)); showToast('画像を貼り付けました', 'success'); return; } }
+            showToast('クリップボードに画像がありません', 'error');
+          } catch (_) { showToast('画面上で Ctrl+V を押してスクショを貼り付けてください', 'info'); }
+        });
+        window.addEventListener('paste', (e) => {
+          if (state.view !== 'ocr') return;
+          const items = e.clipboardData && e.clipboardData.items; if (!items) return;
+          for (const item of items) if (item.type.startsWith('image/')) { const b = item.getAsFile(); if (b) { loadImgBlob(b); showToast('スクショを貼り付けました', 'success'); e.preventDefault(); return; } }
+        });
+        ocrEl.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); ocrEl.dropZone.classList.add('border-emerald-500'); });
+        ocrEl.dropZone.addEventListener('dragleave', () => ocrEl.dropZone.classList.remove('border-emerald-500'));
+        ocrEl.dropZone.addEventListener('drop', (e) => { e.preventDefault(); ocrEl.dropZone.classList.remove('border-emerald-500'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) loadImgBlob(f); });
+        ocrEl.toEditorBtn.addEventListener('click', () => { const t = ocrEl.resultText.value.trim(); if (!t) return; getActiveDoc().text = t; setView('editor'); syncActiveDocToUI(); });
+        ocrEl.toTranslateBtn.addEventListener('click', () => { const t = ocrEl.resultText.value.trim(); if (!t) return; trEl.input.value = t; trEl.inCount.textContent = `${t.length} 文字`; setView('translate'); runTranslate(); });
+        ocrEl.toCipherBtn.addEventListener('click', () => { const t = ocrEl.resultText.value.trim(); if (!t) return; cEl.input.value = t; cipherDir = 'decode'; setView('cipher'); updateCipherModeUI(); runCipherAutoDetect(); });
+
+        // Translate View
+        const autoOpt = document.createElement('option'); autoOpt.value = 'auto'; autoOpt.textContent = '自動判定 (文字種から推定)'; trEl.src.appendChild(autoOpt);
+        LANGUAGES.forEach(l => { const o1 = document.createElement('option'); o1.value = l.code; o1.textContent = l.name; trEl.src.appendChild(o1); const o2 = document.createElement('option'); o2.value = l.code; o2.textContent = l.name; trEl.tgt.appendChild(o2); });
+        trEl.src.value = 'auto'; trEl.tgt.value = 'ja';
+        trEl.input.addEventListener('input', () => { trEl.inCount.textContent = `${trEl.input.value.length} 文字`; });
+        trEl.runBtn.addEventListener('click', runTranslate);
+        trEl.copyBtn.addEventListener('click', () => copyText(trEl.output.value));
+        trEl.swapBtn.addEventListener('click', () => {
+          const prev = trEl.src.value === 'auto' ? detectScriptLang(trEl.input.value || '') : trEl.src.value;
+          trEl.src.value = trEl.tgt.value; trEl.tgt.value = prev;
+          if (trEl.output.value) { trEl.input.value = trEl.output.value; trEl.output.value = ''; trEl.inCount.textContent = `${trEl.input.value.length} 文字`; }
+        });
+        trEl.speakBtn.addEventListener('click', () => { const t = trEl.output.value.trim(); if (!t || !window.speechSynthesis) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = trEl.tgt.value; window.speechSynthesis.speak(u); });
+        trEl.toEditorBtn.addEventListener('click', () => { const t = trEl.output.value.trim(); if (!t) return; getActiveDoc().text = t; setView('editor'); syncActiveDocToUI(); });
+        trEl.toCipherBtn.addEventListener('click', () => { const t = trEl.output.value.trim(); if (!t) return; cEl.input.value = t; cipherDir = 'encode'; setView('cipher'); updateCipherModeUI(); });
+        document.querySelectorAll('.tr-sample').forEach(btn => btn.addEventListener('click', () => {
+          const k = btn.dataset.trSample; trEl.input.value = TR_SAMPLES[k] || ''; trEl.inCount.textContent = `${trEl.input.value.length} 文字`; trEl.src.value = k; trEl.tgt.value = k === 'ja' ? 'en' : 'ja';
+        }));
+
+        // Cipher View
+        CIPHERS.forEach(c => { const opt = document.createElement('option'); opt.value = c.id; opt.textContent = c.name; cEl.select.appendChild(opt); });
+        cEl.select.value = 'bin_utf8';
+        cEl.input.value = bytesToBin(utf8Enc.encode('こんにちは、二進数暗号から日本語へ変換成功！'));
+        cEl.modeDec.addEventListener('click', () => { cipherDir = 'decode'; updateCipherModeUI(); });
+        cEl.modeEnc.addEventListener('click', () => { cipherDir = 'encode'; updateCipherModeUI(); });
+        cEl.select.addEventListener('change', runCipherConvert);
+        cEl.input.addEventListener('input', runCipherConvert);
+        cEl.autoBtn.addEventListener('click', runCipherAutoDetect);
+        cEl.closeAutoBox.addEventListener('click', () => cEl.autoBox.classList.add('hidden'));
+        cEl.clearBtn.addEventListener('click', () => { cEl.input.value = ''; runCipherConvert(); });
+        cEl.copyBtn.addEventListener('click', () => copyText(cEl.output.value));
+        cEl.swapBtn.addEventListener('click', () => { if (!cEl.output.value) return; cEl.input.value = cEl.output.value; cipherDir = cipherDir === 'decode' ? 'encode' : 'decode'; updateCipherModeUI(); });
+        cEl.toTranslateBtn.addEventListener('click', () => {
+          const t = cEl.output.value.trim(); if (!t) return; trEl.input.value = t; trEl.inCount.textContent = `${t.length} 文字`;
+          trEl.src.value = 'auto'; trEl.tgt.value = detectScriptLang(t) === 'ja' ? 'en' : 'ja'; setView('translate'); runTranslate();
+        });
+        document.querySelectorAll('.cipher-sample').forEach(btn => btn.addEventListener('click', () => {
+          const k = btn.dataset.csample; cipherDir = 'decode';
+          if (k === 'bin') { cEl.select.value = 'bin_utf8'; cEl.input.value = bytesToBin(utf8Enc.encode('こんにちは、日本語の二進数暗号です！')); }
+          else if (k === 'hex') { cEl.select.value = 'hex_utf8'; cEl.input.value = bytesToHex(utf8Enc.encode('十六進数から日本語へ復元'), ' ', true); }
+          else if (k === 'b64') { cEl.select.value = 'base64'; cEl.input.value = b64Enc(utf8Enc.encode('Base64暗号から日本語へ変換')); }
+          else if (k === 'morse') { cEl.select.value = 'morse_ja'; cEl.input.value = CIPHER_MAP.morse_ja.encode('コンニチハ セカイ'); }
+          else if (k === 'koi8r') { cEl.select.value = 'koi8r_fix'; cEl.input.value = CIPHER_MAP.koi8r_fix.encode('三十ロイヤリティ'); }
+          updateCipherModeUI();
+        }));
+
+        setView('editor');
+        syncActiveDocToUI();
+        updateCipherModeUI();
+        if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
