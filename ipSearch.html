@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IP位置情報特定ツール | IP Geolocation Inspector</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    #map {
+      height: 390px;
+      width: 100%;
+      background-color: #0f172a;
+      z-index: 1;
+    }
+
+    @media (min-width: 1024px) {
+      #map {
+        height: 440px;
+      }
+    }
+
+    .leaflet-container {
+      background: #0f172a;
+      font-family: inherit;
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .leaflet-popup-tip {
+      background: #1e293b;
+      border-right: 1px solid #334155;
+      border-bottom: 1px solid #334155;
+    }
+
+    .leaflet-popup-close-button {
+      color: #94a3b8 !important;
+    }
+
+    .pulse-marker {
+      position: relative;
+      width: 18px;
+      height: 18px;
+    }
+
+    .pulse-marker-core {
+      position: absolute;
+      inset: 3px;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+    }
+
+    .pulse-marker-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 9999px;
+      border: 2px solid rgba(56, 189, 248, 0.7);
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% {
+        transform: scale(0.45);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(1.65);
+        opacity: 0;
+      }
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="flex items-center gap-2 rounded-xl bg-slate-800/95 border border-sky-500/40 px-4 py-2.5 text-sm text-slate-100 shadow-xl backdrop-blur">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400 shrink-0"></i>
+      <span id="toastText">コピーしました</span>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-800/90">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+          <i data-lucide="radar" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-100">IP位置情報特定ツール</h1>
+          <p class="text-xs sm:text-sm text-slate-400">IPv4 / IPv6・ドメイン名から地理情報・ISP・ASNをリアルタイム照会</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="inline-flex items-center rounded-xl bg-slate-900 border border-slate-800 p-1 self-start sm:self-auto" role="tablist">
+        <button id="tabSingle" type="button" role="tab" aria-selected="true"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-sky-500/20 text-sky-300 border border-sky-500/30">
+          単一検索
+        </button>
+        <button id="tabBatch" type="button" role="tab" aria-selected="false"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-slate-400 hover:text-slate-200 border border-transparent">
+          一括検索 (最大10件)
+        </button>
+      </div>
+    </header>
+
+    <!-- Single Search Panel -->
+    <section id="singleSearchPanel" class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-3.5 shadow-lg">
+      <form id="singleForm" class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="ipInput" type="text" autocomplete="off" spellcheck="false"
+            placeholder="IPアドレスまたはドメイン名を入力 (例: 8.8.8.8, 2001:4860:4860::8888, google.com)"
+            class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 font-mono-code transition" />
+          <button id="clearInputBtn" type="button" title="入力をクリア"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <button id="lookupBtn" type="submit"
+            class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:bg-sky-600 text-slate-950 font-semibold text-sm transition shadow-md shadow-sky-500/20 disabled:opacity-60 disabled:cursor-not-allowed">
+            <i data-lucide="crosshair" class="w-4 h-4"></i>
+            <span>位置を特定</span>
+          </button>
+          <button id="myIpBtn" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-medium transition disabled:opacity-60">
+            <i data-lucide="locate-fixed" class="w-4 h-4 text-sky-400"></i>
+            <span class="whitespace-nowrap">自分のIP</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Quick Presets & API Status -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs text-slate-500 mr-1">テスト用:</span>
+          <button type="button" data-sample="8.8.8.8" class="sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-xs text-slate-300 font-mono-code transition">
+            8.8.8.8 <span class="font-sans text-slate-500">Google</span>
+          </button>
+          <button type="button" data-sample="1.1.1.1" class="sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-xs text-slate-300 font-mono-code transition">
+            1.1.1.1 <span class="font-sans text-slate-500">Cloudflare</span>
+          </button>
+          <button type="button" data-sample="208.67.222.222" class="sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-xs text-slate-300 font-mono-code transition">
+            208.67.222.222 <span class="font-sans text-slate-500">OpenDNS</span>
+          </button>
+          <button type="button" data-sample="google.com" class="sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/70 text-xs text-slate-300 font-mono-code transition">
+            google.com <span class="font-sans text-slate-500">DNS解決</span>
+          </button>
+        </div>
+
+        <div id="apiMetaBadge" class="hidden items-center gap-2 text-xs text-slate-400">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="apiProviderText">ipwho.is</span>
+          </span>
+          <span id="apiLatencyText" class="font-mono-code text-slate-500"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Search Panel -->
+    <section id="batchSearchPanel" class="hidden rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-3.5 shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-200">一括IP位置情報検索</h2>
+          <p class="text-xs text-slate-400">IPアドレスまたはドメイン名を1行に1つずつ入力してください（最大10件）。全地点を地図上に同時プロットします。</p>
+        </div>
+        <button id="fillBatchSampleBtn" type="button" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-sky-300 transition">
+          サンプルを入力
+        </button>
+      </div>
+      <textarea id="batchInput" rows="4" spellcheck="false"
+        placeholder="8.8.8.8&#10;1.1.1.1&#10;208.67.222.222"
+        class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 font-mono-code custom-scrollbar"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="runBatchBtn" type="button"
+            class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition disabled:opacity-60">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>一括検索を実行</span>
+          </button>
+          <button id="clearBatchBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-sm transition">
+            クリア
+          </button>
+        </div>
+        <div id="batchProgress" class="hidden text-xs text-sky-300 font-mono-code"></div>
+      </div>
+    </section>
+
+    <!-- Error / Notice Banner -->
+    <div id="errorBanner" class="hidden rounded-xl bg-rose-950/50 border border-rose-500/40 px-4 py-3 text-sm text-rose-200 flex items-start justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+        <div id="errorText" class="leading-relaxed"></div>
+      </div>
+      <button id="retryBtn" type="button" class="shrink-0 px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-medium text-rose-100 transition">
+        再試行
+      </button>
+    </div>
+
+    <!-- Main Workspace Grid: Map + Summary -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Map Column -->
+      <div class="lg:col-span-7 rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden shadow-lg">
+        <!-- Map Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900">
+          <div class="flex items-center gap-2 text-sm font-semibold text-slate-200">
+            <i data-lucide="map-pin" class="w-4 h-4 text-sky-400"></i>
+            <span id="mapHeaderTitle">推定位置マップ</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-xs">
+              <button type="button" data-map-style="dark" class="map-style-btn px-2.5 py-1 rounded-md font-medium bg-sky-500/20 text-sky-300 transition">ダーク</button>
+              <button type="button" data-map-style="street" class="map-style-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">標準</button>
+              <button type="button" data-map-style="satellite" class="map-style-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">衛星</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map Container -->
+        <div class="relative">
+          <div id="map"></div>
+          <!-- Loading Overlay -->
+          <div id="mapLoading" class="hidden absolute inset-0 z-20 bg-slate-950/60 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2.5">
+            <div class="w-8 h-8 rounded-full border-2 border-sky-400 border-t-transparent animate-spin"></div>
+            <span id="loadingMessage" class="text-xs font-medium text-sky-200">位置情報を照会中...</span>
+          </div>
+        </div>
+
+        <!-- Map Footer Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-slate-800 bg-slate-900/90 text-xs">
+          <div class="flex items-center gap-2 text-slate-400 font-mono-code">
+            <span id="coordDisplay">座標: —</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="copyCoordsBtn" type="button" disabled
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>座標コピー</span>
+            </button>
+            <a id="openGmapsLink" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 pointer-events-none opacity-40 transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Googleマップ</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Column -->
+      <div class="lg:col-span-5 space-y-4">
+        <!-- Hero IP Card -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 mb-1">
+                <span id="ipVersionBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">IP</span>
+                <span id="resolvedDomainBadge" class="hidden px-2 py-0.5 rounded-md text-[11px] font-mono-code bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 truncate max-w-[200px]"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <h2 id="resIp" class="text-xl sm:text-2xl font-bold font-mono-code text-white truncate">—</h2>
+                <button id="copyIpBtn" type="button" disabled title="IPアドレスをコピー"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-sky-300 hover:bg-slate-800 disabled:opacity-40 transition shrink-0">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+            <div id="resFlag" class="text-3xl leading-none select-none shrink-0" aria-hidden="true">🌐</div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div class="flex items-center gap-1.5 text-slate-200 font-medium">
+              <i data-lucide="globe" class="w-4 h-4 text-sky-400 shrink-0"></i>
+              <span id="resLocationHeadline">検索待機中</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-400 font-mono-code">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-500"></i>
+              <span id="resLocalTime">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Geographic Details -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-lg">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-3.5 h-3.5 text-sky-400"></i>
+            地理情報
+          </h3>
+          <dl class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+            <div>
+              <dt class="text-[11px] text-slate-500">国 / 国コード</dt>
+              <dd id="resCountry" class="text-slate-100 font-medium truncate">—</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-500">地域 / 都道府県</dt>
+              <dd id="resRegion" class="text-slate-100 font-medium truncate">—</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-500">都市</dt>
+              <dd id="resCity" class="text-slate-100 font-medium truncate">—</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-500">郵便番号</dt>
+              <dd id="resPostal" class="text-slate-100 font-mono-code truncate">—</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-500">タイムゾーン</dt>
+              <dd id="resTimezone" class="text-slate-100 font-mono-code text-xs truncate">—</dd>
+            </div>
+            <div>
+              <dt class="text-[11px] text-slate-500">大陸 / 推定精度</dt>
+              <dd id="resContinentAccuracy" class="text-slate-100 text-xs truncate">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Network & ISP Details -->
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-lg">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+            <i data-lucide="network" class="w-3.5 h-3.5 text-sky-400"></i>
+            ネットワーク・ISP情報
+          </h3>
+          <dl class="space-y-2.5 text-sm">
+            <div class="flex items-start justify-between gap-3">
+              <dt class="text-xs text-slate-500 shrink-0">ISP</dt>
+              <dd id="resIsp" class="text-slate-100 font-medium text-right break-words">—</dd>
+            </div>
+            <div class="flex items-start justify-between gap-3">
+              <dt class="text-xs text-slate-500 shrink-0">組織 (Org)</dt>
+              <dd id="resOrg" class="text-slate-200 text-right break-words">—</dd>
+            </div>
+            <div class="flex items-start justify-between gap-3">
+              <dt class="text-xs text-slate-500 shrink-0">ASN</dt>
+              <dd id="resAsn" class="text-sky-300 font-mono-code text-right">—</dd>
+            </div>
+            <div class="flex items-start justify-between gap-3">
+              <dt class="text-xs text-slate-500 shrink-0">ドメイン</dt>
+              <dd id="resDomain" class="text-slate-300 font-mono-code text-xs text-right break-all">—</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <!-- Batch Results Table (Visible in Batch Mode when results exist) -->
+    <section id="batchResultsSection" class="hidden rounded-2xl bg-slate-900/80 border border-slate-800 overflow-hidden shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="table-2" class="w-4 h-4 text-sky-400"></i>
+          <h3 class="text-sm font-semibold text-slate-200">一括検索結果</h3>
+          <span id="batchCountBadge" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 text-xs font-mono-code">0件</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>CSV出力</span>
+          </button>
+          <button id="exportJsonBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition">
+            <i data-lucide="file-json" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>JSON出力</span>
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-950/70 text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-2.5 font-medium">IPアドレス</th>
+              <th class="px-4 py-2.5 font-medium">国・地域・都市</th>
+              <th class="px-4 py-2.5 font-medium">ISP / 組織</th>
+              <th class="px-4 py-2.5 font-medium">ASN</th>
+              <th class="px-4 py-2.5 font-medium">座標</th>
+            </tr>
+          </thead>
+          <tbody id="batchTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom Grid: History & Raw JSON -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Lookup History -->
+      <section class="lg:col-span-6 rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-lg flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-3.5 h-3.5 text-sky-400"></i>
+            検索履歴
+          </h3>
+          <button id="clearHistoryBtn" type="button" class="text-xs text-slate-500 hover:text-rose-400 transition">
+            履歴をクリア
+          </button>
+        </div>
+        <div id="historyList" class="space-y-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+          <p class="text-xs text-slate-500 py-4 text-center">まだ検索履歴がありません</p>
+        </div>
+      </section>
+
+      <!-- Raw JSON Viewer -->
+      <section class="lg:col-span-6 rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-lg flex flex-col">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="code-2" class="w-3.5 h-3.5 text-sky-400"></i>
+            Raw JSON レスポンス
+          </h3>
+          <button id="copyJsonBtn" type="button" disabled
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 disabled:opacity-40 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>JSONコピー</span>
+          </button>
+        </div>
+        <pre id="rawJsonOutput" class="flex-1 max-h-56 overflow-auto rounded-xl bg-slate-950 border border-slate-800/90 p-3 text-xs font-mono-code text-sky-200/90 custom-scrollbar">{}</pre>
+      </section>
+    </div>
+
+    <!-- Accuracy Disclaimer Footer -->
+    <footer class="rounded-xl bg-slate-900/50 border border-slate-800/70 px-4 py-3 text-xs text-slate-400 flex items-start gap-2.5">
+      <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+      <p class="leading-relaxed">
+        <strong class="text-slate-300 font-medium">位置情報の精度について:</strong>
+        IPジオロケーションはISPの経路情報・登録データベースに基づく推定値であり、一般的には国〜都市レベルの精度です。モバイル回線、VPN、プロキシ、クラウドデータセンター経由の通信では実際の物理的な所在地と異なる場合があります。
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ip_geo_inspector_history_v1';
+
+      const state = {
+        mode: 'single',
+        mapStyle: 'dark',
+        currentResult: null,
+        batchResults: [],
+        history: [],
+        lastQuery: '',
+        isLoading: false,
+        clockTimer: null
+      };
+
+      // DOM elements
+      const el = {
+        tabSingle: document.getElementById('tabSingle'),
+        tabBatch: document.getElementById('tabBatch'),
+        singleSearchPanel: document.getElementById('singleSearchPanel'),
+        batchSearchPanel: document.getElementById('batchSearchPanel'),
+        singleForm: document.getElementById('singleForm'),
+        ipInput: document.getElementById('ipInput'),
+        clearInputBtn: document.getElementById('clearInputBtn'),
+        lookupBtn: document.getElementById('lookupBtn'),
+        myIpBtn: document.getElementById('myIpBtn'),
+        apiMetaBadge: document.getElementById('apiMetaBadge'),
+        apiProviderText: document.getElementById('apiProviderText'),
+        apiLatencyText: document.getElementById('apiLatencyText'),
+        batchInput: document.getElementById('batchInput'),
+        fillBatchSampleBtn: document.getElementById('fillBatchSampleBtn'),
+        runBatchBtn: document.getElementById('runBatchBtn'),
+        clearBatchBtn: document.getElementById('clearBatchBtn'),
+        batchProgress: document.getElementById('batchProgress'),
+        batchResultsSection: document.getElementById('batchResultsSection'),
+        batchCountBadge: document.getElementById('batchCountBadge'),
+        batchTableBody: document.getElementById('batchTableBody'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        exportJsonBtn: document.getElementById('exportJsonBtn'),
+        errorBanner: document.getElementById('errorBanner'),
+        errorText: document.getElementById('errorText'),
+        retryBtn: document.getElementById('retryBtn'),
+        mapHeaderTitle: document.getElementById('mapHeaderTitle'),
+        mapLoading: document.getElementById('mapLoading'),
+        loadingMessage: document.getElementById('loadingMessage'),
+        coordDisplay: document.getElementById('coordDisplay'),
+        copyCoordsBtn: document.getElementById('copyCoordsBtn'),
+        openGmapsLink: document.getElementById('openGmapsLink'),
+        ipVersionBadge: document.getElementById('ipVersionBadge'),
+        resolvedDomainBadge: document.getElementById('resolvedDomainBadge'),
+        resIp: document.getElementById('resIp'),
+        copyIpBtn: document.getElementById('copyIpBtn'),
+        resFlag: document.getElementById('resFlag'),
+        resLocationHeadline: document.getElementById('resLocationHeadline'),
+        resLocalTime: document.getElementById('resLocalTime'),
+        resCountry: document.getElementById('resCountry'),
+        resRegion: document.getElementById('resRegion'),
+        resCity: document.getElementById('resCity'),
+        resPostal: document.getElementById('resPostal'),
+        resTimezone: document.getElementById('resTimezone'),
+        resContinentAccuracy: document.getElementById('resContinentAccuracy'),
+        resIsp: document.getElementById('resIsp'),
+        resOrg: document.getElementById('resOrg'),
+        resAsn: document.getElementById('resAsn'),
+        resDomain: document.getElementById('resDomain'),
+        historyList: document.getElementById('historyList'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        rawJsonOutput: document.getElementById('rawJsonOutput'),
+        copyJsonBtn: document.getElementById('copyJsonBtn'),
+        toast: document.getElementById('toast'),
+        toastText: document.getElementById('toastText')
+      };
+
+      // Map setup (Keyless ArcGIS MapServer tiles, {z}/{y}/{x} order)
+      let map = null;
+      let activeTileLayers = [];
+      let markersLayer = null;
+
+      function createPulseIcon() {
+        return L.divIcon({
+          className: '',
+          html: '<div class="pulse-marker"><div class="pulse-marker-ring"></div><div class="pulse-marker-core"></div></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+          popupAnchor: [0, -10]
+        });
+      }
+
+      function initMap() {
+        map = L.map('map', {
+          center: [35.6762, 139.6503],
+          zoom: 3,
+          zoomControl: true,
+          attributionControl: true
+        });
+        markersLayer = L.layerGroup().addTo(map);
+        setMapStyle('dark');
+      }
+
+      function setMapStyle(style) {
+        state.mapStyle = style;
+        activeTileLayers.forEach(function (layer) {
+          if (map.hasLayer(layer)) map.removeLayer(layer);
+        });
+        activeTileLayers = [];
+
+        if (style === 'dark') {
+          const base = L.tileLayer(
+            'https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 16, attribution: 'Tiles &copy; Esri' }
+          ).addTo(map);
+          const ref = L.tileLayer(
+            'https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 16, opacity: 0.85 }
+          ).addTo(map);
+          activeTileLayers.push(base, ref);
+        } else if (style === 'street') {
+          const street = L.tileLayer(
+            'https://services.arcgisonline.com/arcgis/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 18, attribution: 'Tiles &copy; Esri' }
+          ).addTo(map);
+          activeTileLayers.push(street);
+        } else if (style === 'satellite') {
+          const sat = L.tileLayer(
+            'https://services.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            { maxZoom: 18, attribution: 'Tiles &copy; Esri' }
+          ).addTo(map);
+          activeTileLayers.push(sat);
+        }
+
+        document.querySelectorAll('.map-style-btn').forEach(function (btn) {
+          const active = btn.getAttribute('data-map-style') === style;
+          btn.className = active
+            ? 'map-style-btn px-2.5 py-1 rounded-md font-medium bg-sky-500/20 text-sky-300 transition'
+            : 'map-style-btn px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+        });
+      }
+
+      // Utilities
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function countryCodeToEmoji(cc) {
+        if (!cc || typeof cc !== 'string' || cc.length !== 2) return '🌐';
+        const code = cc.toUpperCase();
+        if (!/^[A-Z]{2}$/.test(code)) return '🌐';
+        return String.fromCodePoint(
+          0x1f1e6 + (code.charCodeAt(0) - 65),
+          0x1f1e6 + (code.charCodeAt(1) - 65)
+        );
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastText.textContent = msg;
+        el.toast.classList.remove('opacity-0', 'translate-y-2');
+        el.toast.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toast.classList.remove('opacity-100', 'translate-y-0');
+          el.toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2000);
+      }
+
+      function copyText(text, successMsg) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg || 'コピーしました');
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'コピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function isIPv4(str) {
+        const parts = str.split('.');
+        if (parts.length !== 4) return false;
+        return parts.every(function (p) {
+          return /^\d{1,3}$/.test(p) && Number(p) >= 0 && Number(p) <= 255;
+        });
+      }
+
+      function isIPv6(str) {
+        return /^[0-9a-fA-F:]+$/.test(str) && str.includes(':') && str.length >= 2 && str.length <= 45;
+      }
+
+      function isPrivateOrReservedIp(ip) {
+        if (isIPv4(ip)) {
+          const p = ip.split('.').map(Number);
+          if (p[0] === 10) return 'プライベートIPv4 (10.0.0.0/8)';
+          if (p[0] === 127) return 'ループバックアドレス (127.0.0.0/8)';
+          if (p[0] === 192 && p[1] === 168) return 'プライベートIPv4 (192.168.0.0/16)';
+          if (p[0] === 172 && p[1] >= 16 && p[1] <= 31) return 'プライベートIPv4 (172.16.0.0/12)';
+          if (p[0] === 169 && p[1] === 254) return 'リンクローカルアドレス (169.254.0.0/16)';
+          if (p[0] === 0) return '予約済みアドレス (0.0.0.0/8)';
+          return null;
+        }
+        if (isIPv6(ip)) {
+          const lower = ip.toLowerCase();
+          if (lower === '::1' || lower === '0:0:0:0:0:0:0:1') return 'IPv6 ループバックアドレス (::1)';
+          if (lower.startsWith('fe80:')) return 'IPv6 リンクローカルアドレス (fe80::/10)';
+          if (lower.startsWith('fc') || lower.startsWith('fd')) return 'IPv6 ユニークローカルアドレス (fc00::/7)';
+        }
+        return null;
+      }
+
+      function normalizeInput(raw) {
+        let s = (raw || '').trim();
+        if (!s) return '';
+        // Strip URL scheme and path if user pasted a URL
+        if (/^https?:\/\//i.test(s)) {
+          try {
+            s = new URL(s).hostname;
+          } catch (e) {
+            s = s.replace(/^https?:\/\//i, '').split('/')[0];
+          }
+        } else if (s.includes('/') && !isIPv6(s)) {
+          s = s.split('/')[0];
+        }
+        // Strip brackets around IPv6
+        if (s.startsWith('[') && s.endsWith(']')) {
+          s = s.slice(1, -1);
+        }
+        return s.trim();
+      }
+
+      function isValidDomain(str) {
+        return /^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/.test(str);
+      }
+
+      // DNS-over-HTTPS domain resolution via Google Public DNS
+      async function resolveDomainToIp(domain) {
+        const types = ['A', 'AAAA'];
+        for (let i = 0; i < types.length; i++) {
+          try {
+            const res = await fetch(
+              'https://dns.google/resolve?name=' + encodeURIComponent(domain) + '&type=' + types[i]
+            );
+            if (!res.ok) continue;
+            const json = await res.json();
+            if (json.Status === 0 && Array.isArray(json.Answer)) {
+              const recordType = types[i] === 'A' ? 1 : 28;
+              const match = json.Answer.find(function (ans) {
+                return ans.type === recordType && ans.data;
+              });
+              if (match) return match.data;
+            }
+          } catch (dnsErr) {
+            continue;
+          }
+        }
+        throw new Error('ドメイン「' + domain + '」のIPアドレスをDNSから解決できませんでした。');
+      }
+
+      // Fetch IP geolocation with primary (ipwho.is) + fallback (GeoJS)
+      async function fetchGeoData(ipQuery) {
+        const t0 = performance.now();
+        let ip = ipQuery || '';
+        let resolvedFromDomain = null;
+
+        if (ip && !isIPv4(ip) && !isIPv6(ip)) {
+          if (isValidDomain(ip)) {
+            resolvedFromDomain = ip;
+            ip = await resolveDomainToIp(ip);
+          } else {
+            throw new Error('有効なIPv4 / IPv6アドレス、またはドメイン名を入力してください。');
+          }
+        }
+
+        if (ip) {
+          const privateReason = isPrivateOrReservedIp(ip);
+          if (privateReason) {
+            throw new Error(ip + ' は ' + privateReason + ' のため、インターネット上の位置情報は割り当てられていません。');
+          }
+        }
+
+        // Primary: ipwho.is
+        try {
+          const url = ip ? 'https://ipwho.is/' + encodeURIComponent(ip) : 'https://ipwho.is/';
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && data.success === true && typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+            return {
+              ip: data.ip,
+              type: data.type || (isIPv6(data.ip) ? 'IPv6' : 'IPv4'),
+              resolvedFromDomain: resolvedFromDomain,
+              country: data.country || '—',
+              countryCode: data.country_code || '',
+              flagEmoji: (data.flag && data.flag.emoji) ? data.flag.emoji : countryCodeToEmoji(data.country_code),
+              region: data.region || '—',
+              city: data.city || '—',
+              postal: data.postal || '—',
+              continent: data.continent || '—',
+              latitude: Number(data.latitude),
+              longitude: Number(data.longitude),
+              accuracyKm: null,
+              timezoneId: (data.timezone && data.timezone.id) ? data.timezone.id : '',
+              timezoneUtc: (data.timezone && data.timezone.utc) ? data.timezone.utc : '',
+              isp: (data.connection && data.connection.isp) ? data.connection.isp : '—',
+              org: (data.connection && data.connection.org) ? data.connection.org : '—',
+              asn: (data.connection && data.connection.asn) ? ('AS' + data.connection.asn) : '—',
+              domain: (data.connection && data.connection.domain) ? data.connection.domain : '—',
+              provider: 'ipwho.is',
+              latencyMs: Math.round(performance.now() - t0),
+              raw: data
+            };
+          }
+          if (data && data.success === false && data.message && /invalid/i.test(data.message)) {
+            throw new Error('無効なIPアドレスです: ' + data.message);
+          }
+        } catch (primaryErr) {
+          if (primaryErr && primaryErr.message && primaryErr.message.startsWith('無効なIPアドレス')) {
+            throw primaryErr;
+          }
+          // Fall through to GeoJS fallback
+        }
+
+        // Fallback: get.geojs.io
+        try {
+          const url = ip
+            ? 'https://get.geojs.io/v1/ip/geo/' + encodeURIComponent(ip) + '.json'
+            : 'https://get.geojs.io/v1/ip/geo.json';
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const lat = parseFloat(data.latitude);
+          const lng = parseFloat(data.longitude);
+          if (!data || !data.ip || Number.isNaN(lat) || Number.isNaN(lng)) {
+            throw new Error('位置情報データを取得できませんでした。');
+          }
+          return {
+            ip: data.ip,
+            type: isIPv6(data.ip) ? 'IPv6' : 'IPv4',
+            resolvedFromDomain: resolvedFromDomain,
+            country: data.country || '—',
+            countryCode: data.country_code || '',
+            flagEmoji: countryCodeToEmoji(data.country_code),
+            region: data.region || '—',
+            city: data.city || '—',
+            postal: '—',
+            continent: data.continent_code || '—',
+            latitude: lat,
+            longitude: lng,
+            accuracyKm: typeof data.accuracy === 'number' ? data.accuracy : null,
+            timezoneId: data.timezone || '',
+            timezoneUtc: '',
+            isp: data.organization_name || '—',
+            org: data.organization || data.organization_name || '—',
+            asn: data.asn ? ('AS' + data.asn) : '—',
+            domain: '—',
+            provider: 'GeoJS',
+            latencyMs: Math.round(performance.now() - t0),
+            raw: data
+          };
+        } catch (fallbackErr) {
+          throw new Error('IP位置情報APIへの接続に失敗しました。ネットワーク接続またはAPIの利用制限を確認して再試行してください。');
+        }
+      }
+
+      function showError(msg) {
+        el.errorText.textContent = msg;
+        el.errorBanner.classList.remove('hidden');
+      }
+
+      function hideError() {
+        el.errorBanner.classList.add('hidden');
+      }
+
+      function setLoading(loading, msg) {
+        state.isLoading = loading;
+        el.lookupBtn.disabled = loading;
+        el.myIpBtn.disabled = loading;
+        if (loading) {
+          el.loadingMessage.textContent = msg || '位置情報を照会中...';
+          el.mapLoading.classList.remove('hidden');
+        } else {
+          el.mapLoading.classList.add('hidden');
+        }
+      }
+
+      function startTimezoneClock(tzId) {
+        if (state.clockTimer) {
+          clearInterval(state.clockTimer);
+          state.clockTimer = null;
+        }
+        if (!tzId) {
+          el.resLocalTime.textContent = '—';
+          return;
+        }
+        function tick() {
+          try {
+            const fmt = new Intl.DateTimeFormat('ja-JP', {
+              timeZone: tzId,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: false
+            });
+            el.resLocalTime.textContent = fmt.format(new Date());
+          } catch (e) {
+            el.resLocalTime.textContent = '—';
+          }
+        }
+        tick();
+        state.clockTimer = setInterval(tick, 1000);
+      }
+
+      function renderResult(item, options) {
+        const opts = options || {};
+        state.currentResult = item;
+
+        el.ipVersionBadge.textContent = item.type || 'IP';
+        if (item.resolvedFromDomain) {
+          el.resolvedDomainBadge.textContent = item.resolvedFromDomain;
+          el.resolvedDomainBadge.classList.remove('hidden');
+        } else {
+          el.resolvedDomainBadge.classList.add('hidden');
+        }
+
+        el.resIp.textContent = item.ip;
+        el.copyIpBtn.disabled = false;
+        el.resFlag.textContent = item.flagEmoji || '🌐';
+
+        const headlineParts = [item.city, item.region, item.country].filter(function (v) {
+          return v && v !== '—';
+        });
+        el.resLocationHeadline.textContent = headlineParts.length ? headlineParts.join(', ') : '位置情報不明';
+
+        el.resCountry.textContent = item.countryCode ? (item.country + ' (' + item.countryCode + ')') : item.country;
+        el.resRegion.textContent = item.region;
+        el.resCity.textContent = item.city;
+        el.resPostal.textContent = item.postal;
+        el.resTimezone.textContent = item.timezoneId
+          ? (item.timezoneUtc ? (item.timezoneId + ' (UTC' + item.timezoneUtc + ')') : item.timezoneId)
+          : '—';
+        el.resContinentAccuracy.textContent = item.accuracyKm != null
+          ? (item.continent + ' / 半径 約' + item.accuracyKm + ' km')
+          : (item.continent + ' / 都市レベル推定');
+
+        el.resIsp.textContent = item.isp;
+        el.resOrg.textContent = item.org;
+        el.resAsn.textContent = item.asn;
+        el.resDomain.textContent = item.domain;
+
+        startTimezoneClock(item.timezoneId);
+
+        // Coordinates & Google Maps link
+        const latStr = item.latitude.toFixed(4);
+        const lngStr = item.longitude.toFixed(4);
+        el.coordDisplay.textContent = '緯度 ' + latStr + ', 経度 ' + lngStr;
+        el.copyCoordsBtn.disabled = false;
+        el.openGmapsLink.href = 'https://www.google.com/maps?q=' + item.latitude + ',' + item.longitude;
+        el.openGmapsLink.classList.remove('pointer-events-none', 'opacity-40');
+
+        // API status badge
+        el.apiProviderText.textContent = item.provider;
+        el.apiLatencyText.textContent = item.latencyMs != null ? (item.latencyMs + ' ms') : '';
+        el.apiMetaBadge.classList.remove('hidden');
+        el.apiMetaBadge.classList.add('flex');
+
+        // Raw JSON
+        el.rawJsonOutput.textContent = JSON.stringify(item.raw, null, 2);
+        el.copyJsonBtn.disabled = false;
+
+        // Plot on map (unless batch plot manages markers)
+        if (!opts.skipMapPlot) {
+          el.mapHeaderTitle.textContent = '推定位置マップ';
+          markersLayer.clearLayers();
+          const latLng = [item.latitude, item.longitude];
+          const radiusMeters = (item.accuracyKm != null ? item.accuracyKm : 5) * 1000;
+
+          L.circle(latLng, {
+            radius: radiusMeters,
+            color: '#38bdf8',
+            weight: 1.5,
+            fillColor: '#38bdf8',
+            fillOpacity: 0.14
+          }).addTo(markersLayer);
+
+          const popupHtml =
+            '<div class="space-y-1 text-xs">' +
+            '<div class="font-mono-code font-bold text-sky-300 text-sm">' + escapeHtml(item.ip) + '</div>' +
+            '<div class="text-slate-100">' + escapeHtml(item.flagEmoji + ' ' + (headlineParts.join(', ') || item.country)) + '</div>' +
+            '<div class="text-slate-400">ISP: ' + escapeHtml(item.isp) + '</div>' +
+            '</div>';
+
+          const marker = L.marker(latLng, { icon: createPulseIcon() }).addTo(markersLayer);
+          marker.bindPopup(popupHtml).openPopup();
+          map.flyTo(latLng, 10, { duration: 0.9 });
+        }
+      }
+
+      // History management
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.history = parsed.slice(0, 15);
+          }
+        } catch (e) {
+          state.history = [];
+        }
+        renderHistory();
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history.slice(0, 15)));
+        } catch (e) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      function addToHistory(item) {
+        const idx = state.history.findIndex(function (h) { return h.ip === item.ip; });
+        if (idx !== -1) state.history.splice(idx, 1);
+        state.history.unshift(item);
+        if (state.history.length > 15) state.history.pop();
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (!state.history.length) {
+          el.historyList.innerHTML = '<p class="text-xs text-slate-500 py-4 text-center">まだ検索履歴がありません</p>';
+          return;
+        }
+        el.historyList.innerHTML = state.history.map(function (item, idx) {
+          const loc = [item.city, item.country].filter(function (v) { return v && v !== '—'; }).join(', ');
+          return (
+            '<button type="button" data-history-idx="' + idx + '" ' +
+            'class="history-item w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/70 hover:bg-slate-800/80 border border-slate-800/80 hover:border-sky-500/40 text-left transition">' +
+            '<div class="min-w-0">' +
+            '<div class="flex items-center gap-2">' +
+            '<span class="text-sm">' + escapeHtml(item.flagEmoji || '🌐') + '</span>' +
+            '<span class="font-mono-code text-xs sm:text-sm font-semibold text-slate-100 truncate">' + escapeHtml(item.ip) + '</span>' +
+            '</div>' +
+            '<div class="text-[11px] text-slate-400 truncate mt-0.5">' + escapeHtml(loc || '—') + ' · ' + escapeHtml(item.isp) + '</div>' +
+            '</div>' +
+            '<span class="text-[11px] font-mono-code text-slate-500 shrink-0">' + escapeHtml(item.asn !== '—' ? item.asn : item.type) + '</span>' +
+            '</button>'
+          );
+        }).join('');
+      }
+
+      // Single lookup action
+      async function runSingleLookup(rawQuery) {
+        const cleaned = normalizeInput(rawQuery);
+        state.lastQuery = cleaned;
+        hideError();
+        setLoading(true, cleaned ? (cleaned + ' を照会中...') : '自分のIPアドレスを取得中...');
+
+        try {
+          const result = await fetchGeoData(cleaned);
+          if (cleaned) {
+            el.ipInput.value = cleaned;
+            el.clearInputBtn.classList.remove('hidden');
+          }
+          renderResult(result);
+          addToHistory(result);
+        } catch (err) {
+          showError(err.message || '検索中にエラーが発生しました。');
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      // Batch lookup action
+      async function runBatchLookup() {
+        const lines = el.batchInput.value
+          .split(/[\r\n,]+/)
+          .map(normalizeInput)
+          .filter(Boolean);
+
+        const uniqueQueries = [];
+        lines.forEach(function (q) {
+          if (uniqueQueries.indexOf(q) === -1) uniqueQueries.push(q);
+        });
+
+        if (!uniqueQueries.length) {
+          showError('一括検索するIPアドレスまたはドメイン名を1件以上入力してください。');
+          return;
+        }
+        if (uniqueQueries.length > 10) {
+          showError('APIレート制限保護のため、一括検索は最大10件までにしてください（現在 ' + uniqueQueries.length + ' 件）。');
+          return;
+        }
+
+        hideError();
+        el.runBatchBtn.disabled = true;
+        el.batchProgress.classList.remove('hidden');
+        state.batchResults = [];
+        markersLayer.clearLayers();
+        const bounds = [];
+        const errors = [];
+
+        for (let i = 0; i < uniqueQueries.length; i++) {
+          const q = uniqueQueries[i];
+          el.batchProgress.textContent = '照会中: ' + (i + 1) + ' / ' + uniqueQueries.length + ' (' + q + ')';
+          setLoading(true, '一括照会中 (' + (i + 1) + '/' + uniqueQueries.length + '): ' + q);
+          try {
+            const item = await fetchGeoData(q);
+            state.batchResults.push(item);
+            addToHistory(item);
+
+            const latLng = [item.latitude, item.longitude];
+            bounds.push(latLng);
+            const loc = [item.city, item.region, item.country].filter(function (v) { return v && v !== '—'; }).join(', ');
+            const marker = L.marker(latLng, { icon: createPulseIcon() }).addTo(markersLayer);
+            marker.bindPopup(
+              '<div class="space-y-1 text-xs">' +
+              '<div class="font-mono-code font-bold text-sky-300">' + escapeHtml(item.ip) + '</div>' +
+              '<div class="text-slate-100">' + escapeHtml(item.flagEmoji + ' ' + loc) + '</div>' +
+              '<div class="text-slate-400">' + escapeHtml(item.isp) + '</div>' +
+              '</div>'
+            );
+            marker.on('click', function () {
+              renderResult(item, { skipMapPlot: true });
+            });
+          } catch (err) {
+            errors.push(q + ': ' + (err.message || '取得失敗'));
+          }
+        }
+
+        setLoading(false);
+        el.runBatchBtn.disabled = false;
+        el.batchProgress.textContent = '完了: ' + state.batchResults.length + ' / ' + uniqueQueries.length + ' 件成功';
+
+        if (state.batchResults.length) {
+          el.mapHeaderTitle.textContent = '一括検索マップ (' + state.batchResults.length + '件)';
+          renderResult(state.batchResults[0], { skipMapPlot: true });
+          renderBatchTable();
+          if (bounds.length === 1) {
+            map.flyTo(bounds[0], 10, { duration: 0.8 });
+          } else if (bounds.length > 1) {
+            map.fitBounds(bounds, { padding: [45, 45], maxZoom: 11 });
+          }
+        }
+
+        if (errors.length) {
+          showError('一部の項目で取得に失敗しました: ' + errors.join(' / '));
+        }
+      }
+
+      function renderBatchTable() {
+        if (!state.batchResults.length) {
+          el.batchResultsSection.classList.add('hidden');
+          return;
+        }
+        el.batchResultsSection.classList.remove('hidden');
+        el.batchCountBadge.textContent = state.batchResults.length + '件';
+        el.batchTableBody.innerHTML = state.batchResults.map(function (item, idx) {
+          const loc = [item.city, item.region, item.country].filter(function (v) { return v && v !== '—'; }).join(', ');
+          return (
+            '<tr data-batch-idx="' + idx + '" class="batch-row hover:bg-slate-800/70 cursor-pointer transition">' +
+            '<td class="px-4 py-2.5 font-mono-code font-medium text-sky-300 whitespace-nowrap">' +
+            escapeHtml(item.ip) +
+            (item.resolvedFromDomain ? '<div class="text-[10px] text-slate-500">' + escapeHtml(item.resolvedFromDomain) + '</div>' : '') +
+            '</td>' +
+            '<td class="px-4 py-2.5 text-slate-200 whitespace-nowrap">' + escapeHtml(item.flagEmoji + ' ' + loc) + '</td>' +
+            '<td class="px-4 py-2.5 text-slate-300">' + escapeHtml(item.isp) + '</td>' +
+            '<td class="px-4 py-2.5 font-mono-code text-slate-400 whitespace-nowrap">' + escapeHtml(item.asn) + '</td>' +
+            '<td class="px-4 py-2.5 font-mono-code text-slate-400 whitespace-nowrap">' +
+            item.latitude.toFixed(4) + ', ' + item.longitude.toFixed(4) +
+            '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(filename + ' をダウンロードしました');
+      }
+
+      function switchMode(mode) {
+        state.mode = mode;
+        const isSingle = mode === 'single';
+        el.tabSingle.setAttribute('aria-selected', String(isSingle));
+        el.tabBatch.setAttribute('aria-selected', String(!isSingle));
+
+        el.tabSingle.className = isSingle
+          ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-sky-500/20 text-sky-300 border border-sky-500/30'
+          : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-slate-400 hover:text-slate-200 border border-transparent';
+
+        el.tabBatch.className = !isSingle
+          ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-sky-500/20 text-sky-300 border border-sky-500/30'
+          : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-slate-400 hover:text-slate-200 border border-transparent';
+
+        el.singleSearchPanel.classList.toggle('hidden', !isSingle);
+        el.batchSearchPanel.classList.toggle('hidden', isSingle);
+        if (isSingle) {
+          el.batchResultsSection.classList.add('hidden');
+        } else if (state.batchResults.length) {
+          el.batchResultsSection.classList.remove('hidden');
+        }
+        setTimeout(function () {
+          if (map) map.invalidateSize();
+        }, 50);
+      }
+
+      // Event bindings
+      function bindEvents() {
+        el.tabSingle.addEventListener('click', function () { switchMode('single'); });
+        el.tabBatch.addEventListener('click', function () { switchMode('batch'); });
+
+        el.singleForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          runSingleLookup(el.ipInput.value);
+        });
+
+        el.myIpBtn.addEventListener('click', function () {
+          el.ipInput.value = '';
+          el.clearInputBtn.classList.add('hidden');
+          runSingleLookup('');
+        });
+
+        el.ipInput.addEventListener('input', function () {
+          el.clearInputBtn.classList.toggle('hidden', !el.ipInput.value.length);
+        });
+
+        el.clearInputBtn.addEventListener('click', function () {
+          el.ipInput.value = '';
+          el.clearInputBtn.classList.add('hidden');
+          el.ipInput.focus();
+        });
+
+        document.querySelectorAll('.sample-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const sample = btn.getAttribute('data-sample');
+            el.ipInput.value = sample;
+            el.clearInputBtn.classList.remove('hidden');
+            runSingleLookup(sample);
+          });
+        });
+
+        document.querySelectorAll('.map-style-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setMapStyle(btn.getAttribute('data-map-style'));
+          });
+        });
+
+        el.retryBtn.addEventListener('click', function () {
+          if (state.mode === 'single') {
+            runSingleLookup(state.lastQuery);
+          } else {
+            runBatchLookup();
+          }
+        });
+
+        el.copyIpBtn.addEventListener('click', function () {
+          if (state.currentResult) copyText(state.currentResult.ip, 'IPアドレスをコピーしました');
+        });
+
+        el.copyCoordsBtn.addEventListener('click', function () {
+          if (state.currentResult) {
+            copyText(
+              state.currentResult.latitude.toFixed(6) + ', ' + state.currentResult.longitude.toFixed(6),
+              '緯度・経度をコピーしました'
+            );
+          }
+        });
+
+        el.copyJsonBtn.addEventListener('click', function () {
+          if (state.currentResult) {
+            copyText(JSON.stringify(state.currentResult.raw, null, 2), 'Raw JSONをコピーしました');
+          }
+        });
+
+        el.historyList.addEventListener('click', function (e) {
+          const btn = e.target.closest('.history-item');
+          if (!btn) return;
+          const idx = Number(btn.getAttribute('data-history-idx'));
+          const item = state.history[idx];
+          if (!item) return;
+          switchMode('single');
+          el.ipInput.value = item.resolvedFromDomain || item.ip;
+          el.clearInputBtn.classList.remove('hidden');
+          hideError();
+          renderResult(item);
+        });
+
+        el.clearHistoryBtn.addEventListener('click', function () {
+          state.history = [];
+          saveHistory();
+          renderHistory();
+          showToast('検索履歴をクリアしました');
+        });
+
+        el.fillBatchSampleBtn.addEventListener('click', function () {
+          el.batchInput.value = '8.8.8.8\n1.1.1.1\n208.67.222.222\ngoogle.com';
+        });
+
+        el.runBatchBtn.addEventListener('click', runBatchLookup);
+
+        el.clearBatchBtn.addEventListener('click', function () {
+          el.batchInput.value = '';
+          state.batchResults = [];
+          el.batchResultsSection.classList.add('hidden');
+          el.batchProgress.classList.add('hidden');
+          hideError();
+        });
+
+        el.batchTableBody.addEventListener('click', function (e) {
+          const row = e.target.closest('.batch-row');
+          if (!row) return;
+          const idx = Number(row.getAttribute('data-batch-idx'));
+          const item = state.batchResults[idx];
+          if (!item) return;
+          renderResult(item, { skipMapPlot: true });
+          map.flyTo([item.latitude, item.longitude], 11, { duration: 0.7 });
+        });
+
+        el.exportCsvBtn.addEventListener('click', function () {
+          if (!state.batchResults.length) return;
+          const header = ['IP', 'ResolvedDomain', 'Country', 'CountryCode', 'Region', 'City', 'Latitude', 'Longitude', 'Timezone', 'ISP', 'Org', 'ASN'];
+          const rows = state.batchResults.map(function (r) {
+            return [
+              r.ip, r.resolvedFromDomain || '', r.country, r.countryCode, r.region, r.city,
+              r.latitude, r.longitude, r.timezoneId, r.isp, r.org, r.asn
+            ].map(function (val) {
+              return '"' + String(val == null ? '' : val).replace(/"/g, '""') + '"';
+            }).join(',');
+          });
+          const csv = '\uFEFF' + header.join(',') + '\n' + rows.join('\n');
+          downloadFile('ip_geolocation_results.csv', csv, 'text/csv;charset=utf-8;');
+        });
+
+        el.exportJsonBtn.addEventListener('click', function () {
+          if (!state.batchResults.length) return;
+          const payload = state.batchResults.map(function (r) {
+            return {
+              ip: r.ip,
+              resolvedFromDomain: r.resolvedFromDomain,
+              country: r.country,
+              countryCode: r.countryCode,
+              region: r.region,
+              city: r.city,
+              latitude: r.latitude,
+              longitude: r.longitude,
+              timezone: r.timezoneId,
+              isp: r.isp,
+              org: r.org,
+              asn: r.asn
+            };
+          });
+          downloadFile('ip_geolocation_results.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8;');
+        });
+      }
+
+      // Initialize
+      window.addEventListener('DOMContentLoaded', function () {
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+        initMap();
+        loadHistory();
+        bindEvents();
+        // Auto-lookup user's own IP on startup
+        runSingleLookup('');
+      });
+    })();
+  </script>
+</body>
+</html>
