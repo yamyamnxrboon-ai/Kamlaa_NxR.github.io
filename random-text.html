@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ランダム文字 ＆ 割合指定パスワード生成ツール</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', 'Noto Sans JP', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    input[type="range"] {
+      accent-color: #4f46e5;
+    }
+    .toast-enter {
+      animation: toastSlideIn 0.22s ease-out forwards;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <div class="max-w-5xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">ランダム文字 ＆ パスワード生成</h1>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">多言語スクリプト対応のランダム文字生成と、文字種比率（割合）を指定できるパスワード生成ツール</p>
+      </div>
+      <div class="inline-flex shrink-0 rounded-xl bg-slate-900 p-1 border border-slate-800 self-start sm:self-auto">
+        <button id="tab-btn-char" type="button" class="px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap bg-indigo-600 text-white shadow-sm">
+          ランダム文字
+        </button>
+        <button id="tab-btn-pass" type="button" class="px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap text-slate-400 hover:text-white">
+          パスワード（割合指定）
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: RANDOM CHARACTER GENERATOR ==================== -->
+    <main id="panel-char" class="mt-6 space-y-6">
+      <!-- Quick Presets -->
+      <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-slate-200">クイックプリセット（文字種限定）</h2>
+          <span id="active-pool-count" class="text-xs font-mono-code px-2.5 py-1 rounded-full bg-slate-800 text-indigo-300 border border-slate-700">使用可能文字: 0種</span>
+        </div>
+        <div id="char-presets" class="flex flex-wrap gap-2">
+          <!-- Buttons rendered by JS -->
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Script / Character Set Selection -->
+        <section class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-200">文字種詳細設定（複数組み合わせ可）</h2>
+            <div class="flex gap-2">
+              <button id="btn-select-all-scripts" type="button" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">すべてON</button>
+              <button id="btn-clear-all-scripts" type="button" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">すべてOFF</button>
+            </div>
+          </div>
+
+          <div id="script-groups" class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Custom Characters -->
+          <div class="pt-3 border-t border-slate-800">
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-300 mb-1.5">
+              <input id="chk-custom-chars" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+              <span>カスタム文字を追加・限定使用する</span>
+            </label>
+            <input id="input-custom-chars" type="text" placeholder="例: あいうえおABC123★☆" class="w-full px-3 py-2 text-sm rounded-lg bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono-code" />
+          </div>
+        </section>
+
+        <!-- Right: Generation Controls & Output -->
+        <section class="lg:col-span-5 space-y-6">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-slate-200">生成オプション</h2>
+
+            <!-- Length -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="char-length-num" class="text-slate-300 font-medium">文字数</label>
+                <span class="text-indigo-300 font-mono-code"><span id="char-length-disp">24</span> 文字</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="char-length-range" type="range" min="1" max="300" value="24" class="w-full cursor-pointer" />
+                <input id="char-length-num" type="number" min="1" max="2000" value="24" class="w-20 px-2.5 py-1.5 text-sm text-center rounded-lg bg-slate-950 border border-slate-700 text-white font-mono-code focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <!-- Count -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="char-count-num" class="text-slate-300 font-medium">生成パターン数</label>
+                <span class="text-indigo-300 font-mono-code"><span id="char-count-disp">5</span> 個</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="char-count-range" type="range" min="1" max="20" value="5" class="w-full cursor-pointer" />
+                <input id="char-count-num" type="number" min="1" max="50" value="5" class="w-20 px-2.5 py-1.5 text-sm text-center rounded-lg bg-slate-950 border border-slate-700 text-white font-mono-code focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <!-- Toggles -->
+            <div class="space-y-2 pt-1">
+              <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 cursor-pointer">
+                <input id="char-opt-unique" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+                <span>同じ文字の重複を禁止（文字数上限＝選択文字数）</span>
+              </label>
+              <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 cursor-pointer">
+                <input id="char-opt-no-ambiguous" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+                <span>紛らわしい英数字を除外 (0, O, o, 1, l, I)</span>
+              </label>
+              <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 cursor-pointer">
+                <input id="char-opt-space" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500" />
+                <span>1文字ごとにスペースで区切る</span>
+              </label>
+            </div>
+
+            <button id="btn-generate-chars" type="button" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>ランダム文字を生成</span>
+            </button>
+          </div>
+
+          <!-- Output Box -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-200">生成結果</h2>
+              <button id="btn-copy-all-chars" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-medium transition">すべてコピー</button>
+            </div>
+            <div id="char-results" class="space-y-2 max-h-80 overflow-y-auto">
+              <!-- Results rendered here -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: PASSWORD GENERATOR (RATIO BASED) ==================== -->
+    <main id="panel-pass" class="mt-6 space-y-6 hidden">
+      <!-- Ratio Presets -->
+      <section class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-slate-200">割合プリセット</h2>
+          <span class="text-xs text-slate-400">例: 文字4割・数字3割・通常記号3割・特殊記号0割</span>
+        </div>
+        <div id="pass-presets" class="flex flex-wrap gap-2">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Ratio Sliders & Rules -->
+        <section class="lg:col-span-7 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-200">文字種の割合（比率）設定</h2>
+            <div class="flex items-center gap-2">
+              <span id="ratio-sum-badge" class="text-xs font-mono-code px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">合計: 100%</span>
+              <button id="btn-normalize-ratio" type="button" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 transition">100%に正規化</button>
+            </div>
+          </div>
+
+          <!-- Visual Stacked Bar -->
+          <div class="space-y-1.5">
+            <div class="h-3 w-full rounded-full bg-slate-800 overflow-hidden flex">
+              <div id="bar-letters" class="bg-indigo-500 transition-all duration-200" style="width: 40%"></div>
+              <div id="bar-digits" class="bg-emerald-500 transition-all duration-200" style="width: 30%"></div>
+              <div id="bar-normal" class="bg-amber-500 transition-all duration-200" style="width: 30%"></div>
+              <div id="bar-special" class="bg-rose-500 transition-all duration-200" style="width: 0%"></div>
+            </div>
+            <div id="allocation-preview" class="text-xs text-slate-400 font-mono-code">
+              <!-- Allocation summary -->
+            </div>
+          </div>
+
+          <!-- 4 Ratio Sliders -->
+          <div class="space-y-4">
+            <!-- Letters -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                  <span class="text-sm font-medium text-slate-200">文字（アルファベット）</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="ratio-num-letters" type="number" min="0" max="100" value="40" class="w-16 px-2 py-1 text-sm text-center rounded-md bg-slate-900 border border-slate-700 text-white font-mono-code" />
+                  <span class="text-xs text-slate-400">%</span>
+                </div>
+              </div>
+              <input id="ratio-range-letters" type="range" min="0" max="100" value="40" class="w-full cursor-pointer" />
+              <div class="flex flex-wrap gap-4 pt-1 text-xs text-slate-400">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="pass-opt-upper" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-indigo-500" />
+                  <span>大文字 (A-Z)</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="pass-opt-lower" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-indigo-500" />
+                  <span>小文字 (a-z)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Digits -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span class="text-sm font-medium text-slate-200">数字 (0-9)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="ratio-num-digits" type="number" min="0" max="100" value="30" class="w-16 px-2 py-1 text-sm text-center rounded-md bg-slate-900 border border-slate-700 text-white font-mono-code" />
+                  <span class="text-xs text-slate-400">%</span>
+                </div>
+              </div>
+              <input id="ratio-range-digits" type="range" min="0" max="100" value="30" class="w-full cursor-pointer" />
+            </div>
+
+            <!-- Normal Symbols -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <span class="text-sm font-medium text-slate-200">通常記号</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="ratio-num-normal" type="number" min="0" max="100" value="30" class="w-16 px-2 py-1 text-sm text-center rounded-md bg-slate-900 border border-slate-700 text-white font-mono-code" />
+                  <span class="text-xs text-slate-400">%</span>
+                </div>
+              </div>
+              <input id="ratio-range-normal" type="range" min="0" max="100" value="30" class="w-full cursor-pointer" />
+              <div class="pt-1.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="normal-symbol-count" class="text-[11px] text-slate-400">使用する記号を選択 (24/24)</span>
+                  <div class="flex gap-1.5">
+                    <button id="btn-normal-sym-all" type="button" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">すべてON</button>
+                    <button id="btn-normal-sym-none" type="button" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">すべてOFF</button>
+                  </div>
+                </div>
+                <div id="normal-symbol-grid" class="flex flex-wrap gap-1.5">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Special Symbols -->
+            <div class="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <span class="text-sm font-medium text-slate-200">特殊記号</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input id="ratio-num-special" type="number" min="0" max="100" value="0" class="w-16 px-2 py-1 text-sm text-center rounded-md bg-slate-900 border border-slate-700 text-white font-mono-code" />
+                  <span class="text-xs text-slate-400">%</span>
+                </div>
+              </div>
+              <input id="ratio-range-special" type="range" min="0" max="100" value="0" class="w-full cursor-pointer" />
+              <div class="pt-1">
+                <input id="pass-chars-special" type="text" value="~`|\\&quot;'<>§±×÷°^" class="w-full px-2.5 py-1 text-xs rounded-md bg-slate-900 border border-slate-800 text-slate-300 font-mono-code focus:outline-none focus:border-rose-500" aria-label="特殊記号セット" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Password Length, Strength & Output -->
+        <section class="lg:col-span-5 space-y-6">
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-slate-200">パスワード設定</h2>
+
+            <!-- Length -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="pass-length-num" class="text-slate-300 font-medium">長さ</label>
+                <span class="text-indigo-300 font-mono-code"><span id="pass-length-disp">20</span> 文字</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="pass-length-range" type="range" min="4" max="128" value="20" class="w-full cursor-pointer" />
+                <input id="pass-length-num" type="number" min="4" max="256" value="20" class="w-20 px-2.5 py-1.5 text-sm text-center rounded-lg bg-slate-950 border border-slate-700 text-white font-mono-code focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div class="flex gap-1.5 mt-2">
+                <button type="button" data-pass-len="8" class="pass-len-quick px-2.5 py-1 text-xs rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-code">8</button>
+                <button type="button" data-pass-len="12" class="pass-len-quick px-2.5 py-1 text-xs rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-code">12</button>
+                <button type="button" data-pass-len="16" class="pass-len-quick px-2.5 py-1 text-xs rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-code">16</button>
+                <button type="button" data-pass-len="20" class="pass-len-quick px-2.5 py-1 text-xs rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-code">20</button>
+                <button type="button" data-pass-len="32" class="pass-len-quick px-2.5 py-1 text-xs rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-code">32</button>
+              </div>
+            </div>
+
+            <!-- Count -->
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <label for="pass-count-num" class="text-slate-300 font-medium">生成数</label>
+                <span class="text-indigo-300 font-mono-code"><span id="pass-count-disp">5</span> 個</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <input id="pass-count-range" type="range" min="1" max="15" value="5" class="w-full cursor-pointer" />
+                <input id="pass-count-num" type="number" min="1" max="30" value="5" class="w-20 px-2.5 py-1.5 text-sm text-center rounded-lg bg-slate-950 border border-slate-700 text-white font-mono-code focus:outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <!-- Extra options -->
+            <div class="space-y-2 pt-1">
+              <label class="flex items-center gap-2.5 text-xs sm:text-sm text-slate-300 cursor-pointer">
+                <input id="pass-opt-no-ambiguous" type="checkbox" class="rounded border-slate-600 bg-slate-800 text-indigo-500" />
+                <span>紛らわしい文字を除外 (0, O, o, 1, l, I)</span>
+              </label>
+            </div>
+
+            <!-- Strength Meter -->
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-slate-400">推定セキュリティ強度</span>
+                <span id="pass-strength-label" class="font-semibold text-emerald-400">非常に強い (約120 bit)</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div id="pass-strength-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 90%"></div>
+              </div>
+            </div>
+
+            <button id="btn-generate-pass" type="button" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+              </svg>
+              <span>パスワードを生成</span>
+            </button>
+          </div>
+
+          <!-- Password Results -->
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-slate-200">生成されたパスワード</h2>
+              <button id="btn-copy-all-pass" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-indigo-300 font-medium transition">すべてコピー</button>
+            </div>
+            <div id="pass-results" class="space-y-2 max-h-80 overflow-y-auto">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== CRYPTOGRAPHIC RNG ====================
+    function secureRandomInt(max) {
+      if (max <= 0) return 0;
+      const range = 0x100000000;
+      const limit = range - (range % max);
+      const buf = new Uint32Array(1);
+      while (true) {
+        window.crypto.getRandomValues(buf);
+        if (buf[0] < limit) return buf[0] % max;
+      }
+    }
+
+    function secureShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = secureRandomInt(i + 1);
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // ==================== CHARACTER POOLS ====================
+    function rangeChars(start, end) {
+      let s = '';
+      for (let cp = start; cp <= end; cp++) s += String.fromCodePoint(cp);
+      return s;
+    }
+
+    // Curated common Joyo Kanji subset (representative 400+ everyday kanji) + option for full CJK block
+    const JOYO_KANJI_SAMPLE =
+      '一二三四五六七八九十百千万億兆上下左右中大小長短高低新古明暗白黒赤青黄緑光闇春夏秋冬朝昼夜年週月日火水木金土山川海空雲雨雪風花草木森竹石砂岩玉鉄銀銅' +
+      '人男女子父母兄弟姉妹友家族先生生徒会社学校病院駅店道橋車電車船飛行機国都府県市区町村家屋部屋窓扉机椅子本紙筆文字言葉声心気持愛夢希望勇気笑顔涙' +
+      '見聞言話読書く歩走止立座寝起食べ飲買売作使開閉入出乗降待会知思覚忘教習勉強働休遊泳飛歌踊笑泣怒喜悲驚怖安心安全危険自由平和文化歴史未来現在過去' +
+      '世界宇宙地球自然環境社会経済政治法律科学技術情報通信電気熱力音色形数時間分秒今昨日明日毎年永遠瞬間部分全体最初最後中心周辺表面裏面外側内側方向位置' +
+      '天地東西南北前後内外遠近強弱重軽太細厚薄広狭深浅多寡良悪正誤真偽美醜清濁静動速遅早晩始終生死勝敗得失増減変化発展進歩成功失敗努力経験能力知識技術';
+
+    const SCRIPT_DEFINITIONS = [
+      {
+        group: 'ラテン文字 (Latin)',
+        items: [
+          { id: 'latin_upper', label: '大文字 (A–Z)', chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', defaultOn: true },
+          { id: 'latin_lower', label: '小文字 (a–z)', chars: 'abcdefghijklmnopqrstuvwxyz', defaultOn: true },
+          { id: 'latin_ext', label: '拡張ラテン (À–ÿ アクセント付)', chars: 'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ', defaultOn: false }
+        ]
+      },
+      {
+        group: '日本語 (Japanese)',
+        items: [
+          { id: 'jp_hiragana_basic', label: 'ひらがな基本 (あ〜ん)', chars: 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん', defaultOn: false },
+          { id: 'jp_hiragana_ext', label: 'ひらがな濁音・半濁音・小文字', chars: 'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉゃゅょっゎ', defaultOn: false },
+          { id: 'jp_katakana_basic', label: 'カタカナ基本 (ア〜ン)', chars: 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンー', defaultOn: false },
+          { id: 'jp_katakana_ext', label: 'カタカナ濁音・半濁音・小文字', chars: 'ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポァィゥェォャュョッヴ', defaultOn: false },
+          { id: 'jp_kanji_common', label: '漢字（常用・基本漢字）', chars: JOYO_KANJI_SAMPLE, defaultOn: false },
+          { id: 'jp_kanji_cjk', label: '漢字（CJK統合漢字 全域 U+4E00–U+9FFF）', chars: rangeChars(0x4E00, 0x9FFF), defaultOn: false }
+        ]
+      },
+      {
+        group: 'アラビア文字 (Arabic)',
+        items: [
+          { id: 'arabic_letters', label: 'アラビア文字 (ا ب ت ث ... ي)', chars: 'ابتثجحخدذرزسشصضطظعغفقكلمنهويءآأؤإئابةى', defaultOn: false },
+          { id: 'arabic_digits', label: 'アラビア数字 (٠–٩)', chars: '٠١٢٣٤٥٦٧٨٩', defaultOn: false }
+        ]
+      },
+      {
+        group: 'キリル文字 (Cyrillic)',
+        items: [
+          { id: 'cyrillic_upper', label: 'キリル大文字 (А–Я, Ё)', chars: 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ', defaultOn: false },
+          { id: 'cyrillic_lower', label: 'キリル小文字 (а–я, ё)', chars: 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя', defaultOn: false }
+        ]
+      },
+      {
+        group: 'ギリシャ文字 (Greek)',
+        items: [
+          { id: 'greek_upper', label: 'ギリシャ大文字 (Α–Ω)', chars: 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ', defaultOn: false },
+          { id: 'greek_lower', label: 'ギリシャ小文字 (α–ω)', chars: 'αβγδεζηθικλμνξοπρστυφχψω', defaultOn: false }
+        ]
+      },
+      {
+        group: '韓国語 ハングル (Hangul)',
+        items: [
+          { id: 'hangul_jamo', label: 'ハングル字母 (ㄱ–ㅎ, ㅏ–ㅣ)', chars: 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖ', defaultOn: false },
+          { id: 'hangul_syllables', label: 'ハングル音節 (가–힣 抜粋1000字)', chars: rangeChars(0xAC00, 0xAFE7), defaultOn: false }
+        ]
+      },
+      {
+        group: 'ヘブライ・デーヴァナーガリー・タイ文字',
+        items: [
+          { id: 'hebrew', label: 'ヘブライ文字 (א–ת)', chars: 'אבגדהוזחטיךכלםמןנסעףפץצקרשת', defaultOn: false },
+          { id: 'devanagari', label: 'デーヴァナーガリー (अ–ह)', chars: 'अआइईउऊऋएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह', defaultOn: false },
+          { id: 'thai', label: 'タイ文字 (ก–ฮ)', chars: 'กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ', defaultOn: false }
+        ]
+      },
+      {
+        group: '数字・記号 (Digits & Symbols)',
+        items: [
+          { id: 'digits', label: 'アラビア数字 (0–9)', chars: '0123456789', defaultOn: false },
+          { id: 'symbols_normal', label: '通常記号 (!@#$%^&*()-_=+など)', chars: '!@#$%^&*()-_=+[]{};:,.?/', defaultOn: false },
+          { id: 'symbols_special', label: '特殊記号 (~`|\\<>§±×÷★☆♪など)', chars: '~`|\\"\'<>°§±×÷∞≠≤≥★☆♪♠♥♦♣', defaultOn: false }
+        ]
+      }
+    ];
+
+    const CHAR_PRESETS = [
+      { id: 'latin_only', label: 'ラテン文字限定', enable: ['latin_upper', 'latin_lower'] },
+      { id: 'jp_hira', label: '日本語・ひらがな限定', enable: ['jp_hiragana_basic', 'jp_hiragana_ext'] },
+      { id: 'jp_kata', label: '日本語・カタカナ限定', enable: ['jp_katakana_basic', 'jp_katakana_ext'] },
+      { id: 'jp_kanji', label: '日本語・漢字限定', enable: ['jp_kanji_common'] },
+      { id: 'jp_all', label: '日本語（ひら・かた・漢字）', enable: ['jp_hiragana_basic', 'jp_hiragana_ext', 'jp_katakana_basic', 'jp_katakana_ext', 'jp_kanji_common'] },
+      { id: 'arabic_only', label: 'アラビア語限定', enable: ['arabic_letters', 'arabic_digits'] },
+      { id: 'cyrillic_only', label: 'キリル文字限定', enable: ['cyrillic_upper', 'cyrillic_lower'] },
+      { id: 'greek_only', label: 'ギリシャ文字限定', enable: ['greek_upper', 'greek_lower'] },
+      { id: 'hangul_only', label: 'ハングル限定', enable: ['hangul_syllables'] },
+      { id: 'thai_only', label: 'タイ文字限定', enable: ['thai'] },
+      { id: 'hebrew_only', label: 'ヘブライ文字限定', enable: ['hebrew'] },
+      { id: 'devanagari_only', label: 'ヒンディー(デーヴァナーガリー)限定', enable: ['devanagari'] },
+      { id: 'alphanum', label: '英数字のみ', enable: ['latin_upper', 'latin_lower', 'digits'] }
+    ];
+
+    const PASS_PRESETS = [
+      { label: '例: 文字4割・数字3割・通常記号3割・特殊0割', letters: 40, digits: 30, normal: 30, special: 0 },
+      { label: '標準Web用 (6:2:2:0)', letters: 60, digits: 20, normal: 20, special: 0 },
+      { label: '最強フルミックス (4:2:2:2)', letters: 40, digits: 20, normal: 20, special: 20 },
+      { label: '英数字のみ (7:3:0:0)', letters: 70, digits: 30, normal: 0, special: 0 },
+      { label: '数字PINのみ (0:10:0:0)', letters: 0, digits: 100, normal: 0, special: 0 }
+    ];
+
+    // ==================== STATE ====================
+    const scriptState = {};
+    SCRIPT_DEFINITIONS.forEach(g => g.items.forEach(item => { scriptState[item.id] = item.defaultOn; }));
+
+    // ==================== UI HELPERS ====================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error'
+        ? 'bg-rose-950/95 border-rose-700 text-rose-100'
+        : 'bg-slate-800/95 border-indigo-500/50 text-slate-100';
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs sm:text-sm font-medium ${color}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 2200);
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast('クリップボードにコピーしました');
+      } catch {
+        showToast('コピーに失敗しました', 'error');
+      }
+    }
+
+    // ==================== TAB SWITCHING ====================
+    const tabBtnChar = document.getElementById('tab-btn-char');
+    const tabBtnPass = document.getElementById('tab-btn-pass');
+    const panelChar = document.getElementById('panel-char');
+    const panelPass = document.getElementById('panel-pass');
+
+    function switchTab(tab) {
+      if (tab === 'char') {
+        panelChar.classList.remove('hidden');
+        panelPass.classList.add('hidden');
+        tabBtnChar.className = 'px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap bg-indigo-600 text-white shadow-sm';
+        tabBtnPass.className = 'px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap text-slate-400 hover:text-white';
+      } else {
+        panelPass.classList.remove('hidden');
+        panelChar.classList.add('hidden');
+        tabBtnPass.className = 'px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap bg-indigo-600 text-white shadow-sm';
+        tabBtnChar.className = 'px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap text-slate-400 hover:text-white';
+      }
+    }
+    tabBtnChar.addEventListener('click', () => switchTab('char'));
+    tabBtnPass.addEventListener('click', () => switchTab('pass'));
+
+    // ==================== TAB 1 LOGIC: RANDOM CHARACTERS ====================
+    function renderCharPresets() {
+      const container = document.getElementById('char-presets');
+      container.innerHTML = '';
+      CHAR_PRESETS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-indigo-600/30 hover:text-indigo-200 border border-slate-700 hover:border-indigo-500/50 text-slate-300 transition';
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          Object.keys(scriptState).forEach(k => { scriptState[k] = false; });
+          p.enable.forEach(id => { scriptState[id] = true; });
+          document.getElementById('chk-custom-chars').checked = false;
+          renderScriptGroups();
+          updatePoolBadge();
+          generateRandomChars();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderScriptGroups() {
+      const container = document.getElementById('script-groups');
+      container.innerHTML = '';
+      SCRIPT_DEFINITIONS.forEach(group => {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2';
+
+        const title = document.createElement('div');
+        title.className = 'text-xs font-semibold text-indigo-300 uppercase tracking-wider';
+        title.textContent = group.group;
+        card.appendChild(title);
+
+        const list = document.createElement('div');
+        list.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+
+        group.items.forEach(item => {
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2 text-xs sm:text-sm text-slate-300 cursor-pointer hover:text-white';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = !!scriptState[item.id];
+          cb.className = 'rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-indigo-500';
+          cb.addEventListener('change', () => {
+            scriptState[item.id] = cb.checked;
+            updatePoolBadge();
+          });
+
+          const span = document.createElement('span');
+          span.textContent = item.label;
+          label.appendChild(cb);
+          label.appendChild(span);
+          list.appendChild(label);
+        });
+
+        card.appendChild(list);
+        container.appendChild(card);
+      });
+    }
+
+    function getActiveCharPool() {
+      let pool = '';
+      SCRIPT_DEFINITIONS.forEach(g => {
+        g.items.forEach(item => {
+          if (scriptState[item.id]) pool += item.chars;
+        });
+      });
+      if (document.getElementById('chk-custom-chars').checked) {
+        pool += document.getElementById('input-custom-chars').value;
+      }
+      let chars = Array.from(new Set(Array.from(pool)));
+      if (document.getElementById('char-opt-no-ambiguous').checked) {
+        const ambiguous = new Set(['0', 'O', 'o', '1', 'l', 'I']);
+        chars = chars.filter(c => !ambiguous.has(c));
+      }
+      return chars;
+    }
+
+    function updatePoolBadge() {
+      const pool = getActiveCharPool();
+      document.getElementById('active-pool-count').textContent = `使用可能文字: ${pool.length.toLocaleString()} 種`;
+    }
+
+    function generateRandomChars() {
+      const pool = getActiveCharPool();
+      const resultsEl = document.getElementById('char-results');
+      if (pool.length === 0) {
+        resultsEl.innerHTML = '<div class="p-3 rounded-xl bg-rose-950/50 border border-rose-800 text-xs text-rose-200">少なくとも1つの文字種を選択してください。</div>';
+        return;
+      }
+      const len = Math.max(1, Math.min(2000, parseInt(document.getElementById('char-length-num').value, 10) || 24));
+      const count = Math.max(1, Math.min(50, parseInt(document.getElementById('char-count-num').value, 10) || 5));
+      const uniqueOnly = document.getElementById('char-opt-unique').checked;
+      const spaceSep = document.getElementById('char-opt-space').checked;
+
+      if (uniqueOnly && len > pool.length) {
+        showToast(`重複禁止のため最大 ${pool.length} 文字まで生成します`, 'info');
+      }
+
+      resultsEl.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        let outChars = [];
+        if (uniqueOnly) {
+          const copy = pool.slice();
+          secureShuffle(copy);
+          outChars = copy.slice(0, Math.min(len, copy.length));
+        } else {
+          for (let j = 0; j < len; j++) {
+            outChars.push(pool[secureRandomInt(pool.length)]);
+          }
+        }
+        const str = spaceSep ? outChars.join(' ') : outChars.join('');
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition group';
+
+        const textSpan = document.createElement('div');
+        textSpan.className = 'font-mono-code text-xs sm:text-sm text-slate-100 break-all select-all flex-1';
+        textSpan.textContent = str;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'shrink-0 px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition';
+        copyBtn.textContent = 'コピー';
+        copyBtn.addEventListener('click', () => copyText(str));
+
+        row.appendChild(textSpan);
+        row.appendChild(copyBtn);
+        resultsEl.appendChild(row);
+      }
+    }
+
+    // Bind Tab 1 controls
+    const charLenRange = document.getElementById('char-length-range');
+    const charLenNum = document.getElementById('char-length-num');
+    const charLenDisp = document.getElementById('char-length-disp');
+    charLenRange.addEventListener('input', () => {
+      charLenNum.value = charLenRange.value;
+      charLenDisp.textContent = charLenRange.value;
+    });
+    charLenNum.addEventListener('input', () => {
+      const v = Math.max(1, Math.min(2000, parseInt(charLenNum.value, 10) || 1));
+      charLenRange.value = Math.min(300, v);
+      charLenDisp.textContent = v;
+    });
+
+    const charCntRange = document.getElementById('char-count-range');
+    const charCntNum = document.getElementById('char-count-num');
+    const charCntDisp = document.getElementById('char-count-disp');
+    charCntRange.addEventListener('input', () => {
+      charCntNum.value = charCntRange.value;
+      charCntDisp.textContent = charCntRange.value;
+    });
+    charCntNum.addEventListener('input', () => {
+      const v = Math.max(1, Math.min(50, parseInt(charCntNum.value, 10) || 1));
+      charCntRange.value = Math.min(20, v);
+      charCntDisp.textContent = v;
+    });
+
+    document.getElementById('btn-select-all-scripts').addEventListener('click', () => {
+      Object.keys(scriptState).forEach(k => { scriptState[k] = true; });
+      renderScriptGroups();
+      updatePoolBadge();
+    });
+    document.getElementById('btn-clear-all-scripts').addEventListener('click', () => {
+      Object.keys(scriptState).forEach(k => { scriptState[k] = false; });
+      renderScriptGroups();
+      updatePoolBadge();
+    });
+    document.getElementById('chk-custom-chars').addEventListener('change', updatePoolBadge);
+    document.getElementById('input-custom-chars').addEventListener('input', updatePoolBadge);
+    document.getElementById('char-opt-no-ambiguous').addEventListener('change', updatePoolBadge);
+    document.getElementById('btn-generate-chars').addEventListener('click', generateRandomChars);
+    document.getElementById('btn-copy-all-chars').addEventListener('click', () => {
+      const lines = Array.from(document.querySelectorAll('#char-results > div > div')).map(el => el.textContent);
+      if (lines.length) copyText(lines.join('\n'));
+    });
+
+    // ==================== TAB 2 LOGIC: RATIO-BASED PASSWORD GENERATOR ====================
+    const RATIO_KEYS = ['letters', 'digits', 'normal', 'special'];
+
+    function getRatios() {
+      return {
+        letters: Math.max(0, parseInt(document.getElementById('ratio-num-letters').value, 10) || 0),
+        digits: Math.max(0, parseInt(document.getElementById('ratio-num-digits').value, 10) || 0),
+        normal: Math.max(0, parseInt(document.getElementById('ratio-num-normal').value, 10) || 0),
+        special: Math.max(0, parseInt(document.getElementById('ratio-num-special').value, 10) || 0)
+      };
+    }
+
+    function setRatios(r) {
+      RATIO_KEYS.forEach(k => {
+        document.getElementById(`ratio-num-${k}`).value = r[k];
+        document.getElementById(`ratio-range-${k}`).value = r[k];
+      });
+      updateRatioVisuals();
+    }
+
+    function computeAllocation(length, ratios) {
+      const pools = getPasswordPools();
+      const effective = {
+        letters: pools.letters.length > 0 ? ratios.letters : 0,
+        digits: pools.digits.length > 0 ? ratios.digits : 0,
+        normal: pools.normal.length > 0 ? ratios.normal : 0,
+        special: pools.special.length > 0 ? ratios.special : 0
+      };
+      const sum = effective.letters + effective.digits + effective.normal + effective.special;
+      if (sum <= 0) {
+        return { letters: 0, digits: 0, normal: 0, special: 0, valid: false };
+      }
+
+      // Largest Remainder Method (Hamilton method) for exact integer counts summing to `length`
+      const exact = {};
+      const counts = {};
+      const remainders = [];
+      let assigned = 0;
+
+      RATIO_KEYS.forEach(k => {
+        const quota = (effective[k] / sum) * length;
+        exact[k] = quota;
+        counts[k] = Math.floor(quota);
+        assigned += counts[k];
+        remainders.push({ key: k, rem: quota - counts[k], weight: effective[k] });
+      });
+
+      remainders.sort((a, b) => (b.rem - a.rem) || (b.weight - a.weight));
+      let idx = 0;
+      while (assigned < length) {
+        if (effective[remainders[idx].key] > 0) {
+          counts[remainders[idx].key]++;
+          assigned++;
+        }
+        idx = (idx + 1) % remainders.length;
+      }
+      return { ...counts, valid: true };
+    }
+
+    function getPasswordPools() {
+      const noAmbiguous = document.getElementById('pass-opt-no-ambiguous').checked;
+      const amb = new Set(['0', 'O', 'o', '1', 'l', 'I']);
+      const filterAmb = str => {
+        const arr = Array.from(new Set(Array.from(str)));
+        return noAmbiguous ? arr.filter(c => !amb.has(c)) : arr;
+      };
+
+      let lettersStr = '';
+      if (document.getElementById('pass-opt-upper').checked) lettersStr += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      if (document.getElementById('pass-opt-lower').checked) lettersStr += 'abcdefghijklmnopqrstuvwxyz';
+
+      const normalSelected = Array.from(document.querySelectorAll('.normal-sym-cb:checked')).map(cb => cb.value).join('');
+
+      return {
+        letters: filterAmb(lettersStr),
+        digits: filterAmb('0123456789'),
+        normal: filterAmb(normalSelected),
+        special: filterAmb(document.getElementById('pass-chars-special').value)
+      };
+    }
+
+    function updateRatioVisuals() {
+      const r = getRatios();
+      const sum = r.letters + r.digits + r.normal + r.special;
+      const badge = document.getElementById('ratio-sum-badge');
+      badge.textContent = `合計: ${sum}%`;
+      if (sum === 100) {
+        badge.className = 'text-xs font-mono-code px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      } else if (sum === 0) {
+        badge.className = 'text-xs font-mono-code px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+      } else {
+        badge.className = 'text-xs font-mono-code px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+
+      const norm = sum > 0 ? sum : 1;
+      document.getElementById('bar-letters').style.width = `${(r.letters / norm) * 100}%`;
+      document.getElementById('bar-digits').style.width = `${(r.digits / norm) * 100}%`;
+      document.getElementById('bar-normal').style.width = `${(r.normal / norm) * 100}%`;
+      document.getElementById('bar-special').style.width = `${(r.special / norm) * 100}%`;
+
+      const length = Math.max(4, Math.min(256, parseInt(document.getElementById('pass-length-num').value, 10) || 20));
+      const alloc = computeAllocation(length, r);
+      const previewEl = document.getElementById('allocation-preview');
+      if (!alloc.valid) {
+        previewEl.textContent = '割り当て不可：有効な文字種と割合を設定してください';
+      } else {
+        previewEl.textContent = `実際の文字数内訳 (${length}文字): 文字 ${alloc.letters} / 数字 ${alloc.digits} / 通常記号 ${alloc.normal} / 特殊記号 ${alloc.special}`;
+      }
+
+      // Entropy calculation
+      const pools = getPasswordPools();
+      let entropy = 0;
+      if (alloc.valid) {
+        if (alloc.letters > 0 && pools.letters.length > 0) entropy += alloc.letters * Math.log2(pools.letters.length);
+        if (alloc.digits > 0 && pools.digits.length > 0) entropy += alloc.digits * Math.log2(pools.digits.length);
+        if (alloc.normal > 0 && pools.normal.length > 0) entropy += alloc.normal * Math.log2(pools.normal.length);
+        if (alloc.special > 0 && pools.special.length > 0) entropy += alloc.special * Math.log2(pools.special.length);
+      }
+      const bits = Math.round(entropy);
+      const sLabel = document.getElementById('pass-strength-label');
+      const sBar = document.getElementById('pass-strength-bar');
+      const pct = Math.min(100, Math.round((bits / 128) * 100));
+      sBar.style.width = `${pct}%`;
+
+      if (bits >= 90) {
+        sLabel.textContent = `非常に強い (約${bits} bit)`;
+        sLabel.className = 'font-semibold text-emerald-400';
+        sBar.className = 'h-full bg-emerald-500 transition-all duration-300';
+      } else if (bits >= 60) {
+        sLabel.textContent = `強い (約${bits} bit)`;
+        sLabel.className = 'font-semibold text-indigo-400';
+        sBar.className = 'h-full bg-indigo-500 transition-all duration-300';
+      } else if (bits >= 40) {
+        sLabel.textContent = `普通 (約${bits} bit)`;
+        sLabel.className = 'font-semibold text-amber-400';
+        sBar.className = 'h-full bg-amber-500 transition-all duration-300';
+      } else {
+        sLabel.textContent = `弱い (約${bits} bit)`;
+        sLabel.className = 'font-semibold text-rose-400';
+        sBar.className = 'h-full bg-rose-500 transition-all duration-300';
+      }
+    }
+
+    function generatePasswords() {
+      const length = Math.max(4, Math.min(256, parseInt(document.getElementById('pass-length-num').value, 10) || 20));
+      const count = Math.max(1, Math.min(30, parseInt(document.getElementById('pass-count-num').value, 10) || 5));
+      const ratios = getRatios();
+      const pools = getPasswordPools();
+      const alloc = computeAllocation(length, ratios);
+      const resultsEl = document.getElementById('pass-results');
+
+      if (!alloc.valid) {
+        resultsEl.innerHTML = '<div class="p-3 rounded-xl bg-rose-950/50 border border-rose-800 text-xs text-rose-200">文字種の割合または有効な文字セットを確認してください。</div>';
+        return;
+      }
+
+      resultsEl.innerHTML = '';
+      for (let i = 0; i < count; i++) {
+        const chars = [];
+        for (let j = 0; j < alloc.letters; j++) chars.push(pools.letters[secureRandomInt(pools.letters.length)]);
+        for (let j = 0; j < alloc.digits; j++) chars.push(pools.digits[secureRandomInt(pools.digits.length)]);
+        for (let j = 0; j < alloc.normal; j++) chars.push(pools.normal[secureRandomInt(pools.normal.length)]);
+        for (let j = 0; j < alloc.special; j++) chars.push(pools.special[secureRandomInt(pools.special.length)]);
+        secureShuffle(chars);
+        const pw = chars.join('');
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition';
+
+        const textSpan = document.createElement('div');
+        textSpan.className = 'font-mono-code text-xs sm:text-sm text-slate-100 break-all select-all flex-1';
+        textSpan.textContent = pw;
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'shrink-0 px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white transition';
+        copyBtn.textContent = 'コピー';
+        copyBtn.addEventListener('click', () => copyText(pw));
+
+        row.appendChild(textSpan);
+        row.appendChild(copyBtn);
+        resultsEl.appendChild(row);
+      }
+    }
+
+    function renderPassPresets() {
+      const container = document.getElementById('pass-presets');
+      container.innerHTML = '';
+      PASS_PRESETS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-indigo-600/30 hover:text-indigo-200 border border-slate-700 hover:border-indigo-500/50 text-slate-300 transition';
+        btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          setRatios({ letters: p.letters, digits: p.digits, normal: p.normal, special: p.special });
+          generatePasswords();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Bind Tab 2 controls
+    RATIO_KEYS.forEach(k => {
+      const range = document.getElementById(`ratio-range-${k}`);
+      const num = document.getElementById(`ratio-num-${k}`);
+      range.addEventListener('input', () => {
+        num.value = range.value;
+        updateRatioVisuals();
+      });
+      num.addEventListener('input', () => {
+        const v = Math.max(0, Math.min(100, parseInt(num.value, 10) || 0));
+        range.value = v;
+        updateRatioVisuals();
+      });
+    });
+
+    document.getElementById('btn-normalize-ratio').addEventListener('click', () => {
+      const r = getRatios();
+      const sum = r.letters + r.digits + r.normal + r.special;
+      if (sum <= 0) {
+        setRatios({ letters: 40, digits: 30, normal: 30, special: 0 });
+        return;
+      }
+      const norm = {};
+      let assigned = 0;
+      const rems = [];
+      RATIO_KEYS.forEach(k => {
+        const q = (r[k] / sum) * 100;
+        norm[k] = Math.floor(q);
+        assigned += norm[k];
+        rems.push({ k, rem: q - norm[k] });
+      });
+      rems.sort((a, b) => b.rem - a.rem);
+      let idx = 0;
+      while (assigned < 100) {
+        norm[rems[idx].k]++;
+        assigned++;
+        idx++;
+      }
+      setRatios(norm);
+    });
+
+    const passLenRange = document.getElementById('pass-length-range');
+    const passLenNum = document.getElementById('pass-length-num');
+    const passLenDisp = document.getElementById('pass-length-disp');
+    passLenRange.addEventListener('input', () => {
+      passLenNum.value = passLenRange.value;
+      passLenDisp.textContent = passLenRange.value;
+      updateRatioVisuals();
+    });
+    passLenNum.addEventListener('input', () => {
+      const v = Math.max(4, Math.min(256, parseInt(passLenNum.value, 10) || 4));
+      passLenRange.value = Math.min(128, v);
+      passLenDisp.textContent = v;
+      updateRatioVisuals();
+    });
+
+    document.querySelectorAll('.pass-len-quick').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-pass-len');
+        passLenNum.value = v;
+        passLenRange.value = v;
+        passLenDisp.textContent = v;
+        updateRatioVisuals();
+        generatePasswords();
+      });
+    });
+
+    const passCntRange = document.getElementById('pass-count-range');
+    const passCntNum = document.getElementById('pass-count-num');
+    const passCntDisp = document.getElementById('pass-count-disp');
+    passCntRange.addEventListener('input', () => {
+      passCntNum.value = passCntRange.value;
+      passCntDisp.textContent = passCntRange.value;
+    });
+    passCntNum.addEventListener('input', () => {
+      const v = Math.max(1, Math.min(30, parseInt(passCntNum.value, 10) || 1));
+      passCntRange.value = Math.min(15, v);
+      passCntDisp.textContent = v;
+    });
+
+    const NORMAL_SYMBOLS_LIST = Array.from('!@#$%^&*()-_=+[]{};:,.?/');
+
+    function updateNormalSymbolCount() {
+      const checked = document.querySelectorAll('.normal-sym-cb:checked').length;
+      document.getElementById('normal-symbol-count').textContent = `使用する記号を選択 (${checked}/${NORMAL_SYMBOLS_LIST.length})`;
+    }
+
+    function renderNormalSymbolGrid() {
+      const grid = document.getElementById('normal-symbol-grid');
+      grid.innerHTML = '';
+      NORMAL_SYMBOLS_LIST.forEach(sym => {
+        const label = document.createElement('label');
+        label.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-900 border border-slate-700/80 hover:border-amber-500/60 cursor-pointer select-none transition';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = sym;
+        cb.checked = true;
+        cb.className = 'normal-sym-cb rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500';
+        cb.addEventListener('change', () => {
+          updateNormalSymbolCount();
+          updateRatioVisuals();
+        });
+
+        const span = document.createElement('span');
+        span.className = 'font-mono-code text-xs text-slate-200';
+        span.textContent = sym;
+
+        label.appendChild(cb);
+        label.appendChild(span);
+        grid.appendChild(label);
+      });
+      updateNormalSymbolCount();
+    }
+
+    document.getElementById('btn-normal-sym-all').addEventListener('click', () => {
+      document.querySelectorAll('.normal-sym-cb').forEach(cb => { cb.checked = true; });
+      updateNormalSymbolCount();
+      updateRatioVisuals();
+    });
+    document.getElementById('btn-normal-sym-none').addEventListener('click', () => {
+      document.querySelectorAll('.normal-sym-cb').forEach(cb => { cb.checked = false; });
+      updateNormalSymbolCount();
+      updateRatioVisuals();
+    });
+
+    ['pass-opt-upper', 'pass-opt-lower', 'pass-opt-no-ambiguous', 'pass-chars-special'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateRatioVisuals);
+      document.getElementById(id).addEventListener('change', updateRatioVisuals);
+    });
+
+    document.getElementById('btn-generate-pass').addEventListener('click', generatePasswords);
+    document.getElementById('btn-copy-all-pass').addEventListener('click', () => {
+      const lines = Array.from(document.querySelectorAll('#pass-results > div > div')).map(el => el.textContent);
+      if (lines.length) copyText(lines.join('\n'));
+    });
+
+    // ==================== INIT ====================
+    renderCharPresets();
+    renderScriptGroups();
+    updatePoolBadge();
+    generateRandomChars();
+
+    renderNormalSymbolGrid();
+    renderPassPresets();
+    updateRatioVisuals();
+    generatePasswords();
+  </script>
+</body>
+</html>
