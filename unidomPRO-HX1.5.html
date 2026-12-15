@@ -720,6 +720,7 @@
             <button type="button" data-cryptotab="medium" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">中度強度暗号</button>
             <button type="button" data-cryptotab="strong" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">強度暗号</button>
             <button type="button" data-cryptotab="enigma" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">エグニマ</button>
+            <button type="button" data-cryptotab="kamnima" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">カムニマ式</button>
           </div>
         </div>
 
@@ -972,6 +973,86 @@
             <textarea id="enigmaInput" rows="5" placeholder="暗号化または復号したい文字を入力（例: 三十ロイヤリティ）" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm resize-y"></textarea>
             <textarea id="enigmaOutput" rows="5" readonly placeholder="ここにエグニマ暗号結果が表示されます" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm text-orange-700 dark:text-orange-200 resize-y"></textarea>
           </div>
+        </div>
+
+        <!-- ===== SUBTAB 5: カムニマ式暗号 (UTF-8 & KOI8-R / 10ローター or 15変換器 / 通キー + 特殊キー) ===== -->
+        <div id="crypto-panel-kamnima" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-orange-500 flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-4 h-4"></i>カムニマ式暗号（UTF-8 × KOI8-R / 10ローター・15変換器 / 通キー必須＋特殊キー任意）
+              </span>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400">例: ABC → АПШЬВ-482917（KOI8-Rキリル＋無意味な数字） / 217 → f8c4x3（コンパクト英数）。解読には通キーが必須です。</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="kamRandomKeyBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950">通キー自動生成</button>
+              <button type="button" id="kamDownloadKeyBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">鍵設定DL</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-zinc-500 block">暗号エンジン構造</label>
+              <select id="kamEngineMode" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-semibold">
+                <option value="rotor10">10ローター式（10段回転置換・UTF-8×KOI8-R）</option>
+                <option value="trans15">15変換器式（15段非線形ラウンド変換）</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-zinc-500 block">出力スタイル</label>
+              <select id="kamOutputStyle" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-semibold">
+                <option value="koi8r_decoy">KOI8-Rキリル＋無意味数字 (例: АПШЬВ-482917)</option>
+                <option value="compact_alnum">コンパクト英数 (例: f8c4x3)</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-orange-600 dark:text-orange-400 block">通キー（必須・解読器に必須）</label>
+              <input type="text" id="kamPassKey" value="KAMNIMA-KEY" placeholder="通キーを入力（未入力だと解読不可）" class="editor-font w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-orange-500/60 focus:border-orange-500 focus:outline-none" />
+            </div>
+            <div class="space-y-1">
+              <label class="text-[11px] font-semibold text-zinc-500 block">特殊キー（通常無し・設定すると高難度化）</label>
+              <input type="text" id="kamSpecialKey" value="" placeholder="空欄＝通常無し（任意）" class="editor-font w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:border-orange-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-0.5 border border-zinc-200 dark:border-zinc-700">
+                <button type="button" id="kamDirEncBtn" class="px-3 py-1.5 rounded-md text-xs font-bold bg-orange-500 text-zinc-950">暗号化 (Encrypt)</button>
+                <button type="button" id="kamDirDecBtn" class="px-3 py-1.5 rounded-md text-xs font-bold text-zinc-600 dark:text-zinc-300">解読器 (Decrypt)</button>
+              </div>
+              <button type="button" id="kamRunBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950">実行</button>
+              <span id="kamStatusBadge" class="text-[11px] font-mono text-zinc-500">待機中</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="kamSwapBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">入替</button>
+              <button type="button" id="kamToEditorBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">エディタへ送る</button>
+              <button type="button" id="kamCopyBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-zinc-950">コピー</button>
+            </div>
+          </div>
+
+          <div id="kamErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs text-rose-700 dark:text-rose-300 font-mono"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-zinc-500" id="kamInLabel">平文入力（UTF-8対応: ABC / 217 / 日本語）</span>
+              <textarea id="kamInput" rows="5" placeholder="例: ABC または 217 または 三十ロイヤリティ" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm resize-y"></textarea>
+            </div>
+            <div class="space-y-1">
+              <span class="text-xs font-semibold text-orange-600 dark:text-orange-400" id="kamOutLabel">カムニマ式 出力</span>
+              <textarea id="kamOutput" rows="5" readonly placeholder="ここにカムニマ式暗号結果が表示されます" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm text-orange-700 dark:text-orange-200 resize-y"></textarea>
+            </div>
+          </div>
+
+          <details class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs">
+            <summary class="font-bold text-orange-500 cursor-pointer select-none">カムニマ式暗号の解読原理・内部ステップを見る</summary>
+            <div id="kamPrincipleBox" class="mt-2 space-y-1.5 text-zinc-600 dark:text-zinc-300 leading-relaxed">
+              <p>1. <strong>ダミー数字の除去</strong>: 末尾の「-意味の無い数字」を検出し、復号前に切り捨てます。</p>
+              <p>2. <strong>KOI8-Rキリル / 英数トークン逆変換</strong>: KOI8-Rキリル32文字（5bit/文字）またはBase36英数トークンを元の暗号バイト列へ復元します。</p>
+              <p>3. <strong>通キー＋特殊キーからの鍵スケジュール再構築</strong>: 通キー（必須）と特殊キー（任意）を混合ハッシュし、10個の256バイト置換ローター配線＋ノッチ位置、または15段の変換器サブ鍵・S-Boxを完全に再生成します。</p>
+              <p>4. <strong>逆方向処理（10ローター逆転 / 15変換器逆順15→1）</strong>: 暗号化と完全に逆の順序で各バイトを戻し、先頭2バイトの整合性タグを検証後、UTF-8テキストへ復元します。通キー未入力または特殊キー不一致時はタグ検証で弾かれます。</p>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -4239,6 +4320,236 @@
         }
       }
 
+      // =========================================================================
+      // KAMNIMA CIPHER (カムニマ式暗号: UTF-8 × KOI8-R / 10ローター or 15変換器)
+      // =========================================================================
+      const KAM_KOI8R_ALPHA = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'; // 32 native KOI8-R uppercase Cyrillic chars (0xE0..0xFF)
+      const KAM_BASE36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+      function kamMulberry32(seed) {
+        let a = seed >>> 0;
+        return function() {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function kamHashSeed(passKey, specialKey, saltTag) {
+        const raw = `KAM:${passKey}|SP:${specialKey || ''}|T:${saltTag}`;
+        const bytes = new TextEncoder().encode(raw);
+        let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+        for (let i = 0; i < bytes.length; i++) {
+          h1 = Math.imul(h1 ^ bytes[i], 0x01000193) >>> 0;
+          h2 = Math.imul(h2 ^ (bytes[i] + i), 0x85ebca6b) >>> 0;
+        }
+        return (h1 ^ (h2 >>> 1) ^ (specialKey ? 0xA5A55A5A : 0)) >>> 0;
+      }
+      function kamBuildPerm256(rng) {
+        const fwd = new Uint8Array(256);
+        const inv = new Uint8Array(256);
+        for (let i = 0; i < 256; i++) fwd[i] = i;
+        for (let i = 255; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = fwd[i]; fwd[i] = fwd[j]; fwd[j] = tmp;
+        }
+        for (let i = 0; i < 256; i++) inv[fwd[i]] = i;
+        return { fwd, inv };
+      }
+      function kamCheckTag(bytes, passKey, specialKey) {
+        let h = kamHashSeed(passKey, specialKey, 'CHK');
+        for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193) >>> 0;
+        return [(h >>> 8) & 0xff, h & 0xff];
+      }
+      function kamTransformRotor10(bytes, passKey, specialKey, isDecrypt) {
+        const rng = kamMulberry32(kamHashSeed(passKey, specialKey, 'R10'));
+        const rotors = [];
+        for (let r = 0; r < 10; r++) {
+          const perm = kamBuildPerm256(rng);
+          const pos = Math.floor(rng() * 256);
+          const step = 1 + Math.floor(rng() * 7) * 2; // odd step
+          const notch = Math.floor(rng() * 256);
+          rotors.push({ fwd: perm.fwd, inv: perm.inv, pos, step, notch });
+        }
+        const out = new Uint8Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++) {
+          // Advance 10 rotors deterministically
+          let carry = true;
+          for (let r = 0; r < 10; r++) {
+            if (carry) {
+              rotors[r].pos = (rotors[r].pos + rotors[r].step) & 255;
+              carry = (rotors[r].pos === rotors[r].notch) || (r < 9 && ((i + 1) % (r + 2) === 0));
+            }
+          }
+          let x = bytes[i];
+          if (!isDecrypt) {
+            for (let r = 0; r < 10; r++) {
+              const p = rotors[r].pos;
+              x = (rotors[r].fwd[(x + p) & 255] - p) & 255;
+            }
+          } else {
+            for (let r = 9; r >= 0; r--) {
+              const p = rotors[r].pos;
+              x = (rotors[r].inv[(x + p) & 255] - p) & 255;
+            }
+          }
+          out[i] = x;
+        }
+        return out;
+      }
+      function kamTransform15(bytes, passKey, specialKey, isDecrypt) {
+        const rng = kamMulberry32(kamHashSeed(passKey, specialKey, 'T15'));
+        const stages = [];
+        for (let s = 0; s < 15; s++) {
+          const perm = kamBuildPerm256(rng);
+          const xorKey = Math.floor(rng() * 256);
+          const addKey = Math.floor(rng() * 256);
+          const rot = 1 + Math.floor(rng() * 7);
+          stages.push({ fwd: perm.fwd, inv: perm.inv, xorKey, addKey, rot });
+        }
+        const out = new Uint8Array(bytes.length);
+        for (let i = 0; i < bytes.length; i++) {
+          let x = bytes[i];
+          if (!isDecrypt) {
+            for (let s = 0; s < 15; s++) {
+              const st = stages[s];
+              x = (x + st.addKey + (i * (s + 1))) & 255;
+              x = ((x << st.rot) | (x >>> (8 - st.rot))) & 255;
+              x = st.fwd[x ^ st.xorKey];
+            }
+          } else {
+            for (let s = 14; s >= 0; s--) {
+              const st = stages[s];
+              x = st.inv[x] ^ st.xorKey;
+              x = ((x >>> st.rot) | (x << (8 - st.rot))) & 255;
+              x = (x - st.addKey - (i * (s + 1))) & 255;
+            }
+          }
+          out[i] = x;
+        }
+        return out;
+      }
+      function kamBytesToKoi8rStr(bytes) {
+        let bits = 0, val = 0, out = '';
+        for (let i = 0; i < bytes.length; i++) {
+          val = (val << 8) | bytes[i];
+          bits += 8;
+          while (bits >= 5) {
+            bits -= 5;
+            out += KAM_KOI8R_ALPHA[(val >>> bits) & 31];
+          }
+        }
+        if (bits > 0) out += KAM_KOI8R_ALPHA[(val << (5 - bits)) & 31];
+        return out;
+      }
+      function kamKoi8rStrToBytes(str) {
+        let bits = 0, val = 0;
+        const out = [];
+        for (const ch of str) {
+          const idx = KAM_KOI8R_ALPHA.indexOf(ch);
+          if (idx === -1) throw new Error(`KOI8-Rキリル文字以外の不正文字が含まれています: "${ch}"`);
+          val = (val << 5) | idx;
+          bits += 5;
+          if (bits >= 8) {
+            bits -= 8;
+            out.push((val >>> bits) & 255);
+          }
+        }
+        return new Uint8Array(out);
+      }
+      function kamBytesToBase36(bytes) {
+        if (!bytes.length) return '';
+        let n = 0n;
+        for (let i = 0; i < bytes.length; i++) n = (n << 8n) | BigInt(bytes[i]);
+        let res = '';
+        while (n > 0n) { res = KAM_BASE36[Number(n % 36n)] + res; n /= 36n; }
+        let lead = 0;
+        for (let i = 0; i < bytes.length && bytes[i] === 0; i++) lead++;
+        return '0'.repeat(lead) + (res || '0');
+      }
+      function kamBase36ToBytes(str) {
+        const clean = str.trim().toLowerCase();
+        if (!/^[0-9a-z]+$/.test(clean)) throw new Error('コンパクト英数トークンに不正文字が含まれています');
+        let lead = 0;
+        while (lead < clean.length && clean[lead] === '0') lead++;
+        let n = 0n;
+        for (let i = 0; i < clean.length; i++) {
+          const d = KAM_BASE36.indexOf(clean[i]);
+          n = n * 36n + BigInt(d);
+        }
+        const arr = [];
+        while (n > 0n) { arr.push(Number(n & 255n)); n >>= 8n; }
+        arr.reverse();
+        while (arr.length < lead) arr.unshift(0);
+        return new Uint8Array(arr);
+      }
+
+      let kamDir = 'enc';
+      function runKamnima() {
+        const engine = document.getElementById('kamEngineMode').value;
+        const style = document.getElementById('kamOutputStyle').value;
+        const passKey = document.getElementById('kamPassKey').value.trim();
+        const specialKey = document.getElementById('kamSpecialKey').value.trim();
+        const inp = document.getElementById('kamInput').value;
+        const outEl = document.getElementById('kamOutput');
+        const errBox = document.getElementById('kamErrorBox');
+        const badge = document.getElementById('kamStatusBadge');
+        errBox.classList.add('hidden');
+        if (!inp) { outEl.value = ''; badge.textContent = '待機中'; return; }
+        if (!passKey) {
+          outEl.value = '';
+          errBox.textContent = 'エラー: 通キーが入力されていません。カムニマ式暗号の暗号化・解読には通キーが必須です。';
+          errBox.classList.remove('hidden');
+          badge.textContent = '通キー未入力';
+          return;
+        }
+        try {
+          if (kamDir === 'enc') {
+            const plainBytes = new TextEncoder().encode(inp);
+            const tag = kamCheckTag(plainBytes, passKey, specialKey);
+            const payload = new Uint8Array(2 + plainBytes.length);
+            payload[0] = tag[0]; payload[1] = tag[1];
+            payload.set(plainBytes, 2);
+            const cipherBytes = engine === 'trans15'
+              ? kamTransform15(payload, passKey, specialKey, false)
+              : kamTransformRotor10(payload, passKey, specialKey, false);
+            if (style === 'compact_alnum') {
+              outEl.value = kamBytesToBase36(cipherBytes);
+            } else {
+              const koiStr = kamBytesToKoi8rStr(cipherBytes);
+              const decoy = String(Math.floor(100000 + Math.random() * 900000));
+              outEl.value = `${koiStr}-${decoy}`;
+            }
+            badge.textContent = `${engine === 'trans15' ? '15変換器' : '10ローター'} / ${specialKey ? '通+特殊キー' : '通キーのみ'} 暗号化完了`;
+          } else {
+            const trimmed = inp.trim();
+            let cipherBytes;
+            if (/^[0-9a-z]+$/i.test(trimmed)) {
+              cipherBytes = kamBase36ToBytes(trimmed);
+            } else {
+              const bodyOnly = trimmed.replace(/-\d+$/, '');
+              cipherBytes = kamKoi8rStrToBytes(bodyOnly);
+            }
+            const decPayload = engine === 'trans15'
+              ? kamTransform15(cipherBytes, passKey, specialKey, true)
+              : kamTransformRotor10(cipherBytes, passKey, specialKey, true);
+            if (decPayload.length < 2) throw new Error('暗号データが短すぎます');
+            const plainBytes = decPayload.slice(2);
+            const expected = kamCheckTag(plainBytes, passKey, specialKey);
+            if (decPayload[0] !== expected[0] || decPayload[1] !== expected[1]) {
+              throw new Error('解読失敗: 通キー・特殊キー、またはエンジン構造（10ローター/15変換器）が一致しません。');
+            }
+            outEl.value = new TextDecoder('utf-8', { fatal: true }).decode(plainBytes);
+            badge.textContent = '解読成功（整合性OK）';
+          }
+        } catch (err) {
+          outEl.value = '';
+          errBox.textContent = err.message || String(err);
+          errBox.classList.remove('hidden');
+          badge.textContent = '解読失敗';
+        }
+      }
+
       function init() {
         try {
           const savedTheme = localStorage.getItem('pro_hx_adv_theme');
@@ -4688,7 +4999,7 @@
         document.querySelectorAll('.crypto-subtab').forEach(btn => {
           btn.addEventListener('click', () => {
             const t = btn.dataset.cryptotab;
-            ['basic', 'medium', 'strong', 'enigma'].forEach(k => {
+            ['basic', 'medium', 'strong', 'enigma', 'kamnima'].forEach(k => {
               document.getElementById(`crypto-panel-${k}`).classList.toggle('hidden', k !== t);
             });
             document.querySelectorAll('.crypto-subtab').forEach(b => {
@@ -4779,6 +5090,55 @@
         document.getElementById('strongCopyBtn').addEventListener('click', () => copyText(document.getElementById('strongOutput').value));
         document.getElementById('strongToEditorBtn').addEventListener('click', () => sendToEditor(document.getElementById('strongOutput').value));
         document.getElementById('enigmaOutEnc').addEventListener('change', runEnigma);
+
+        // Kamnima Cipher events
+        document.getElementById('kamDirEncBtn').addEventListener('click', () => {
+          kamDir = 'enc';
+          document.getElementById('kamDirEncBtn').className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-orange-500 text-zinc-950';
+          document.getElementById('kamDirDecBtn').className = 'px-3 py-1.5 rounded-md text-xs font-bold text-zinc-600 dark:text-zinc-300';
+          document.getElementById('kamInLabel').textContent = '平文入力（UTF-8対応: ABC / 217 / 日本語）';
+          document.getElementById('kamOutLabel').textContent = 'カムニマ式 暗号出力';
+          runKamnima();
+        });
+        document.getElementById('kamDirDecBtn').addEventListener('click', () => {
+          kamDir = 'dec';
+          document.getElementById('kamDirDecBtn').className = 'px-3 py-1.5 rounded-md text-xs font-bold bg-orange-500 text-zinc-950';
+          document.getElementById('kamDirEncBtn').className = 'px-3 py-1.5 rounded-md text-xs font-bold text-zinc-600 dark:text-zinc-300';
+          document.getElementById('kamInLabel').textContent = '暗号文入力（例: АПШЬВ-482917 / f8c4x3）';
+          document.getElementById('kamOutLabel').textContent = 'カムニマ式 解読結果';
+          runKamnima();
+        });
+        ['kamEngineMode', 'kamOutputStyle'].forEach(id => document.getElementById(id).addEventListener('change', runKamnima));
+        ['kamPassKey', 'kamSpecialKey', 'kamInput'].forEach(id => document.getElementById(id).addEventListener('input', runKamnima));
+        document.getElementById('kamRunBtn').addEventListener('click', runKamnima);
+        document.getElementById('kamSwapBtn').addEventListener('click', () => {
+          const out = document.getElementById('kamOutput').value; if (!out) return;
+          document.getElementById('kamInput').value = out;
+          document.getElementById(kamDir === 'enc' ? 'kamDirDecBtn' : 'kamDirEncBtn').click();
+        });
+        document.getElementById('kamCopyBtn').addEventListener('click', () => copyText(document.getElementById('kamOutput').value));
+        document.getElementById('kamToEditorBtn').addEventListener('click', () => sendToEditor(document.getElementById('kamOutput').value));
+        document.getElementById('kamRandomKeyBtn').addEventListener('click', () => {
+          const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          let k = 'KM-';
+          for (let i = 0; i < 10; i++) k += chars[Math.floor(Math.random() * chars.length)];
+          document.getElementById('kamPassKey').value = k;
+          runKamnima();
+          showToast('新しい通キーを生成しました', 'success');
+        });
+        document.getElementById('kamDownloadKeyBtn').addEventListener('click', () => {
+          const data = {
+            app: 'PWE1.5 Kamnima',
+            savedAt: new Date().toISOString(),
+            engine: document.getElementById('kamEngineMode').value,
+            outputStyle: document.getElementById('kamOutputStyle').value,
+            passKey: document.getElementById('kamPassKey').value,
+            specialKey: document.getElementById('kamSpecialKey').value
+          };
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'pwe_kamnima_key.json'; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
 
         // Settings Modal events
         loadAppSettings();
