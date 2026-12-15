@@ -144,6 +144,32 @@
       font-weight: 700;
     }
 
+    .css-stage-bg {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(45deg, rgba(255,255,255,0.04) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.04) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.04) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.04) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    }
+
+    @keyframes hxFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes hxSlideUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes hxBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-22px); } }
+    @keyframes hxPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.12); opacity: 0.78; } }
+    @keyframes hxSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes hxShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+    @keyframes hxFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+    @keyframes hxGlitch {
+      0%, 100% { transform: translate(0); filter: hue-rotate(0deg); }
+      20% { transform: translate(-3px, 2px); filter: hue-rotate(45deg); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2px, -1px); filter: hue-rotate(-45deg); }
+      80% { transform: translate(2px, 2px); }
+    }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -425,7 +451,7 @@
           <h1 class="text-xs font-black text-white tracking-wider">PRO-HX<span class="text-[#ff9900]">:ADV</span></h1>
           <span class="text-[9px] font-black bg-[#ff9900] text-black px-1.5 py-0.2 rounded tracking-wide">HYPER</span>
         </div>
-        <p class="text-[10px] text-[#a1a1aa]">View-Source統合 ・HTML/CSS/JS/C++/PHP ・解析スタジオ</p>
+        <p class="text-[10px] text-[#a1a1aa]">View-Source統合 ・CSSスタジオ全面搭載 ・HTML/CSS/JS/C++/PHP</p>
       </div>
     </div>
 
@@ -498,6 +524,9 @@
       </button>
       <button id="btn-open-view-source" type="button" class="bg-black hover:bg-[#ff9900] text-[#ff9900] hover:text-black border border-[#ff9900] text-xs font-bold px-2.5 py-1.5 rounded flex items-center gap-1 transition" title="View-Source:ADV ソース取得・DOM/SEO/CSS/JS解析ツール">
         <i data-lucide="file-search" class="w-3.5 h-3.5"></i><span>view-source:</span>
+      </button>
+      <button id="btn-open-css-studio" type="button" class="bg-[#0c4a6e] hover:bg-[#0284c7] text-[#e0f2fe] border border-[#38bdf8] text-xs font-bold px-2.5 py-1.5 rounded flex items-center gap-1 transition" title="CSS Studio:ADV 全面CSSビルダー・変数・詳細度・最適化ツール">
+        <i data-lucide="paintbrush" class="w-3.5 h-3.5 text-[#38bdf8]"></i><span>CSSスタジオ</span>
       </button>
 
       <!-- Save Filename Input -->
@@ -1025,6 +1054,313 @@
       <div class="px-3 py-1.5 bg-black border-t border-[#2e2e36] flex items-center justify-between text-[11px] font-mono text-[#a1a1aa] shrink-0">
         <span id="vs-footer-info">行数: 0 ・ サイズ: 0 KB ・ 要素数: 0</span>
         <span>PRO-HX:ADV View-Source Engine</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSS Studio:ADV Comprehensive Modal -->
+  <div id="css-studio-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#141418] border border-[#38bdf8]/70 rounded-lg shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden text-[#f4f4f5]">
+      <div class="px-4 py-2.5 bg-black border-b border-[#2e2e36] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded bg-[#38bdf8] text-black text-[11px] font-black tracking-wide">CSS STUDIO:ADV</span>
+          <h2 class="text-sm font-bold text-white">全面CSSビルダー・変数・詳細度・最適化スイート</h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#27272a] text-[#ff9900]">PRO-HX:ADV</span>
+        </div>
+        <button id="btn-close-css-studio" type="button" class="text-[#a1a1aa] hover:text-white p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- 9-Tab Navigation -->
+      <div class="px-3 py-2 bg-[#18181b] border-b border-[#2e2e36] flex items-center gap-1 overflow-x-auto shrink-0 text-xs">
+        <button type="button" data-css-tab="layout" class="css-tab-btn px-2.5 py-1.5 rounded bg-[#38bdf8] text-black font-bold shrink-0">Flex / Grid</button>
+        <button type="button" data-css-tab="box" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">Box / Shadow</button>
+        <button type="button" data-css-tab="fx" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">Filter / Transform</button>
+        <button type="button" data-css-tab="anim" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">Animation</button>
+        <button type="button" data-css-tab="typo" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">Typography</button>
+        <button type="button" data-css-tab="vars" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">CSS変数 (:root)</button>
+        <button type="button" data-css-tab="spec" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">詳細度計算</button>
+        <button type="button" data-css-tab="opt" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">CSS最適化/解析</button>
+        <button type="button" data-css-tab="recipes" class="css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0">モダンCSSレシピ</button>
+      </div>
+
+      <!-- Tab Panels Body -->
+      <div class="flex-1 min-h-0 overflow-y-auto p-4 bg-[#0b0b0d] text-xs">
+
+        <!-- 1. Flexbox & Grid Builder -->
+        <div id="css-panel-layout" class="css-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">レイアウト方式</span>
+              <div class="flex gap-1 bg-black p-0.5 rounded border border-[#2e2e36]">
+                <button id="css-lay-mode-flex" type="button" class="px-3 py-1 rounded bg-[#38bdf8] text-black font-bold">Flexbox</button>
+                <button id="css-lay-mode-grid" type="button" class="px-3 py-1 rounded text-[#a1a1aa] hover:text-white">CSS Grid</button>
+              </div>
+            </div>
+            <div id="css-lay-flex-opts" class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">flex-direction</span>
+                <select id="css-flex-dir" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="row">row</option><option value="row-reverse">row-reverse</option><option value="column">column</option><option value="column-reverse">column-reverse</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">flex-wrap</span>
+                <select id="css-flex-wrap" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="wrap">wrap</option><option value="nowrap">nowrap</option><option value="wrap-reverse">wrap-reverse</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">justify-content</span>
+                <select id="css-flex-jc" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="flex-start">flex-start</option><option value="center" selected>center</option><option value="flex-end">flex-end</option><option value="space-between">space-between</option><option value="space-around">space-around</option><option value="space-evenly">space-evenly</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">align-items</span>
+                <select id="css-flex-ai" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="stretch">stretch</option><option value="flex-start">flex-start</option><option value="center" selected>center</option><option value="flex-end">flex-end</option><option value="baseline">baseline</option>
+                </select>
+              </label>
+            </div>
+            <div id="css-lay-grid-opts" class="hidden grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">列数 (columns): <strong id="css-grid-cols-val" class="text-[#38bdf8]">3</strong></span>
+                <input id="css-grid-cols" type="range" min="1" max="6" value="3" class="accent-[#38bdf8]" />
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">行数 (rows): <strong id="css-grid-rows-val" class="text-[#38bdf8]">auto</strong></span>
+                <input id="css-grid-rows" type="range" min="0" max="4" value="0" class="accent-[#38bdf8]" />
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">justify-items</span>
+                <select id="css-grid-ji" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="stretch">stretch</option><option value="start">start</option><option value="center">center</option><option value="end">end</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">align-items</span>
+                <select id="css-grid-ai" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="stretch">stretch</option><option value="start">start</option><option value="center">center</option><option value="end">end</option>
+                </select>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">gap: <strong id="css-lay-gap-val" class="text-[#38bdf8]">12px</strong></span>
+                <input id="css-lay-gap" type="range" min="0" max="48" value="12" class="accent-[#38bdf8]" />
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">アイテム数: <strong id="css-lay-items-val" class="text-[#ff9900]">6個</strong></span>
+                <input id="css-lay-items" type="range" min="2" max="12" value="6" class="accent-[#ff9900]" />
+              </label>
+            </div>
+            <pre id="css-lay-code" class="bg-black border border-[#2e2e36] rounded p-2.5 font-mono text-[11px] text-[#9cdcfe] overflow-x-auto select-text"></pre>
+            <div class="flex gap-2">
+              <button id="btn-css-lay-copy" type="button" class="flex-1 bg-[#27272a] hover:bg-[#3f3f46] text-white py-1.5 rounded font-semibold">CSSをコピー</button>
+              <button id="btn-css-lay-insert" type="button" class="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white py-1.5 rounded font-semibold">style.cssへ挿入</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 css-stage-bg border border-[#2e2e36] rounded-lg p-4 min-h-[320px] flex flex-col">
+            <div class="text-[10px] font-mono text-[#a1a1aa] mb-2">LIVE PREVIEW (.layout-container)</div>
+            <div id="css-lay-preview" class="flex-1 border border-dashed border-[#38bdf8]/50 rounded p-3 min-h-[260px]"></div>
+          </div>
+        </div>
+
+        <!-- 2. Box Model & Shadow / Border Builder -->
+        <div id="css-panel-box" class="css-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 space-y-2.5">
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-box-preset="elevation" class="box-preset-btn bg-[#27272a] hover:bg-[#3f3f46] px-2 py-1 rounded text-[11px]">ソフト影</button>
+              <button type="button" data-box-preset="glass" class="box-preset-btn bg-[#27272a] hover:bg-[#3f3f46] px-2 py-1 rounded text-[11px]">Glassmorphism</button>
+              <button type="button" data-box-preset="neon" class="box-preset-btn bg-[#27272a] hover:bg-[#3f3f46] px-2 py-1 rounded text-[11px]">Neon Glow</button>
+              <button type="button" data-box-preset="neumorph" class="box-preset-btn bg-[#27272a] hover:bg-[#3f3f46] px-2 py-1 rounded text-[11px]">Neumorphism</button>
+              <button type="button" data-box-preset="brutal" class="box-preset-btn bg-[#27272a] hover:bg-[#3f3f46] px-2 py-1 rounded text-[11px]">Brutalism</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">Shadow X: <strong id="css-sh-x-val" class="text-[#38bdf8]">0px</strong></span><input id="css-sh-x" type="range" min="-50" max="50" value="0" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">Shadow Y: <strong id="css-sh-y-val" class="text-[#38bdf8]">12px</strong></span><input id="css-sh-y" type="range" min="-50" max="50" value="12" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">Blur: <strong id="css-sh-blur-val" class="text-[#38bdf8]">30px</strong></span><input id="css-sh-blur" type="range" min="0" max="100" value="30" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">Spread: <strong id="css-sh-spread-val" class="text-[#38bdf8]">-4px</strong></span><input id="css-sh-spread" type="range" min="-40" max="40" value="-4" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">影の不透明度: <strong id="css-sh-alpha-val" class="text-[#38bdf8]">0.45</strong></span><input id="css-sh-alpha" type="range" min="0" max="1" step="0.05" value="0.45" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">角丸 (radius): <strong id="css-box-radius-val" class="text-[#ff9900]">16px</strong></span><input id="css-box-radius" type="range" min="0" max="80" value="16" class="accent-[#ff9900]" /></label>
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">余白 (padding): <strong id="css-box-pad-val" class="text-[#ff9900]">24px</strong></span><input id="css-box-pad" type="range" min="0" max="64" value="24" class="accent-[#ff9900]" /></label>
+              <label class="flex flex-col gap-0.5"><span class="text-[#a1a1aa]">枠線幅 (border): <strong id="css-box-bw-val" class="text-[#ff9900]">1px</strong></span><input id="css-box-bw" type="range" min="0" max="12" value="1" class="accent-[#ff9900]" /></label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <label class="flex items-center gap-1.5"><span>背景色</span><input id="css-box-bg" type="color" value="#1e293b" class="w-6 h-5 bg-transparent cursor-pointer" /></label>
+              <label class="flex items-center gap-1.5"><span>枠線色</span><input id="css-box-bc" type="color" value="#38bdf8" class="w-6 h-5 bg-transparent cursor-pointer" /></label>
+              <label class="flex items-center gap-1.5"><span>影色</span><input id="css-sh-color" type="color" value="#000000" class="w-6 h-5 bg-transparent cursor-pointer" /></label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="css-sh-inset" type="checkbox" class="accent-[#38bdf8]" /><span>inset</span></label>
+            </div>
+            <pre id="css-box-code" class="bg-black border border-[#2e2e36] rounded p-2.5 font-mono text-[11px] text-[#9cdcfe] overflow-x-auto select-text"></pre>
+            <div class="flex gap-2">
+              <button id="btn-css-box-copy" type="button" class="flex-1 bg-[#27272a] hover:bg-[#3f3f46] text-white py-1.5 rounded font-semibold">CSSをコピー</button>
+              <button id="btn-css-box-insert" type="button" class="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white py-1.5 rounded font-semibold">style.cssへ挿入</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 css-stage-bg border border-[#2e2e36] rounded-lg p-6 min-h-[320px] flex items-center justify-center">
+            <div id="css-box-preview" class="w-64 text-white text-center">
+              <div class="text-sm font-bold">PRO-HX:ADV Card</div>
+              <p class="text-xs text-[#cbd5e1] mt-1">Box Model / Border / Shadow リアルタイムプレビュー</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Filter & Transform Studio -->
+        <div id="css-panel-fx" class="css-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">Filter &amp; Transform 調整</span>
+              <button id="btn-css-fx-reset" type="button" class="bg-[#27272a] hover:bg-[#3f3f46] px-2 py-0.5 rounded text-[11px]">リセット</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">blur: <strong id="fx-blur-v" class="text-[#38bdf8]">0px</strong></span><input id="fx-blur" type="range" min="0" max="20" step="0.5" value="0" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">brightness: <strong id="fx-bright-v" class="text-[#38bdf8]">100%</strong></span><input id="fx-bright" type="range" min="20" max="220" value="100" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">contrast: <strong id="fx-contrast-v" class="text-[#38bdf8]">100%</strong></span><input id="fx-contrast" type="range" min="20" max="220" value="100" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">saturate: <strong id="fx-sat-v" class="text-[#38bdf8]">100%</strong></span><input id="fx-sat" type="range" min="0" max="300" value="100" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">hue-rotate: <strong id="fx-hue-v" class="text-[#38bdf8]">0deg</strong></span><input id="fx-hue" type="range" min="0" max="360" value="0" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">grayscale: <strong id="fx-gray-v" class="text-[#38bdf8]">0%</strong></span><input id="fx-gray" type="range" min="0" max="100" value="0" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">rotate: <strong id="fx-rot-v" class="text-[#ff9900]">0deg</strong></span><input id="fx-rot" type="range" min="-180" max="180" value="0" class="accent-[#ff9900]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">scale: <strong id="fx-scale-v" class="text-[#ff9900]">1.00</strong></span><input id="fx-scale" type="range" min="0.4" max="1.8" step="0.05" value="1" class="accent-[#ff9900]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">skewX: <strong id="fx-skewx-v" class="text-[#ff9900]">0deg</strong></span><input id="fx-skewx" type="range" min="-45" max="45" value="0" class="accent-[#ff9900]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">translateY: <strong id="fx-ty-v" class="text-[#ff9900]">0px</strong></span><input id="fx-ty" type="range" min="-60" max="60" value="0" class="accent-[#ff9900]" /></label>
+            </div>
+            <pre id="css-fx-code" class="bg-black border border-[#2e2e36] rounded p-2.5 font-mono text-[11px] text-[#9cdcfe] overflow-x-auto select-text"></pre>
+            <div class="flex gap-2">
+              <button id="btn-css-fx-copy" type="button" class="flex-1 bg-[#27272a] hover:bg-[#3f3f46] text-white py-1.5 rounded font-semibold">CSSをコピー</button>
+              <button id="btn-css-fx-insert" type="button" class="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white py-1.5 rounded font-semibold">style.cssへ挿入</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 css-stage-bg border border-[#2e2e36] rounded-lg p-6 min-h-[320px] flex items-center justify-center overflow-hidden">
+            <div id="css-fx-preview" class="w-56 h-36 rounded-xl bg-gradient-to-br from-[#ff9900] via-[#ec4899] to-[#38bdf8] p-4 flex flex-col justify-between shadow-xl text-white">
+              <span class="text-[10px] font-black tracking-widest bg-black/50 px-2 py-0.5 rounded w-fit">FX PREVIEW</span>
+              <div>
+                <div class="text-base font-black">PRO-HX:ADV</div>
+                <div class="text-[11px] opacity-90">CSS Filter &amp; Transform</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Animation & @keyframes Builder -->
+        <div id="css-panel-anim" class="css-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">モーション種別</span>
+                <select id="css-anim-name" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="hxFadeIn">Fade In</option>
+                  <option value="hxSlideUp">Slide Up</option>
+                  <option value="hxBounce">Bounce</option>
+                  <option value="hxPulse" selected>Pulse</option>
+                  <option value="hxSpin">Spin</option>
+                  <option value="hxShake">Shake</option>
+                  <option value="hxFloat">Float</option>
+                  <option value="hxGlitch">Glitch</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">イージング</span>
+                <select id="css-anim-timing" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="ease">ease</option>
+                  <option value="ease-in-out" selected>ease-in-out</option>
+                  <option value="linear">linear</option>
+                  <option value="cubic-bezier(0.34, 1.56, 0.64, 1)">Spring (Bounce)</option>
+                  <option value="cubic-bezier(0.22, 1, 0.36, 1)">Smooth Out</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">時間 (duration): <strong id="css-anim-dur-v" class="text-[#38bdf8]">1.2s</strong></span>
+                <input id="css-anim-dur" type="range" min="0.2" max="5" step="0.1" value="1.2" class="accent-[#38bdf8]" />
+              </label>
+              <label class="flex flex-col gap-1"><span class="text-[#a1a1aa]">繰り返し (iteration)</span>
+                <select id="css-anim-iter" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                  <option value="infinite" selected>infinite</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+              </label>
+            </div>
+            <button id="btn-css-anim-replay" type="button" class="w-full bg-[#ff9900] hover:bg-[#fbbf24] text-black font-bold py-1.5 rounded">アニメーション再生</button>
+            <pre id="css-anim-code" class="bg-black border border-[#2e2e36] rounded p-2.5 font-mono text-[11px] text-[#9cdcfe] max-h-48 overflow-auto select-text"></pre>
+            <div class="flex gap-2">
+              <button id="btn-css-anim-copy" type="button" class="flex-1 bg-[#27272a] hover:bg-[#3f3f46] text-white py-1.5 rounded font-semibold">CSSをコピー</button>
+              <button id="btn-css-anim-insert" type="button" class="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white py-1.5 rounded font-semibold">style.cssへ挿入</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 css-stage-bg border border-[#2e2e36] rounded-lg p-6 min-h-[320px] flex items-center justify-center">
+            <div id="css-anim-preview" class="w-36 h-36 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#6366f1] border-2 border-white/30 flex items-center justify-center font-black text-white text-sm shadow-2xl">ANIMATE</div>
+          </div>
+        </div>
+
+        <!-- 5. Typography Studio -->
+        <div id="css-panel-typo" class="css-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 space-y-2.5">
+            <input id="css-typo-sample" type="text" value="PRO-HX:ADV 次世代タイポグラフィ設計" class="w-full bg-black border border-[#3f3f46] rounded px-2.5 py-1.5 text-white select-text" />
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">font-size: <strong id="typo-size-v" class="text-[#38bdf8]">32px</strong></span><input id="typo-size" type="range" min="12" max="72" value="32" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">font-weight: <strong id="typo-weight-v" class="text-[#38bdf8]">800</strong></span><input id="typo-weight" type="range" min="100" max="900" step="100" value="800" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">line-height: <strong id="typo-lh-v" class="text-[#38bdf8]">1.3</strong></span><input id="typo-lh" type="range" min="0.9" max="2.4" step="0.1" value="1.3" class="accent-[#38bdf8]" /></label>
+              <label class="flex flex-col"><span class="text-[#a1a1aa]">letter-spacing: <strong id="typo-ls-v" class="text-[#38bdf8]">0.04em</strong></span><input id="typo-ls" type="range" min="-0.08" max="0.3" step="0.01" value="0.04" class="accent-[#38bdf8]" /></label>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="typo-align" class="bg-black border border-[#3f3f46] rounded px-2 py-1 text-white">
+                <option value="left">left</option><option value="center" selected>center</option><option value="right">right</option>
+              </select>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="typo-grad" type="checkbox" checked class="accent-[#ff9900]" /><span>テキストグラデーション</span></label>
+              <label class="flex items-center gap-1 cursor-pointer"><input id="typo-shadow" type="checkbox" class="accent-[#38bdf8]" /><span>text-shadow</span></label>
+            </div>
+            <pre id="css-typo-code" class="bg-black border border-[#2e2e36] rounded p-2.5 font-mono text-[11px] text-[#9cdcfe] overflow-x-auto select-text"></pre>
+            <div class="flex gap-2">
+              <button id="btn-css-typo-copy" type="button" class="flex-1 bg-[#27272a] hover:bg-[#3f3f46] text-white py-1.5 rounded font-semibold">CSSをコピー</button>
+              <button id="btn-css-typo-insert" type="button" class="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white py-1.5 rounded font-semibold">style.cssへ挿入</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 css-stage-bg border border-[#2e2e36] rounded-lg p-6 min-h-[300px] flex items-center justify-center">
+            <div id="css-typo-preview" class="w-full break-words"></div>
+          </div>
+        </div>
+
+        <!-- 6. CSS Variables (:root) Manager -->
+        <div id="css-panel-vars" class="css-panel hidden space-y-3">
+          <div class="bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 flex flex-wrap items-center gap-2">
+            <input id="css-var-new-name" type="text" placeholder="--primary-color" class="w-44 bg-black border border-[#3f3f46] rounded px-2.5 py-1.5 font-mono text-white select-text" />
+            <input id="css-var-new-val" type="text" placeholder="#ff9900 または 16px" class="flex-1 min-w-[160px] bg-black border border-[#3f3f46] rounded px-2.5 py-1.5 font-mono text-white select-text" />
+            <button id="btn-css-var-add" type="button" class="bg-[#ff9900] hover:bg-[#fbbf24] text-black font-bold px-3 py-1.5 rounded">+ 変数追加</button>
+            <button id="btn-css-var-rescan" type="button" class="bg-[#27272a] hover:bg-[#3f3f46] text-white px-3 py-1.5 rounded">style.css再読込</button>
+            <button id="btn-css-var-apply" type="button" class="bg-[#16a34a] hover:bg-[#15803d] text-white font-bold px-3 py-1.5 rounded">style.cssへ反映</button>
+          </div>
+          <div id="css-var-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- 7. Specificity Calculator -->
+        <div id="css-panel-spec" class="css-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 space-y-2.5">
+            <div class="font-bold text-white">セレクタ詳細度 (Specificity) 比較計算機</div>
+            <p class="text-[#a1a1aa]">1行に1セレクタを入力すると (ID, Class/Attr/擬似クラス, 要素/擬似要素) で優先度順に比較します。</p>
+            <textarea id="css-spec-input" rows="7" class="w-full bg-black border border-[#3f3f46] rounded p-2.5 font-mono text-white select-text">#header .nav > li.active a:hover
+.card .btn-primary
+body div p
+#app #main .title::after
+input[type="text"]:focus</textarea>
+            <div class="flex gap-2">
+              <button id="btn-css-spec-calc" type="button" class="flex-1 bg-[#38bdf8] hover:bg-[#0ea5e9] text-black font-bold py-1.5 rounded">詳細度を計算</button>
+              <button id="btn-css-spec-scan" type="button" class="flex-1 bg-[#27272a] hover:bg-[#3f3f46] text-white font-semibold py-1.5 rounded">style.cssから読込</button>
+            </div>
+          </div>
+          <div class="lg:col-span-7 bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 space-y-2">
+            <div class="font-bold text-white">優先度ランキング（高い順）</div>
+            <div id="css-spec-results" class="space-y-1.5 max-h-[380px] overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- 8. CSS Optimizer & Analyzer -->
+        <div id="css-panel-opt" class="css-panel hidden space-y-3">
+          <div id="css-opt-stats" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2"></div>
+          <div class="bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 flex flex-wrap gap-2">
+            <button id="btn-css-opt-beautify" type="button" class="bg-[#0284c7] hover:bg-[#0369a1] text-white font-semibold px-3 py-1.5 rounded">CSS整形 (Beautify)</button>
+            <button id="btn-css-opt-minify" type="button" class="bg-[#ff9900] hover:bg-[#fbbf24] text-black font-bold px-3 py-1.5 rounded">CSS圧縮 (Minify)</button>
+            <button id="btn-css-opt-strip-comments" type="button" class="bg-[#27272a] hover:bg-[#3f3f46] text-white px-3 py-1.5 rounded">コメント除去</button>
+            <button id="btn-css-opt-prefix" type="button" class="bg-[#27272a] hover:bg-[#3f3f46] text-white px-3 py-1.5 rounded">ベンダープレフィックス補助</button>
+            <button id="btn-css-opt-refresh" type="button" class="ml-auto bg-[#27272a] hover:bg-[#3f3f46] text-white px-3 py-1.5 rounded">再解析</button>
+          </div>
+          <div class="bg-[#18181b] border border-[#2e2e36] rounded-lg p-3">
+            <div class="font-bold text-white mb-2">style.css プレビュー</div>
+            <pre id="css-opt-preview" class="bg-black border border-[#27272a] rounded p-3 font-mono text-[11px] text-[#d4d4d8] max-h-64 overflow-auto whitespace-pre-wrap select-text"></pre>
+          </div>
+        </div>
+
+        <!-- 9. Modern CSS Recipes -->
+        <div id="css-panel-recipes" class="css-panel hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
       </div>
     </div>
   </div>
@@ -3339,6 +3675,634 @@ ide.toast('MOD実行: 総文字数バッジを更新しました (' + total + '�
       renderGradientPresets();
       updateGradientTool();
       loadSettings();
+
+      // ==========================================
+      // Shared Safe Helpers (Clipboard & Formatter)
+      // ==========================================
+      async function copyTextSafe(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (e) {}
+        const t = document.createElement('textarea');
+        t.value = text;
+        t.style.position = 'fixed';
+        t.style.opacity = '0';
+        document.body.appendChild(t);
+        t.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        t.remove();
+        return true;
+      }
+
+      function formatCodeByLang(code, lang = 'html') {
+        const raw = String(code || '').replace(/\r\n/g, '\n');
+        if (lang === 'css') {
+          let out = raw
+            .replace(/\s*\{\s*/g, ' {\n  ')
+            .replace(/;\s*/g, ';\n  ')
+            .replace(/\s*\}\s*/g, '\n}\n\n')
+            .replace(/  \n\}/g, '\n}')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+          return out;
+        }
+        // Lightweight HTML / generic indentation formatter
+        const lines = raw.replace(/></g, '>\n<').split('\n');
+        let indent = 0;
+        const unit = '  ';
+        const voidTags = /^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|!doctype)/i;
+        return lines.map((line) => {
+          const t = line.trim();
+          if (!t) return '';
+          if (/^<\//.test(t)) indent = Math.max(0, indent - 1);
+          const formatted = unit.repeat(indent) + t;
+          if (/^<[^/!?][^>]*[^/]>$/.test(t) && !voidTags.test(t) && !/<\/[^>]+>$/.test(t)) indent++;
+          return formatted;
+        }).filter((l, idx, arr) => l !== '' || (idx > 0 && arr[idx - 1] !== '')).join('\n');
+      }
+
+      // ==========================================
+      // PRO-HX:ADV CSS Studio Engine (9 Modules)
+      // ==========================================
+      const cssStudioModal = document.getElementById('css-studio-modal');
+      const btnOpenCssStudio = document.getElementById('btn-open-css-studio');
+      const btnCloseCssStudio = document.getElementById('btn-close-css-studio');
+      const cssTabBtns = document.querySelectorAll('.css-tab-btn');
+      const cssPanels = {
+        layout: document.getElementById('css-panel-layout'),
+        box: document.getElementById('css-panel-box'),
+        fx: document.getElementById('css-panel-fx'),
+        anim: document.getElementById('css-panel-anim'),
+        typo: document.getElementById('css-panel-typo'),
+        vars: document.getElementById('css-panel-vars'),
+        spec: document.getElementById('css-panel-spec'),
+        opt: document.getElementById('css-panel-opt'),
+        recipes: document.getElementById('css-panel-recipes')
+      };
+
+      function insertIntoCssTab(cssSnippet, toastMsg = 'style.css へCSSを挿入しました。') {
+        const cur = state.files.css || '';
+        const sep = cur.trim() ? '\n\n' : '';
+        const next = cur + sep + cssSnippet.trim() + '\n';
+        state.files.css = next;
+        pushHistory('css', next);
+        switchTab('css');
+        textarea.value = next;
+        renderEditor();
+        updatePreview();
+        persistToStorage();
+        showToast(toastMsg, 'success');
+      }
+
+      function switchCssTab(tab) {
+        cssTabBtns.forEach((b) => {
+          const active = b.dataset.cssTab === tab;
+          b.className = active
+            ? 'css-tab-btn px-2.5 py-1.5 rounded bg-[#38bdf8] text-black font-bold shrink-0'
+            : 'css-tab-btn px-2.5 py-1.5 rounded text-[#a1a1aa] hover:text-white shrink-0';
+        });
+        Object.entries(cssPanels).forEach(([k, el]) => el.classList.toggle('hidden', k !== tab));
+        if (tab === 'vars') scanCssVarsFromEditor();
+        if (tab === 'opt') renderCssOptStats();
+      }
+      cssTabBtns.forEach((b) => b.addEventListener('click', () => switchCssTab(b.dataset.cssTab)));
+
+      function openCssStudio(initialTab = 'layout') {
+        cssStudioModal.classList.remove('hidden');
+        switchCssTab(initialTab);
+      }
+      btnOpenCssStudio.addEventListener('click', () => openCssStudio('layout'));
+      btnCloseCssStudio.addEventListener('click', () => cssStudioModal.classList.add('hidden'));
+      cssStudioModal.addEventListener('click', (e) => { if (e.target === cssStudioModal) cssStudioModal.classList.add('hidden'); });
+
+      // --- 1. Flexbox & Grid Builder ---
+      let cssLayMode = 'flex';
+      const cssLayModeFlex = document.getElementById('css-lay-mode-flex');
+      const cssLayModeGrid = document.getElementById('css-lay-mode-grid');
+      const cssLayFlexOpts = document.getElementById('css-lay-flex-opts');
+      const cssLayGridOpts = document.getElementById('css-lay-grid-opts');
+      const cssLayPreview = document.getElementById('css-lay-preview');
+      const cssLayCode = document.getElementById('css-lay-code');
+
+      function updateCssLayoutBuilder() {
+        const gap = document.getElementById('css-lay-gap').value;
+        const count = Number(document.getElementById('css-lay-items').value);
+        document.getElementById('css-lay-gap-val').textContent = `${gap}px`;
+        document.getElementById('css-lay-items-val').textContent = `${count}個`;
+
+        let css = '';
+        cssLayPreview.style.cssText = '';
+        if (cssLayMode === 'flex') {
+          const dir = document.getElementById('css-flex-dir').value;
+          const wrap = document.getElementById('css-flex-wrap').value;
+          const jc = document.getElementById('css-flex-jc').value;
+          const ai = document.getElementById('css-flex-ai').value;
+          cssLayPreview.style.display = 'flex';
+          cssLayPreview.style.flexDirection = dir;
+          cssLayPreview.style.flexWrap = wrap;
+          cssLayPreview.style.justifyContent = jc;
+          cssLayPreview.style.alignItems = ai;
+          cssLayPreview.style.gap = `${gap}px`;
+          css = `.layout-container {\n  display: flex;\n  flex-direction: ${dir};\n  flex-wrap: ${wrap};\n  justify-content: ${jc};\n  align-items: ${ai};\n  gap: ${gap}px;\n}`;
+        } else {
+          const cols = document.getElementById('css-grid-cols').value;
+          const rows = Number(document.getElementById('css-grid-rows').value);
+          const ji = document.getElementById('css-grid-ji').value;
+          const ai = document.getElementById('css-grid-ai').value;
+          document.getElementById('css-grid-cols-val').textContent = cols;
+          document.getElementById('css-grid-rows-val').textContent = rows === 0 ? 'auto' : String(rows);
+          cssLayPreview.style.display = 'grid';
+          cssLayPreview.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+          if (rows > 0) cssLayPreview.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+          cssLayPreview.style.justifyItems = ji;
+          cssLayPreview.style.alignItems = ai;
+          cssLayPreview.style.gap = `${gap}px`;
+          css = `.layout-container {\n  display: grid;\n  grid-template-columns: repeat(${cols}, minmax(0, 1fr));${rows > 0 ? `\n  grid-template-rows: repeat(${rows}, 1fr);` : ''}\n  justify-items: ${ji};\n  align-items: ${ai};\n  gap: ${gap}px;\n}`;
+        }
+        cssLayCode.textContent = css;
+        cssLayPreview.innerHTML = Array.from({ length: count }, (_, i) => `
+          <div class="px-4 py-3 rounded-lg bg-gradient-to-br from-[#0284c7] to-[#6366f1] border border-white/25 text-white font-mono font-bold text-xs shadow">Item ${i + 1}</div>
+        `).join('');
+      }
+      cssLayModeFlex.addEventListener('click', () => {
+        cssLayMode = 'flex';
+        cssLayModeFlex.className = 'px-3 py-1 rounded bg-[#38bdf8] text-black font-bold';
+        cssLayModeGrid.className = 'px-3 py-1 rounded text-[#a1a1aa] hover:text-white';
+        cssLayFlexOpts.classList.remove('hidden'); cssLayGridOpts.classList.add('hidden');
+        updateCssLayoutBuilder();
+      });
+      cssLayModeGrid.addEventListener('click', () => {
+        cssLayMode = 'grid';
+        cssLayModeGrid.className = 'px-3 py-1 rounded bg-[#38bdf8] text-black font-bold';
+        cssLayModeFlex.className = 'px-3 py-1 rounded text-[#a1a1aa] hover:text-white';
+        cssLayGridOpts.classList.remove('hidden'); cssLayFlexOpts.classList.add('hidden');
+        updateCssLayoutBuilder();
+      });
+      ['css-flex-dir','css-flex-wrap','css-flex-jc','css-flex-ai','css-grid-cols','css-grid-rows','css-grid-ji','css-grid-ai','css-lay-gap','css-lay-items'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCssLayoutBuilder);
+      });
+      document.getElementById('btn-css-lay-copy').addEventListener('click', () => copyTextSafe(cssLayCode.textContent).then(() => showToast('レイアウトCSSをコピーしました。', 'success')));
+      document.getElementById('btn-css-lay-insert').addEventListener('click', () => insertIntoCssTab(cssLayCode.textContent, 'レイアウトCSSを style.css に挿入しました。'));
+
+      // --- 2. Box Model & Shadow / Border Builder ---
+      function hexToRgbaStr(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16) || 0;
+        const g = parseInt(clean.slice(2, 4), 16) || 0;
+        const b = parseInt(clean.slice(4, 6), 16) || 0;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+      const cssBoxPreview = document.getElementById('css-box-preview');
+      const cssBoxCode = document.getElementById('css-box-code');
+      function updateCssBoxBuilder() {
+        const x = document.getElementById('css-sh-x').value;
+        const y = document.getElementById('css-sh-y').value;
+        const blur = document.getElementById('css-sh-blur').value;
+        const spread = document.getElementById('css-sh-spread').value;
+        const alpha = document.getElementById('css-sh-alpha').value;
+        const rad = document.getElementById('css-box-radius').value;
+        const pad = document.getElementById('css-box-pad').value;
+        const bw = document.getElementById('css-box-bw').value;
+        const bg = document.getElementById('css-box-bg').value;
+        const bc = document.getElementById('css-box-bc').value;
+        const shColor = document.getElementById('css-sh-color').value;
+        const inset = document.getElementById('css-sh-inset').checked ? 'inset ' : '';
+
+        document.getElementById('css-sh-x-val').textContent = `${x}px`;
+        document.getElementById('css-sh-y-val').textContent = `${y}px`;
+        document.getElementById('css-sh-blur-val').textContent = `${blur}px`;
+        document.getElementById('css-sh-spread-val').textContent = `${spread}px`;
+        document.getElementById('css-sh-alpha-val').textContent = alpha;
+        document.getElementById('css-box-radius-val').textContent = `${rad}px`;
+        document.getElementById('css-box-pad-val').textContent = `${pad}px`;
+        document.getElementById('css-box-bw-val').textContent = `${bw}px`;
+
+        const shadowStr = `${inset}${x}px ${y}px ${blur}px ${spread}px ${hexToRgbaStr(shColor, alpha)}`;
+        cssBoxPreview.style.background = bg;
+        cssBoxPreview.style.padding = `${pad}px`;
+        cssBoxPreview.style.borderRadius = `${rad}px`;
+        cssBoxPreview.style.border = `${bw}px solid ${bc}`;
+        cssBoxPreview.style.boxShadow = shadowStr;
+        cssBoxCode.textContent = `.styled-card {\n  background: ${bg};\n  padding: ${pad}px;\n  border: ${bw}px solid ${bc};\n  border-radius: ${rad}px;\n  box-shadow: ${shadowStr};\n}`;
+      }
+      ['css-sh-x','css-sh-y','css-sh-blur','css-sh-spread','css-sh-alpha','css-box-radius','css-box-pad','css-box-bw','css-box-bg','css-box-bc','css-sh-color','css-sh-inset'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCssBoxBuilder);
+      });
+      const BOX_PRESETS = {
+        elevation: { x: 0, y: 14, blur: 32, spread: -4, alpha: 0.45, rad: 16, pad: 24, bw: 1, bg: '#1e293b', bc: '#334155', shColor: '#000000', inset: false },
+        glass: { x: 0, y: 8, blur: 32, spread: 0, alpha: 0.35, rad: 20, pad: 28, bw: 1, bg: '#1e293b', bc: '#7dd3fc', shColor: '#38bdf8', inset: false },
+        neon: { x: 0, y: 0, blur: 28, spread: 2, alpha: 0.75, rad: 12, pad: 24, bw: 2, bg: '#09090b', bc: '#ff9900', shColor: '#ff9900', inset: false },
+        neumorph: { x: 8, y: 8, blur: 20, spread: 0, alpha: 0.6, rad: 24, pad: 28, bw: 0, bg: '#1e293b', bc: '#1e293b', shColor: '#020617', inset: false },
+        brutal: { x: 8, y: 8, blur: 0, spread: 0, alpha: 1, rad: 0, pad: 24, bw: 3, bg: '#000000', bc: '#ff9900', shColor: '#ff9900', inset: false }
+      };
+      document.querySelectorAll('.box-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = BOX_PRESETS[btn.dataset.boxPreset];
+          if (!p) return;
+          document.getElementById('css-sh-x').value = p.x;
+          document.getElementById('css-sh-y').value = p.y;
+          document.getElementById('css-sh-blur').value = p.blur;
+          document.getElementById('css-sh-spread').value = p.spread;
+          document.getElementById('css-sh-alpha').value = p.alpha;
+          document.getElementById('css-box-radius').value = p.rad;
+          document.getElementById('css-box-pad').value = p.pad;
+          document.getElementById('css-box-bw').value = p.bw;
+          document.getElementById('css-box-bg').value = p.bg;
+          document.getElementById('css-box-bc').value = p.bc;
+          document.getElementById('css-sh-color').value = p.shColor;
+          document.getElementById('css-sh-inset').checked = p.inset;
+          updateCssBoxBuilder();
+        });
+      });
+      document.getElementById('btn-css-box-copy').addEventListener('click', () => copyTextSafe(cssBoxCode.textContent).then(() => showToast('Box/Shadow CSSをコピーしました。', 'success')));
+      document.getElementById('btn-css-box-insert').addEventListener('click', () => insertIntoCssTab(cssBoxCode.textContent, 'Box/Shadow CSSを style.css に挿入しました。'));
+
+      // --- 3. Filter & Transform Studio ---
+      const cssFxPreview = document.getElementById('css-fx-preview');
+      const cssFxCode = document.getElementById('css-fx-code');
+      function updateCssFxStudio() {
+        const blur = document.getElementById('fx-blur').value;
+        const bright = document.getElementById('fx-bright').value;
+        const contrast = document.getElementById('fx-contrast').value;
+        const sat = document.getElementById('fx-sat').value;
+        const hue = document.getElementById('fx-hue').value;
+        const gray = document.getElementById('fx-gray').value;
+        const rot = document.getElementById('fx-rot').value;
+        const scale = document.getElementById('fx-scale').value;
+        const skewx = document.getElementById('fx-skewx').value;
+        const ty = document.getElementById('fx-ty').value;
+
+        document.getElementById('fx-blur-v').textContent = `${blur}px`;
+        document.getElementById('fx-bright-v').textContent = `${bright}%`;
+        document.getElementById('fx-contrast-v').textContent = `${contrast}%`;
+        document.getElementById('fx-sat-v').textContent = `${sat}%`;
+        document.getElementById('fx-hue-v').textContent = `${hue}deg`;
+        document.getElementById('fx-gray-v').textContent = `${gray}%`;
+        document.getElementById('fx-rot-v').textContent = `${rot}deg`;
+        document.getElementById('fx-scale-v').textContent = Number(scale).toFixed(2);
+        document.getElementById('fx-skewx-v').textContent = `${skewx}deg`;
+        document.getElementById('fx-ty-v').textContent = `${ty}px`;
+
+        const filterParts = [];
+        if (Number(blur) !== 0) filterParts.push(`blur(${blur}px)`);
+        if (Number(bright) !== 100) filterParts.push(`brightness(${bright}%)`);
+        if (Number(contrast) !== 100) filterParts.push(`contrast(${contrast}%)`);
+        if (Number(sat) !== 100) filterParts.push(`saturate(${sat}%)`);
+        if (Number(hue) !== 0) filterParts.push(`hue-rotate(${hue}deg)`);
+        if (Number(gray) !== 0) filterParts.push(`grayscale(${gray}%)`);
+
+        const transformParts = [];
+        if (Number(ty) !== 0) transformParts.push(`translateY(${ty}px)`);
+        if (Number(rot) !== 0) transformParts.push(`rotate(${rot}deg)`);
+        if (Number(scale) !== 1) transformParts.push(`scale(${scale})`);
+        if (Number(skewx) !== 0) transformParts.push(`skewX(${skewx}deg)`);
+
+        const filterVal = filterParts.length ? filterParts.join(' ') : 'none';
+        const transformVal = transformParts.length ? transformParts.join(' ') : 'none';
+        cssFxPreview.style.filter = filterVal;
+        cssFxPreview.style.transform = transformVal;
+        cssFxCode.textContent = `.fx-element {\n  filter: ${filterVal};\n  transform: ${transformVal};\n  transition: transform 0.25s ease, filter 0.25s ease;\n}`;
+      }
+      ['fx-blur','fx-bright','fx-contrast','fx-sat','fx-hue','fx-gray','fx-rot','fx-scale','fx-skewx','fx-ty'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCssFxStudio);
+      });
+      document.getElementById('btn-css-fx-reset').addEventListener('click', () => {
+        document.getElementById('fx-blur').value = 0;
+        document.getElementById('fx-bright').value = 100;
+        document.getElementById('fx-contrast').value = 100;
+        document.getElementById('fx-sat').value = 100;
+        document.getElementById('fx-hue').value = 0;
+        document.getElementById('fx-gray').value = 0;
+        document.getElementById('fx-rot').value = 0;
+        document.getElementById('fx-scale').value = 1;
+        document.getElementById('fx-skewx').value = 0;
+        document.getElementById('fx-ty').value = 0;
+        updateCssFxStudio();
+      });
+      document.getElementById('btn-css-fx-copy').addEventListener('click', () => copyTextSafe(cssFxCode.textContent).then(() => showToast('Filter/Transform CSSをコピーしました。', 'success')));
+      document.getElementById('btn-css-fx-insert').addEventListener('click', () => insertIntoCssTab(cssFxCode.textContent, 'Filter/Transform CSSを style.css に挿入しました。'));
+
+      // --- 4. Animation & @keyframes Builder ---
+      const KEYFRAME_DEFS = {
+        hxFadeIn: '@keyframes hxFadeIn {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}',
+        hxSlideUp: '@keyframes hxSlideUp {\n  from { opacity: 0; transform: translateY(28px); }\n  to { opacity: 1; transform: translateY(0); }\n}',
+        hxBounce: '@keyframes hxBounce {\n  0%, 100% { transform: translateY(0); }\n  50% { transform: translateY(-22px); }\n}',
+        hxPulse: '@keyframes hxPulse {\n  0%, 100% { transform: scale(1); opacity: 1; }\n  50% { transform: scale(1.12); opacity: 0.78; }\n}',
+        hxSpin: '@keyframes hxSpin {\n  from { transform: rotate(0deg); }\n  to { transform: rotate(360deg); }\n}',
+        hxShake: '@keyframes hxShake {\n  0%, 100% { transform: translateX(0); }\n  25% { transform: translateX(-10px); }\n  75% { transform: translateX(10px); }\n}',
+        hxFloat: '@keyframes hxFloat {\n  0%, 100% { transform: translateY(0) rotate(0deg); }\n  50% { transform: translateY(-14px) rotate(2deg); }\n}',
+        hxGlitch: '@keyframes hxGlitch {\n  0%, 100% { transform: translate(0); filter: hue-rotate(0deg); }\n  20% { transform: translate(-3px, 2px); filter: hue-rotate(45deg); }\n  40% { transform: translate(3px, -2px); }\n  60% { transform: translate(-2px, -1px); filter: hue-rotate(-45deg); }\n  80% { transform: translate(2px, 2px); }\n}'
+      };
+      const cssAnimPreview = document.getElementById('css-anim-preview');
+      const cssAnimCode = document.getElementById('css-anim-code');
+      function updateCssAnimBuilder() {
+        const name = document.getElementById('css-anim-name').value;
+        const timing = document.getElementById('css-anim-timing').value;
+        const dur = document.getElementById('css-anim-dur').value;
+        const iter = document.getElementById('css-anim-iter').value;
+        document.getElementById('css-anim-dur-v').textContent = `${dur}s`;
+        cssAnimPreview.style.animation = 'none';
+        void cssAnimPreview.offsetWidth;
+        cssAnimPreview.style.animation = `${name} ${dur}s ${timing} ${iter}`;
+        cssAnimCode.textContent = `.animated-box {\n  animation: ${name} ${dur}s ${timing} ${iter};\n}\n\n${KEYFRAME_DEFS[name] || ''}`;
+      }
+      ['css-anim-name','css-anim-timing','css-anim-dur','css-anim-iter'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCssAnimBuilder);
+      });
+      document.getElementById('btn-css-anim-replay').addEventListener('click', updateCssAnimBuilder);
+      document.getElementById('btn-css-anim-copy').addEventListener('click', () => copyTextSafe(cssAnimCode.textContent).then(() => showToast('Animation CSSをコピーしました。', 'success')));
+      document.getElementById('btn-css-anim-insert').addEventListener('click', () => insertIntoCssTab(cssAnimCode.textContent, 'Animation CSSを style.css に挿入しました。'));
+
+      // --- 5. Typography Studio ---
+      const cssTypoPreview = document.getElementById('css-typo-preview');
+      const cssTypoCode = document.getElementById('css-typo-code');
+      function updateCssTypoStudio() {
+        const sample = document.getElementById('css-typo-sample').value;
+        const size = document.getElementById('typo-size').value;
+        const weight = document.getElementById('typo-weight').value;
+        const lh = document.getElementById('typo-lh').value;
+        const ls = document.getElementById('typo-ls').value;
+        const align = document.getElementById('typo-align').value;
+        const useGrad = document.getElementById('typo-grad').checked;
+        const useShadow = document.getElementById('typo-shadow').checked;
+
+        document.getElementById('typo-size-v').textContent = `${size}px`;
+        document.getElementById('typo-weight-v').textContent = weight;
+        document.getElementById('typo-lh-v').textContent = lh;
+        document.getElementById('typo-ls-v').textContent = `${ls}em`;
+
+        cssTypoPreview.textContent = sample || 'Typography Preview';
+        cssTypoPreview.style.fontSize = `${size}px`;
+        cssTypoPreview.style.fontWeight = weight;
+        cssTypoPreview.style.lineHeight = lh;
+        cssTypoPreview.style.letterSpacing = `${ls}em`;
+        cssTypoPreview.style.textAlign = align;
+        cssTypoPreview.style.textShadow = useShadow ? '0 4px 16px rgba(56, 189, 248, 0.55)' : 'none';
+        if (useGrad) {
+          cssTypoPreview.style.background = 'linear-gradient(90deg, #ff9900, #f472b6, #38bdf8)';
+          cssTypoPreview.style.webkitBackgroundClip = 'text';
+          cssTypoPreview.style.backgroundClip = 'text';
+          cssTypoPreview.style.color = 'transparent';
+        } else {
+          cssTypoPreview.style.background = 'none';
+          cssTypoPreview.style.color = '#ffffff';
+        }
+        let css = `.heading-style {\n  font-size: ${size}px;\n  font-weight: ${weight};\n  line-height: ${lh};\n  letter-spacing: ${ls}em;\n  text-align: ${align};`;
+        if (useGrad) css += `\n  background: linear-gradient(90deg, #ff9900, #f472b6, #38bdf8);\n  -webkit-background-clip: text;\n  background-clip: text;\n  color: transparent;`;
+        if (useShadow) css += `\n  text-shadow: 0 4px 16px rgba(56, 189, 248, 0.55);`;
+        css += '\n}';
+        cssTypoCode.textContent = css;
+      }
+      ['css-typo-sample','typo-size','typo-weight','typo-lh','typo-ls','typo-align','typo-grad','typo-shadow'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', updateCssTypoStudio);
+      });
+      document.getElementById('btn-css-typo-copy').addEventListener('click', () => copyTextSafe(cssTypoCode.textContent).then(() => showToast('Typography CSSをコピーしました。', 'success')));
+      document.getElementById('btn-css-typo-insert').addEventListener('click', () => insertIntoCssTab(cssTypoCode.textContent, 'Typography CSSを style.css に挿入しました。'));
+
+      // --- 6. CSS Variables (:root) Manager ---
+      let cssVarsModel = [];
+      const cssVarListEl = document.getElementById('css-var-list');
+      function scanCssVarsFromEditor() {
+        const css = state.files.css || '';
+        const matches = [...css.matchAll(/(--[a-zA-Z0-9_-]+)\s*:\s*([^;}{]+);/g)];
+        const seen = new Map();
+        matches.forEach((m) => seen.set(m[1].trim(), m[2].trim()));
+        if (seen.size === 0) {
+          seen.set('--hx-accent', '#ff9900');
+          seen.set('--hx-bg', '#0b0b0d');
+          seen.set('--hx-surface', '#18181b');
+          seen.set('--hx-text', '#f4f4f5');
+          seen.set('--hx-radius', '12px');
+        }
+        cssVarsModel = Array.from(seen.entries()).map(([name, value]) => ({ name, value }));
+        renderCssVarsList();
+      }
+      function renderCssVarsList() {
+        cssVarListEl.innerHTML = cssVarsModel.map((v, idx) => {
+          const isHex = /^#[0-9a-fA-F]{6}$/.test(v.value);
+          return `
+            <div class="bg-[#18181b] border border-[#2e2e36] rounded p-2.5 flex items-center gap-2">
+              <span class="font-mono text-[#ff9900] text-xs w-36 truncate shrink-0">${escapeHtml(v.name)}</span>
+              ${isHex ? `<input type="color" data-var-color="${idx}" value="${v.value}" class="w-7 h-6 bg-transparent cursor-pointer shrink-0" />` : ''}
+              <input type="text" data-var-val="${idx}" value="${escapeHtml(v.value)}" class="flex-1 bg-black border border-[#3f3f46] rounded px-2 py-1 font-mono text-xs text-white select-text" />
+              <button type="button" data-var-del="${idx}" class="text-[#f87171] hover:text-white px-1.5 py-1 rounded bg-[#27272a]">削除</button>
+            </div>
+          `;
+        }).join('');
+      }
+      cssVarListEl.addEventListener('input', (e) => {
+        const cIdx = e.target.dataset.varColor;
+        const vIdx = e.target.dataset.varVal;
+        if (cIdx !== undefined) {
+          cssVarsModel[Number(cIdx)].value = e.target.value;
+          const txt = cssVarListEl.querySelector(`[data-var-val="${cIdx}"]`);
+          if (txt) txt.value = e.target.value;
+        } else if (vIdx !== undefined) {
+          cssVarsModel[Number(vIdx)].value = e.target.value;
+        }
+      });
+      cssVarListEl.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-var-del]');
+        if (!del) return;
+        cssVarsModel.splice(Number(del.dataset.varDel), 1);
+        renderCssVarsList();
+      });
+      document.getElementById('btn-css-var-add').addEventListener('click', () => {
+        let name = document.getElementById('css-var-new-name').value.trim();
+        const val = document.getElementById('css-var-new-val').value.trim();
+        if (!name || !val) { showToast('変数名と値を入力してください。', 'warn'); return; }
+        if (!name.startsWith('--')) name = '--' + name;
+        cssVarsModel.push({ name, value: val });
+        document.getElementById('css-var-new-name').value = '';
+        document.getElementById('css-var-new-val').value = '';
+        renderCssVarsList();
+      });
+      document.getElementById('btn-css-var-rescan').addEventListener('click', scanCssVarsFromEditor);
+      document.getElementById('btn-css-var-apply').addEventListener('click', () => {
+        const rootBlock = `:root {\n${cssVarsModel.map((v) => `  ${v.name}: ${v.value};`).join('\n')}\n}`;
+        let css = state.files.css || '';
+        if (/:root\s*\{[\s\S]*?\}/.test(css)) {
+          css = css.replace(/:root\s*\{[\s\S]*?\}/, rootBlock);
+        } else {
+          css = rootBlock + '\n\n' + css;
+        }
+        state.files.css = css;
+        pushHistory('css', css);
+        switchTab('css');
+        textarea.value = css;
+        renderEditor();
+        updatePreview();
+        persistToStorage();
+        showToast(':root CSS変数を style.css へ反映しました。', 'success');
+      });
+
+      // --- 7. Specificity Calculator ---
+      function calcSpecificity(sel) {
+        const clean = sel.replace(/:not\(([^)]*)\)/g, ' $1 ').replace(/"[^"]*"|'[^']*'/g, '');
+        const ids = (clean.match(/#[a-zA-Z0-9_-]+/g) || []).length;
+        const attrs = (clean.match(/\[[^\]]+\]/g) || []).length;
+        const classes = (clean.match(/\.[a-zA-Z0-9_-]+/g) || []).length;
+        const pseudoEls = (clean.match(/::[a-zA-Z0-9_-]+/g) || []).length;
+        const noDouble = clean.replace(/::[a-zA-Z0-9_-]+/g, '');
+        const pseudoCls = (noDouble.match(/:[a-zA-Z0-9_-]+/g) || []).length;
+        const stripped = noDouble.replace(/#[a-zA-Z0-9_-]+|\.[a-zA-Z0-9_-]+|\[[^\]]+\]|:[a-zA-Z0-9_-]+(\([^)]*\))?|[>+~*]/g, ' ');
+        const elems = (stripped.match(/\b[a-zA-Z][a-zA-Z0-9-]*\b/g) || []).length;
+        return { a: ids, b: classes + attrs + pseudoCls, c: elems + pseudoEls };
+      }
+      function renderSpecificityCalc() {
+        const lines = document.getElementById('css-spec-input').value.split('\n').map((l) => l.trim()).filter(Boolean);
+        const scored = lines.map((sel) => {
+          const s = calcSpecificity(sel);
+          return { sel, ...s, weight: s.a * 10000 + s.b * 100 + s.c };
+        }).sort((x, y) => y.weight - x.weight);
+        document.getElementById('css-spec-results').innerHTML = scored.map((item, i) => `
+          <div class="bg-black border border-[#2e2e36] rounded px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#27272a] text-[#a1a1aa]">#${i + 1}</span>
+              <code class="text-[#9cdcfe] truncate">${escapeHtml(item.sel)}</code>
+            </div>
+            <div class="flex items-center gap-1 font-mono text-[11px] shrink-0">
+              <span class="px-1.5 py-0.5 rounded bg-[#7f1d1d] text-[#fca5a5]" title="ID">${item.a}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#0c4a6e] text-[#7dd3fc]" title="Class/Attr/擬似クラス">${item.b}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#14532d] text-[#86efac]" title="要素/擬似要素">${item.c}</span>
+            </div>
+          </div>
+        `).join('') || '<div class="text-[#71717a]">セレクタを入力してください。</div>';
+      }
+      document.getElementById('btn-css-spec-calc').addEventListener('click', renderSpecificityCalc);
+      document.getElementById('btn-css-spec-scan').addEventListener('click', () => {
+        const css = (state.files.css || '').replace(/\/\*[\s\S]*?\*\//g, '');
+        const sels = [];
+        const re = /([^{}@]+)\{/g;
+        let m;
+        while ((m = re.exec(css)) !== null) {
+          m[1].split(',').forEach((s) => { const t = s.trim(); if (t && !t.startsWith('@')) sels.push(t); });
+        }
+        document.getElementById('css-spec-input').value = sels.slice(0, 40).join('\n') || '.example';
+        renderSpecificityCalc();
+      });
+
+      // --- 8. CSS Optimizer & Analyzer ---
+      function renderCssOptStats() {
+        const css = state.files.css || '';
+        const bytes = new Blob([css]).size;
+        const rules = (css.match(/\{/g) || []).length;
+        const importants = (css.match(/!important/gi) || []).length;
+        const medias = (css.match(/@media\b/gi) || []).length;
+        const vars = (css.match(/--[a-zA-Z0-9_-]+\s*:/g) || []).length;
+        const colors = (css.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]+\)/g) || []).length;
+        const cards = [
+          { label: 'サイズ', val: `${(bytes / 1024).toFixed(2)} KB`, col: '#38bdf8' },
+          { label: 'ルールブロック', val: `${rules}件`, col: '#ff9900' },
+          { label: '!important', val: `${importants}件`, col: importants > 0 ? '#f87171' : '#4ade80' },
+          { label: '@mediaクエリ', val: `${medias}件`, col: '#c084fc' },
+          { label: 'CSS変数定義', val: `${vars}件`, col: '#facc15' },
+          { label: '色指定数', val: `${colors}件`, col: '#f472b6' }
+        ];
+        document.getElementById('css-opt-stats').innerHTML = cards.map((c) => `
+          <div class="bg-[#18181b] border border-[#2e2e36] rounded p-2.5">
+            <div class="text-[10px] text-[#a1a1aa]">${c.label}</div>
+            <div class="text-sm font-mono font-bold mt-0.5" style="color:${c.col}">${c.val}</div>
+          </div>
+        `).join('');
+        document.getElementById('css-opt-preview').textContent = css || '/* style.css は空です */';
+      }
+      function applyCssTransformToEditor(newCss, msg) {
+        state.files.css = newCss;
+        pushHistory('css', newCss);
+        if (state.activeTab === 'css') { textarea.value = newCss; renderEditor(); }
+        updatePreview();
+        persistToStorage();
+        renderCssOptStats();
+        showToast(msg, 'success');
+      }
+      document.getElementById('btn-css-opt-beautify').addEventListener('click', () => {
+        applyCssTransformToEditor(formatCodeByLang(state.files.css || '', 'css'), 'style.css を整形しました。');
+      });
+      document.getElementById('btn-css-opt-minify').addEventListener('click', () => {
+        const min = (state.files.css || '')
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/\s+/g, ' ')
+          .replace(/\s*([{}:;,>~+])\s*/g, '$1')
+          .replace(/;\}/g, '}')
+          .trim();
+        applyCssTransformToEditor(min, 'style.css を圧縮 (Minify) しました。');
+      });
+      document.getElementById('btn-css-opt-strip-comments').addEventListener('click', () => {
+        const stripped = (state.files.css || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n{3,}/g, '\n\n').trim();
+        applyCssTransformToEditor(stripped, 'CSSコメントを除去しました。');
+      });
+      document.getElementById('btn-css-opt-prefix').addEventListener('click', () => {
+        let css = state.files.css || '';
+        css = css.replace(/(^|[;{\s])(backdrop-filter\s*:[^;]+;)/g, (m, pre, prop) => {
+          if (css.includes('-webkit-' + prop)) return m;
+          return `${pre}-webkit-${prop} ${prop}`;
+        });
+        css = css.replace(/(^|[;{\s])(user-select\s*:[^;]+;)/g, (m, pre, prop) => {
+          if (css.includes('-webkit-' + prop)) return m;
+          return `${pre}-webkit-${prop} ${prop}`;
+        });
+        applyCssTransformToEditor(css, 'ベンダープレフィックスを補助追加しました。');
+      });
+      document.getElementById('btn-css-opt-refresh').addEventListener('click', renderCssOptStats);
+
+      // --- 9. Modern CSS Recipes (12 Patterns) ---
+      const CSS_RECIPES = [
+        { name: 'Modern CSS Reset', desc: 'box-sizing・余白リセット・画像流体化の基本セット', code: '*, *::before, *::after { box-sizing: border-box; }\nbody { margin: 0; line-height: 1.6; -webkit-font-smoothing: antialiased; }\nimg, picture, video, canvas, svg { display: block; max-width: 100%; }' },
+        { name: 'グラスモーフィズムカード', desc: 'すりガラス背景と繊細な光沢ボーダー', code: '.glass-card {\n  background: rgba(255, 255, 255, 0.08);\n  -webkit-backdrop-filter: blur(14px);\n  backdrop-filter: blur(14px);\n  border: 1px solid rgba(255, 255, 255, 0.18);\n  border-radius: 16px;\n  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);\n}' },
+        { name: 'レスポンシブ自動Grid', desc: 'メディアクエリ不要で画面幅に応じ列数を自動調整', code: '.auto-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n  gap: 1.25rem;\n}' },
+        { name: '完全中央揃え (Place Center)', desc: 'Grid 2行で縦横完全センタリング', code: '.center-box {\n  display: grid;\n  place-items: center;\n  min-height: 100vh;\n}' },
+        { name: 'スティッキー半透明ヘッダー', desc: 'スクロール追従 + ぼかし背景ヘッダー', code: '.sticky-header {\n  position: sticky;\n  top: 0;\n  z-index: 50;\n  background: rgba(15, 23, 42, 0.8);\n  -webkit-backdrop-filter: blur(12px);\n  backdrop-filter: blur(12px);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.1);\n}' },
+        { name: 'カスタムダークスクロールバー', desc: '細身で洗練されたダークUIスクロールバー', code: '::-webkit-scrollbar { width: 8px; height: 8px; }\n::-webkit-scrollbar-track { background: #111827; }\n::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }\n::-webkit-scrollbar-thumb:hover { background: #ff9900; }' },
+        { name: 'PRO-HX ネオンボタン', desc: 'ホバー時に発光し浮き上がるアクションボタン', code: '.hx-neon-btn {\n  background: #000;\n  color: #ff9900;\n  border: 2px solid #ff9900;\n  padding: 10px 22px;\n  border-radius: 8px;\n  font-weight: 700;\n  cursor: pointer;\n  transition: all 0.2s ease;\n}\n.hx-neon-btn:hover {\n  background: #ff9900;\n  color: #000;\n  box-shadow: 0 0 20px rgba(255, 153, 0, 0.6);\n  transform: translateY(-2px);\n}' },
+        { name: 'グラデーション枠線カード', desc: '2層背景トリックによるグラデーションボーダー', code: '.grad-border {\n  border: 2px solid transparent;\n  border-radius: 14px;\n  background: linear-gradient(#111827, #111827) padding-box, linear-gradient(135deg, #ff9900, #38bdf8) border-box;\n}' },
+        { name: 'スケルトンローダー', desc: 'シマー光沢が流れるローディングUI', code: '.skeleton {\n  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);\n  background-size: 200% 100%;\n  animation: skelShimmer 1.5s infinite;\n  border-radius: 8px;\n}\n@keyframes skelShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }' },
+        { name: '複数行テキスト省略 (Clamp)', desc: '指定行数で綺麗に「…」省略表示', code: '.line-clamp-3 {\n  display: -webkit-box;\n  -webkit-line-clamp: 3;\n  -webkit-box-orient: vertical;\n  overflow: hidden;\n}' },
+        { name: 'コンテナクエリ (@container)', desc: '親要素幅に応じてレイアウト切替', code: '.card-wrap { container-type: inline-size; }\n@container (min-width: 480px) {\n  .card-inner { display: flex; gap: 1rem; align-items: center; }\n}' },
+        { name: 'ダークモード自動追従', desc: 'OSテーマに応じた配色変数切替', code: '@media (prefers-color-scheme: dark) {\n  :root { --bg: #0b0b0d; --fg: #f4f4f5; --accent: #ff9900; }\n}' }
+      ];
+      const cssRecipesEl = document.getElementById('css-panel-recipes');
+      cssRecipesEl.innerHTML = CSS_RECIPES.map((r, i) => `
+        <div class="bg-[#18181b] border border-[#2e2e36] rounded-lg p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="font-bold text-white">${escapeHtml(r.name)}</div>
+            <p class="text-[11px] text-[#a1a1aa] mt-0.5">${escapeHtml(r.desc)}</p>
+            <pre class="mt-2 bg-black border border-[#27272a] rounded p-2 font-mono text-[10px] text-[#9cdcfe] max-h-24 overflow-auto whitespace-pre-wrap">${escapeHtml(r.code)}</pre>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" data-recipe-copy="${i}" class="flex-1 bg-[#27272a] hover:bg-[#3f3f46] text-white py-1 rounded text-[11px]">コピー</button>
+            <button type="button" data-recipe-insert="${i}" class="flex-1 bg-[#0284c7] hover:bg-[#0369a1] text-white py-1 rounded text-[11px] font-semibold">style.cssへ挿入</button>
+          </div>
+        </div>
+      `).join('');
+      cssRecipesEl.addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-recipe-copy]');
+        const insBtn = e.target.closest('[data-recipe-insert]');
+        if (copyBtn) {
+          const r = CSS_RECIPES[Number(copyBtn.dataset.recipeCopy)];
+          copyTextSafe(r.code).then(() => showToast(`「${r.name}」をコピーしました。`, 'success'));
+        } else if (insBtn) {
+          const r = CSS_RECIPES[Number(insBtn.dataset.recipeInsert)];
+          insertIntoCssTab(r.code, `レシピ「${r.name}」を style.css に挿入しました。`);
+        }
+      });
+
+      // Initialize CSS Studio live views
+      updateCssLayoutBuilder();
+      updateCssBoxBuilder();
+      updateCssFxStudio();
+      updateCssAnimBuilder();
+      updateCssTypoStudio();
+      renderSpecificityCalc();
+
+      COMMANDS.push({ name: 'CSSスタジオを開く (Flex / Grid / Shadow / Animation)', action: () => openCssStudio('layout') });
+      COMMANDS.push({ name: 'CSS変数 (:root) マネージャーを開く', action: () => openCssStudio('vars') });
+      COMMANDS.push({ name: 'CSSセレクタ詳細度計算機を開く', action: () => openCssStudio('spec') });
+      COMMANDS.push({ name: 'CSS最適化・圧縮 (Minify) / 統計を開く', action: () => openCssStudio('opt') });
+      COMMANDS.push({ name: 'モダンCSSレシピ集を開く', action: () => openCssStudio('recipes') });
 
       // ==========================================
       // PRO-HX:ADV View-Source Studio Engine
