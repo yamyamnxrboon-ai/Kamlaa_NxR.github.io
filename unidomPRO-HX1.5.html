@@ -720,7 +720,7 @@
             <button type="button" data-cryptotab="medium" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">中度強度暗号</button>
             <button type="button" data-cryptotab="strong" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">強度暗号</button>
             <button type="button" data-cryptotab="enigma" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">エグニマ</button>
-            <button type="button" data-cryptotab="kamnima" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">カムニマ式</button>
+            <button type="button" data-cryptotab="kamnima" class="crypto-subtab px-3 py-1.5 rounded-lg text-xs font-bold transition-colors text-zinc-600 dark:text-zinc-300">カムニマ式複雑科</button>
           </div>
         </div>
 
@@ -975,14 +975,14 @@
           </div>
         </div>
 
-        <!-- ===== SUBTAB 5: カムニマ式暗号 (UTF-8 & KOI8-R / 10ローター or 15変換器 / 通キー + 特殊キー) ===== -->
+        <!-- ===== SUBTAB 5: カムニマ式複雑科 (全エンコード・Unicode言語別文字混在・完全可逆解読) ===== -->
         <div id="crypto-panel-kamnima" class="hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span class="text-xs font-bold text-orange-500 flex items-center gap-1.5">
-                <i data-lucide="key-round" class="w-4 h-4"></i>カムニマ式暗号（UTF-8 × KOI8-R / 10ローター・15変換器 / 通キー必須＋特殊キー任意）
+                <i data-lucide="key-round" class="w-4 h-4"></i>カムニマ式複雑科（Unicode言語・文字別混在 ＆ 全115種エンコード対応）
               </span>
-              <p class="text-[11px] text-zinc-500 dark:text-zinc-400">例: ABC → АПШЬВ-482917（KOI8-Rキリル＋無意味な数字） / 217 → f8c4x3（コンパクト英数）。解読には通キーが必須です。</p>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400">デフォルトは英語＋数字。漢字・ロシア語・ヒンディー語・記号などを自由にチェックして混在暗号化でき、ほぼすべてのUnicode文字で確実に解読できます。</p>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" id="kamRandomKeyBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950">通キー自動生成</button>
@@ -994,15 +994,15 @@
             <div class="space-y-1">
               <label class="text-[11px] font-semibold text-zinc-500 block">暗号エンジン構造</label>
               <select id="kamEngineMode" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-semibold">
-                <option value="rotor10">10ローター式（10段回転置換・UTF-8×KOI8-R）</option>
-                <option value="trans15">15変換器式（15段非線形ラウンド変換）</option>
+                <option value="rotor10">10ローター式（10段回転置換）</option>
+                <option value="trans15">15変換器式（15段非線形変換）</option>
+                <option value="hybrid25">複雑科25段（10ローター＋15変換器）</option>
               </select>
             </div>
             <div class="space-y-1">
-              <label class="text-[11px] font-semibold text-zinc-500 block">出力スタイル</label>
-              <select id="kamOutputStyle" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-semibold">
-                <option value="koi8r_decoy">KOI8-Rキリル＋無意味数字 (例: АПШЬВ-482917)</option>
-                <option value="compact_alnum">コンパクト英数 (例: f8c4x3)</option>
+              <label class="text-[11px] font-semibold text-zinc-500 block">連携エンコード（全115種対応）</label>
+              <select id="kamAllEncSelect" class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-semibold">
+                <option value="none">標準 (UTF-8 ⇄ 選択文字セット)</option>
               </select>
             </div>
             <div class="space-y-1">
@@ -1010,8 +1010,45 @@
               <input type="text" id="kamPassKey" value="KAMNIMA-KEY" placeholder="通キーを入力（未入力だと解読不可）" class="editor-font w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-orange-500/60 focus:border-orange-500 focus:outline-none" />
             </div>
             <div class="space-y-1">
-              <label class="text-[11px] font-semibold text-zinc-500 block">特殊キー（通常無し・設定すると高難度化）</label>
+              <label class="text-[11px] font-semibold text-zinc-500 block">特殊キー（通常無し・高難度化）</label>
               <input type="text" id="kamSpecialKey" value="" placeholder="空欄＝通常無し（任意）" class="editor-font w-full px-2.5 py-1.5 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:border-orange-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Unicode Language / Script Character Mix Selector -->
+          <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">出力に混在させる文字・Unicode言語（デフォルト: 英語＋数字）</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="kamPresetDefaultBtn" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-500/30">英語+数字(標準)</button>
+                <button type="button" id="kamPresetWorldBtn" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">多言語混在(英/漢/露/印/記号)</button>
+                <button type="button" id="kamPresetKoi8Btn" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">ロシア語(KOI8-R)のみ</button>
+                <span id="kamPoolCountBadge" class="text-[11px] font-mono text-zinc-500">62文字種</span>
+              </div>
+            </div>
+            <div id="kamScriptCheckboxes" class="flex flex-wrap gap-1.5 text-xs">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="latin" checked /><span>英語 (A-Z/a-z)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="digits" checked /><span>数字 (0-9)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="symbols" /><span>記号 (!@#$%&amp;*?)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="hiragana" /><span>ひらがな</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="katakana" /><span>カタカナ</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="kanji" /><span>漢字</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="russian" /><span>ロシア語 (キリル)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="hindi" /><span>ヒンディー語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="korean" /><span>韓国語 (ハングル)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="greek" /><span>ギリシャ語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="arabic" /><span>アラビア語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="thai" /><span>タイ語</span></label>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex-1 min-w-[200px] flex items-center gap-2">
+                <span class="text-[11px] text-zinc-500 shrink-0">追加Unicode文字(任意):</span>
+                <input type="text" id="kamCustomCharsInput" placeholder="任意の文字・記号・絵文字を追加可能（例: ★☆Ω龍）" class="editor-font flex-1 min-w-0 px-2.5 py-1 text-xs rounded-lg bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700" />
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer shrink-0">
+                <input type="checkbox" id="kamUseDecoyChk" checked class="accent-orange-500" />
+                <span>末尾に無意味ダミー(-数字等)を付加</span>
+              </label>
             </div>
           </div>
 
@@ -1035,25 +1072,24 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-1">
-              <span class="text-xs font-semibold text-zinc-500" id="kamInLabel">平文入力（UTF-8対応: ABC / 217 / 日本語）</span>
-              <textarea id="kamInput" rows="5" placeholder="例: ABC または 217 または 三十ロイヤリティ" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm resize-y"></textarea>
+              <span class="text-xs font-semibold text-zinc-500" id="kamInLabel">平文入力（UTF-8対応: 日本語・英語・ロシア語・ヒンディー語・絵文字など全Unicode対応）</span>
+              <textarea id="kamInput" rows="5" placeholder="例: かむら / ABC / 217 / Hello 世界 Привет नमस्ते" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm resize-y"></textarea>
             </div>
             <div class="space-y-1">
-              <span class="text-xs font-semibold text-orange-600 dark:text-orange-400" id="kamOutLabel">カムニマ式 出力</span>
-              <textarea id="kamOutput" rows="5" readonly placeholder="ここにカムニマ式暗号結果が表示されます" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm text-orange-700 dark:text-orange-200 resize-y"></textarea>
+              <span class="text-xs font-semibold text-orange-600 dark:text-orange-400" id="kamOutLabel">カムニマ式複雑科 出力</span>
+              <textarea id="kamOutput" rows="5" readonly placeholder="ここにカムニマ式複雑科の暗号/解読結果が表示されます" class="editor-font w-full rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-3 text-sm text-orange-700 dark:text-orange-200 resize-y"></textarea>
             </div>
           </div>
 
           <details class="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs">
-            <summary class="font-bold text-orange-500 cursor-pointer select-none">カムニマ式暗号の解読原理・内部ステップを見る</summary>
+            <summary class="font-bold text-orange-500 cursor-pointer select-none">カムニマ式複雑科の解読原理・内部ステップを見る</summary>
             <div id="kamPrincipleBox" class="mt-2 space-y-1.5 text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              <p>1. <strong>ダミー数字の除去</strong>: 末尾の「-意味の無い数字」を検出し、復号前に切り捨てます。</p>
-              <p>2. <strong>KOI8-Rキリル / 英数トークン逆変換</strong>: KOI8-Rキリル32文字（5bit/文字）またはBase36英数トークンを元の暗号バイト列へ復元します。</p>
-              <p>3. <strong>通キー＋特殊キーからの鍵スケジュール再構築</strong>: 通キー（必須）と特殊キー（任意）を混合ハッシュし、10個の256バイト置換ローター配線＋ノッチ位置、または15段の変換器サブ鍵・S-Boxを完全に再生成します。</p>
-              <p>4. <strong>逆方向処理（10ローター逆転 / 15変換器逆順15→1）</strong>: 暗号化と完全に逆の順序で各バイトを戻し、先頭2バイトの整合性タグを検証後、UTF-8テキストへ復元します。通キー未入力または特殊キー不一致時はタグ検証で弾かれます。</p>
+              <p>1. <strong>ダミー除去＆空白正規化</strong>: 末尾の区切り「|ダミー」およびコピー時に混入する空白・不可視文字を除去します。</p>
+              <p>2. <strong>任意基数 Unicode アルファベット逆変換</strong>: 選択した文字種（英語・数字・漢字・ロシア語・ヒンディー語・記号・カスタム文字等）から重複なしの N 進数表を構築し、BigInt 任意基数変換で元の暗号バイト列へ厳密に復元します。</p>
+              <p>3. <strong>通キー＋特殊キーによる鍵・配線再構築</strong>: 通キー（必須）と特殊キー（任意）から 10ローター配線／15変換器サブ鍵・S-Box を再生成します。</p>
+              <p>4. <strong>逆順処理と整合性タグ検証</strong>: 逆順変換後に先頭2バイトの検証タグを照合し、一致した場合のみ UTF-8 平文を復元します。</p>
             </div>
-          </details>
-        </div>
+          </details>        </div>
       </div>
     </section>
 
@@ -4321,10 +4357,47 @@
       }
 
       // =========================================================================
-      // KAMNIMA CIPHER (カムニマ式暗号: UTF-8 × KOI8-R / 10ローター or 15変換器)
+      // KAMNIMA CIPHER COMPLEX (カムニマ式複雑科: 全Unicode言語文字別混在 & 完全可逆)
       // =========================================================================
-      const KAM_KOI8R_ALPHA = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'; // 32 native KOI8-R uppercase Cyrillic chars (0xE0..0xFF)
-      const KAM_BASE36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+      const KAM_SCRIPT_POOLS = {
+        latin:    'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz',
+        digits:   '0123456789',
+        symbols:  '!@#$%&*?+=~^_<>:;,.()[]{}',
+        hiragana: 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',
+        katakana: 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン',
+        kanji:    '一二三四五六七八九十百千万億日月火水木金土山川田人男女大小中上下左右前後内外天地図書光風雨雪花鳥星海空心手目口耳足声道時年分秒力気生学会社国都市駅電車飛行機船家門窓鍵鏡刀剣龍虎鳳凰桜松竹梅赤青白黒黄緑紫銀銅鉄玉石泉森林炎氷雷雲霧',
+        russian:  'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя',
+        hindi:    'अआइईउऊऋएऐओऔकखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह०१२३४५६७८९',
+        korean:   '가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호구누두루무부수우주추쿠투푸후',
+        greek:    'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω',
+        arabic:   'ابتثجحخدذرزسشصضطظعغفقكلمنهوي٠١٢٣٤٥٦٧٨٩',
+        thai:     'กขคฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ๐๑๒๓๔๕๖๗๘๙'
+      };
+
+      function getKamAlphabet() {
+        const set = new Set();
+        document.querySelectorAll('.kam-script-chk:checked').forEach(chk => {
+          const pool = KAM_SCRIPT_POOLS[chk.value] || '';
+          for (const ch of Array.from(pool)) {
+            if (ch !== '|' && !/\s/.test(ch)) set.add(ch);
+          }
+        });
+        const customRaw = document.getElementById('kamCustomCharsInput')?.value || '';
+        for (const ch of Array.from(customRaw)) {
+          if (ch !== '|' && !/\s/.test(ch)) set.add(ch);
+        }
+        // Fallback to English + Digits if nothing checked
+        if (set.size < 2) {
+          for (const ch of Array.from(KAM_SCRIPT_POOLS.latin + KAM_SCRIPT_POOLS.digits)) set.add(ch);
+        }
+        return Array.from(set);
+      }
+
+      function updateKamPoolBadge() {
+        const alpha = getKamAlphabet();
+        const badge = document.getElementById('kamPoolCountBadge');
+        if (badge) badge.textContent = `${alpha.length}文字種 (${alpha.length}進符号化)`;
+      }
 
       function kamMulberry32(seed) {
         let a = seed >>> 0;
@@ -4367,13 +4440,12 @@
         for (let r = 0; r < 10; r++) {
           const perm = kamBuildPerm256(rng);
           const pos = Math.floor(rng() * 256);
-          const step = 1 + Math.floor(rng() * 7) * 2; // odd step
+          const step = 1 + Math.floor(rng() * 7) * 2;
           const notch = Math.floor(rng() * 256);
           rotors.push({ fwd: perm.fwd, inv: perm.inv, pos, step, notch });
         }
         const out = new Uint8Array(bytes.length);
         for (let i = 0; i < bytes.length; i++) {
-          // Advance 10 rotors deterministically
           let carry = true;
           for (let r = 0; r < 10; r++) {
             if (carry) {
@@ -4429,67 +4501,75 @@
         }
         return out;
       }
-      function kamBytesToKoi8rStr(bytes) {
-        let bits = 0, val = 0, out = '';
-        for (let i = 0; i < bytes.length; i++) {
-          val = (val << 8) | bytes[i];
-          bits += 8;
-          while (bits >= 5) {
-            bits -= 5;
-            out += KAM_KOI8R_ALPHA[(val >>> bits) & 31];
-          }
+
+      // Deterministic key-shuffled alphabet so mixed scripts appear thoroughly interleaved
+      function kamShuffleAlphabet(alpha, passKey, specialKey) {
+        const arr = alpha.slice();
+        const rng = kamMulberry32(kamHashSeed(passKey, specialKey, 'ALPH'));
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
         }
-        if (bits > 0) out += KAM_KOI8R_ALPHA[(val << (5 - bits)) & 31];
-        return out;
+        return arr;
       }
-      function kamKoi8rStrToBytes(str) {
-        let bits = 0, val = 0;
-        const out = [];
-        for (const ch of str) {
-          const idx = KAM_KOI8R_ALPHA.indexOf(ch);
-          if (idx === -1) throw new Error(`KOI8-Rキリル文字以外の不正文字が含まれています: "${ch}"`);
-          val = (val << 5) | idx;
-          bits += 5;
-          if (bits >= 8) {
-            bits -= 8;
-            out.push((val >>> bits) & 255);
-          }
-        }
-        return new Uint8Array(out);
-      }
-      function kamBytesToBase36(bytes) {
+
+      // Lossless arbitrary-base encoding with exact leading-zero byte preservation
+      function kamBytesToBaseN(bytes, alphabet) {
         if (!bytes.length) return '';
+        const base = BigInt(alphabet.length);
+        let leadZeros = 0;
+        while (leadZeros < bytes.length && bytes[leadZeros] === 0) leadZeros++;
         let n = 0n;
-        for (let i = 0; i < bytes.length; i++) n = (n << 8n) | BigInt(bytes[i]);
-        let res = '';
-        while (n > 0n) { res = KAM_BASE36[Number(n % 36n)] + res; n /= 36n; }
-        let lead = 0;
-        for (let i = 0; i < bytes.length && bytes[i] === 0; i++) lead++;
-        return '0'.repeat(lead) + (res || '0');
+        for (let i = leadZeros; i < bytes.length; i++) {
+          n = (n << 8n) | BigInt(bytes[i]);
+        }
+        const chars = [];
+        while (n > 0n) {
+          chars.push(alphabet[Number(n % base)]);
+          n /= base;
+        }
+        chars.reverse();
+        const prefix = alphabet[0].repeat(leadZeros);
+        return prefix + chars.join('');
       }
-      function kamBase36ToBytes(str) {
-        const clean = str.trim().toLowerCase();
-        if (!/^[0-9a-z]+$/.test(clean)) throw new Error('コンパクト英数トークンに不正文字が含まれています');
-        let lead = 0;
-        while (lead < clean.length && clean[lead] === '0') lead++;
+
+      function kamBaseNToBytes(str, alphabet) {
+        // Strip decoy suffix after '|' and remove any whitespace or invisible zero-width chars
+        const body = str.split('|')[0].replace(/[\s\u200B-\u200D\uFEFF]+/g, '');
+        if (!body) throw new Error('解読対象の暗号文字列が空です');
+        const map = new Map();
+        alphabet.forEach((ch, idx) => map.set(ch, BigInt(idx)));
+        const chars = Array.from(body);
+        const zeroChar = alphabet[0];
+        let leadZeros = 0;
+        while (leadZeros < chars.length && chars[leadZeros] === zeroChar) leadZeros++;
+        const base = BigInt(alphabet.length);
         let n = 0n;
-        for (let i = 0; i < clean.length; i++) {
-          const d = KAM_BASE36.indexOf(clean[i]);
-          n = n * 36n + BigInt(d);
+        for (let i = leadZeros; i < chars.length; i++) {
+          const val = map.get(chars[i]);
+          if (val === undefined) {
+            throw new Error(`選択中の文字セットに無い文字が含まれています: "${chars[i]}"（暗号化時と同じ文字・言語チェックを選択してください）`);
+          }
+          n = n * base + val;
         }
         const arr = [];
-        while (n > 0n) { arr.push(Number(n & 255n)); n >>= 8n; }
+        while (n > 0n) {
+          arr.push(Number(n & 255n));
+          n >>= 8n;
+        }
         arr.reverse();
-        while (arr.length < lead) arr.unshift(0);
-        return new Uint8Array(arr);
+        const out = new Uint8Array(leadZeros + arr.length);
+        for (let i = 0; i < arr.length; i++) out[leadZeros + i] = arr[i];
+        return out;
       }
 
       let kamDir = 'enc';
-      function runKamnima() {
+      async function runKamnima() {
         const engine = document.getElementById('kamEngineMode').value;
-        const style = document.getElementById('kamOutputStyle').value;
+        const linkEnc = document.getElementById('kamAllEncSelect')?.value || 'none';
         const passKey = document.getElementById('kamPassKey').value.trim();
         const specialKey = document.getElementById('kamSpecialKey').value.trim();
+        const useDecoy = document.getElementById('kamUseDecoyChk')?.checked !== false;
         const inp = document.getElementById('kamInput').value;
         const outEl = document.getElementById('kamOutput');
         const errBox = document.getElementById('kamErrorBox');
@@ -4498,46 +4578,63 @@
         if (!inp) { outEl.value = ''; badge.textContent = '待機中'; return; }
         if (!passKey) {
           outEl.value = '';
-          errBox.textContent = 'エラー: 通キーが入力されていません。カムニマ式暗号の暗号化・解読には通キーが必須です。';
+          errBox.textContent = 'エラー: 通キーが入力されていません。カムニマ式複雑科の暗号化・解読には通キーが必須です。';
           errBox.classList.remove('hidden');
           badge.textContent = '通キー未入力';
           return;
         }
         try {
+          const baseAlpha = getKamAlphabet();
+          const shuffledAlpha = kamShuffleAlphabet(baseAlpha, passKey, specialKey);
           if (kamDir === 'enc') {
             const plainBytes = new TextEncoder().encode(inp);
             const tag = kamCheckTag(plainBytes, passKey, specialKey);
             const payload = new Uint8Array(2 + plainBytes.length);
             payload[0] = tag[0]; payload[1] = tag[1];
             payload.set(plainBytes, 2);
-            const cipherBytes = engine === 'trans15'
-              ? kamTransform15(payload, passKey, specialKey, false)
-              : kamTransformRotor10(payload, passKey, specialKey, false);
-            if (style === 'compact_alnum') {
-              outEl.value = kamBytesToBase36(cipherBytes);
-            } else {
-              const koiStr = kamBytesToKoi8rStr(cipherBytes);
-              const decoy = String(Math.floor(100000 + Math.random() * 900000));
-              outEl.value = `${koiStr}-${decoy}`;
-            }
-            badge.textContent = `${engine === 'trans15' ? '15変換器' : '10ローター'} / ${specialKey ? '通+特殊キー' : '通キーのみ'} 暗号化完了`;
-          } else {
-            const trimmed = inp.trim();
             let cipherBytes;
-            if (/^[0-9a-z]+$/i.test(trimmed)) {
-              cipherBytes = kamBase36ToBytes(trimmed);
+            if (engine === 'trans15') {
+              cipherBytes = kamTransform15(payload, passKey, specialKey, false);
+            } else if (engine === 'hybrid25') {
+              const mid = kamTransformRotor10(payload, passKey, specialKey, false);
+              cipherBytes = kamTransform15(mid, passKey, specialKey, false);
             } else {
-              const bodyOnly = trimmed.replace(/-\d+$/, '');
-              cipherBytes = kamKoi8rStrToBytes(bodyOnly);
+              cipherBytes = kamTransformRotor10(payload, passKey, specialKey, false);
             }
-            const decPayload = engine === 'trans15'
-              ? kamTransform15(cipherBytes, passKey, specialKey, true)
-              : kamTransformRotor10(cipherBytes, passKey, specialKey, true);
+            let encodedOut = kamBytesToBaseN(cipherBytes, shuffledAlpha);
+            if (useDecoy) {
+              let decoy = '';
+              for (let k = 0; k < 6; k++) decoy += shuffledAlpha[Math.floor(Math.random() * shuffledAlpha.length)];
+              encodedOut = `${encodedOut}|${decoy}`;
+            }
+            if (linkEnc && linkEnc !== 'none' && FORMAT_MAP[linkEnc]) {
+              const conv = await convertAny(encodedOut, 'utf-8', linkEnc);
+              encodedOut = conv.output;
+            }
+            outEl.value = encodedOut;
+            const engLbl = engine === 'hybrid25' ? '複雑科25段' : engine === 'trans15' ? '15変換器' : '10ローター';
+            badge.textContent = `${engLbl} / ${baseAlpha.length}文字種 / ${specialKey ? '通+特殊キー' : '通キーのみ'} 完了`;
+          } else {
+            let trimmed = inp.trim();
+            if (linkEnc && linkEnc !== 'none' && FORMAT_MAP[linkEnc]) {
+              const rev = await convertAny(trimmed, linkEnc, 'utf-8');
+              trimmed = rev.output.trim();
+            }
+            const cipherBytes = kamBaseNToBytes(trimmed, shuffledAlpha);
+            let decPayload;
+            if (engine === 'trans15') {
+              decPayload = kamTransform15(cipherBytes, passKey, specialKey, true);
+            } else if (engine === 'hybrid25') {
+              const mid = kamTransform15(cipherBytes, passKey, specialKey, true);
+              decPayload = kamTransformRotor10(mid, passKey, specialKey, true);
+            } else {
+              decPayload = kamTransformRotor10(cipherBytes, passKey, specialKey, true);
+            }
             if (decPayload.length < 2) throw new Error('暗号データが短すぎます');
             const plainBytes = decPayload.slice(2);
             const expected = kamCheckTag(plainBytes, passKey, specialKey);
             if (decPayload[0] !== expected[0] || decPayload[1] !== expected[1]) {
-              throw new Error('解読失敗: 通キー・特殊キー、またはエンジン構造（10ローター/15変換器）が一致しません。');
+              throw new Error('解読失敗: 通キー・特殊キー、エンジン構造、文字セット、または連携エンコード設定が一致しません。');
             }
             outEl.value = new TextDecoder('utf-8', { fatal: true }).decode(plainBytes);
             badge.textContent = '解読成功（整合性OK）';
@@ -5108,7 +5205,26 @@
           document.getElementById('kamOutLabel').textContent = 'カムニマ式 解読結果';
           runKamnima();
         });
-        ['kamEngineMode', 'kamOutputStyle'].forEach(id => document.getElementById(id).addEventListener('change', runKamnima));
+        const kamEncSel = document.getElementById('kamAllEncSelect');
+        if (kamEncSel) {
+          FORMATS.forEach(f => {
+            const opt = document.createElement('option');
+            opt.value = f.id;
+            opt.textContent = `${f.label} (${f.short})`;
+            kamEncSel.appendChild(opt);
+          });
+        }
+        ['kamEngineMode', 'kamAllEncSelect', 'kamUseDecoyChk'].forEach(id => document.getElementById(id).addEventListener('change', runKamnima));
+        document.querySelectorAll('.kam-script-chk').forEach(chk => chk.addEventListener('change', () => { updateKamPoolBadge(); runKamnima(); }));
+        document.getElementById('kamCustomCharsInput').addEventListener('input', () => { updateKamPoolBadge(); runKamnima(); });
+        const setKamScripts = (vals) => {
+          document.querySelectorAll('.kam-script-chk').forEach(c => { c.checked = vals.includes(c.value); });
+          updateKamPoolBadge(); runKamnima();
+        };
+        document.getElementById('kamPresetDefaultBtn').addEventListener('click', () => setKamScripts(['latin', 'digits']));
+        document.getElementById('kamPresetWorldBtn').addEventListener('click', () => setKamScripts(['latin', 'digits', 'symbols', 'kanji', 'russian', 'hindi']));
+        document.getElementById('kamPresetKoi8Btn').addEventListener('click', () => setKamScripts(['russian']));
+        updateKamPoolBadge();
         ['kamPassKey', 'kamSpecialKey', 'kamInput'].forEach(id => document.getElementById(id).addEventListener('input', runKamnima));
         document.getElementById('kamRunBtn').addEventListener('click', runKamnima);
         document.getElementById('kamSwapBtn').addEventListener('click', () => {
@@ -5131,7 +5247,8 @@
             app: 'PWE1.5 Kamnima',
             savedAt: new Date().toISOString(),
             engine: document.getElementById('kamEngineMode').value,
-            outputStyle: document.getElementById('kamOutputStyle').value,
+            scripts: Array.from(document.querySelectorAll('.kam-script-chk:checked')).map(c => c.value),
+            customChars: document.getElementById('kamCustomCharsInput').value,
             passKey: document.getElementById('kamPassKey').value,
             specialKey: document.getElementById('kamSpecialKey').value
           };
