@@ -834,6 +834,7 @@
               <button type="button" id="medDirDec" class="px-3 py-1.5 rounded-md text-xs font-bold text-zinc-600 dark:text-zinc-300">復号</button>
             </div>
             <div class="flex items-center gap-1.5">
+              <button type="button" id="medKeyShotBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 dark:bg-zinc-700 text-orange-400 hover:bg-orange-500 hover:text-zinc-950 border border-orange-500/40 flex items-center gap-1 transition-colors"><i data-lucide="camera" class="w-3.5 h-3.5"></i>鍵スクショ</button>
               <button type="button" id="medSwapBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">入替</button>
               <button type="button" id="medToEditorBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">エディタへ送る</button>
               <button type="button" id="medCopyBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-zinc-950">コピー</button>
@@ -887,6 +888,7 @@
               </button>
             </div>
             <div class="flex items-center gap-1.5">
+              <button type="button" id="strongKeyShotBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 dark:bg-zinc-700 text-orange-400 hover:bg-orange-500 hover:text-zinc-950 border border-orange-500/40 flex items-center gap-1 transition-colors"><i data-lucide="camera" class="w-3.5 h-3.5"></i>鍵スクショ</button>
               <button type="button" id="strongSwapBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">入替</button>
               <button type="button" id="strongToEditorBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">エディタへ送る</button>
               <button type="button" id="strongCopyBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-500 text-zinc-950">コピー</button>
@@ -906,6 +908,9 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" id="enigmaRandomKeyBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950 flex items-center gap-1">
                 <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>ランダム鍵生成
+              </button>
+              <button type="button" id="enigmaKeyShotBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-zinc-800 dark:bg-zinc-700 text-orange-400 hover:bg-orange-500 hover:text-zinc-950 border border-orange-500/40 flex items-center gap-1 transition-colors">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>鍵スクショ
               </button>
               <button type="button" id="enigmaDownloadKeyBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800 hover:border-orange-500 border border-zinc-200 dark:border-zinc-700 flex items-center gap-1">
                 <i data-lucide="download" class="w-3.5 h-3.5 text-orange-500"></i>鍵設定DL
@@ -984,8 +989,11 @@
               </span>
               <p class="text-[11px] text-zinc-500 dark:text-zinc-400">デフォルトは英語＋数字。漢字・ロシア語・ヒンディー語・記号などを自由にチェックして混在暗号化でき、ほぼすべてのUnicode文字で確実に解読できます。</p>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" id="kamRandomKeyBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950">通キー自動生成</button>
+              <button type="button" id="kamKeyShotBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-zinc-800 dark:bg-zinc-700 text-orange-400 hover:bg-orange-500 hover:text-zinc-950 border border-orange-500/40 flex items-center gap-1 transition-colors">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>鍵スクショ
+              </button>
               <button type="button" id="kamDownloadKeyBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:border-orange-500">鍵設定DL</button>
             </div>
           </div>
@@ -1389,6 +1397,26 @@
       </div>
       <div class="px-4 py-2.5 border-t border-zinc-200 dark:border-zinc-800 flex justify-end bg-zinc-50 dark:bg-zinc-950">
         <button type="button" id="doneSettingsModalBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Screenshot Modal (鍵スクショ保存モーダル) -->
+  <div id="keyShotModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <h3 class="text-sm font-black flex items-center gap-2"><i data-lucide="camera" class="w-4 h-4 text-orange-500"></i>鍵スクリーンショット（PNGカード）</h3>
+        <button type="button" id="closeKeyShotModalBtn" class="text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-lg leading-none">×</button>
+      </div>
+      <div class="p-4 bg-zinc-100 dark:bg-zinc-950 flex flex-col items-center gap-3 max-h-[75vh] overflow-y-auto custom-scroll">
+        <img id="keyShotPreviewImg" alt="鍵スクリーンショット" class="w-full h-auto rounded-xl border border-zinc-300 dark:border-zinc-800 shadow-lg" />
+        <p class="text-[11px] text-zinc-500 text-center">スマホでは画像を長押し保存、または下の「PNG保存」ボタンからダウンロードできます。</p>
+      </div>
+      <div class="px-4 py-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-end gap-2 bg-zinc-50 dark:bg-zinc-950">
+        <button type="button" id="copyKeyShotImgBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">画像をコピー</button>
+        <button type="button" id="downloadKeyShotPngBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950 flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>PNG保存
+        </button>
       </div>
     </div>
   </div>
@@ -4647,6 +4675,127 @@
         }
       }
 
+      // =========================================================================
+      // KEY SCREENSHOT GENERATOR (鍵スクショ PNGカード生成)
+      // =========================================================================
+      let lastKeyShotDataUrl = '';
+      let lastKeyShotFilename = 'pwe_key_card.png';
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const chars = Array.from(String(text || ''));
+        const lines = [];
+        let cur = '';
+        for (const ch of chars) {
+          const test = cur + ch;
+          if (ctx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = ch;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.length ? lines : ['-'];
+      }
+
+      function renderKeyShotCard(title, subtitle, rows, filename) {
+        const W = 920;
+        const padX = 44;
+        const scale = 2;
+        const tmpCanvas = document.createElement('canvas');
+        const tctx = tmpCanvas.getContext('2d');
+        tctx.font = 'bold 20px "JetBrains Mono", "Consolas", "Noto Sans JP", sans-serif';
+
+        // Measure wrapped height for each row
+        const measuredRows = rows.map(r => {
+          const lines = wrapCanvasText(tctx, r.value, W - padX * 2 - 40);
+          return { ...r, lines, boxH: 34 + lines.length * 28 + 16 };
+        });
+        const totalRowsH = measuredRows.reduce((acc, r) => acc + r.boxH + 14, 0);
+        const H = 148 + totalRowsH + 56;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+
+        // Background
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, W, H);
+
+        // Top orange accent bar
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(0, 0, W, 8);
+
+        // Outer border
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, W - 2, H - 2);
+
+        // PRO-HX Badge
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(padX, 34, 122, 32);
+        ctx.fillStyle = '#09090b';
+        ctx.font = '900 16px "Inter", "Noto Sans JP", sans-serif';
+        ctx.fillText('PWE1.5 PRO-HX', padX + 8, 56);
+
+        // Title & Subtitle
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 26px "Inter", "Noto Sans JP", sans-serif';
+        ctx.fillText(title, padX + 136, 59);
+
+        ctx.fillStyle = '#a1a1aa';
+        ctx.font = '14px "Inter", "Noto Sans JP", sans-serif';
+        ctx.fillText(subtitle, padX, 94);
+
+        const nowStr = new Date().toLocaleString('ja-JP');
+        ctx.fillStyle = '#71717a';
+        ctx.font = '13px "JetBrains Mono", monospace';
+        const tw = ctx.measureText(nowStr).width;
+        ctx.fillText(nowStr, W - padX - tw, 94);
+
+        // Divider
+        ctx.strokeStyle = '#27272a';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padX, 114);
+        ctx.lineTo(W - padX, 114);
+        ctx.stroke();
+
+        // Key Info Rows
+        let y = 134;
+        measuredRows.forEach(r => {
+          ctx.fillStyle = r.highlight ? '#1c140e' : '#121215';
+          ctx.fillRect(padX, y, W - padX * 2, r.boxH);
+          ctx.strokeStyle = r.highlight ? '#f97316' : '#27272a';
+          ctx.lineWidth = r.highlight ? 1.5 : 1;
+          ctx.strokeRect(padX, y, W - padX * 2, r.boxH);
+
+          ctx.fillStyle = r.highlight ? '#fb923c' : '#a1a1aa';
+          ctx.font = 'bold 13px "Inter", "Noto Sans JP", sans-serif';
+          ctx.fillText(r.label, padX + 18, y + 24);
+
+          ctx.fillStyle = r.highlight ? '#ffffff' : '#e4e4e7';
+          ctx.font = 'bold 20px "JetBrains Mono", "Consolas", "Noto Sans JP", sans-serif';
+          r.lines.forEach((ln, idx) => {
+            ctx.fillText(ln, padX + 18, y + 54 + idx * 28);
+          });
+          y += r.boxH + 14;
+        });
+
+        // Footer
+        ctx.fillStyle = '#52525b';
+        ctx.font = '12px "Inter", "Noto Sans JP", sans-serif';
+        ctx.fillText('※この鍵カードは復号に必要です。第三者に共有する際は取り扱いにご注意ください。', padX, H - 22);
+
+        lastKeyShotDataUrl = canvas.toDataURL('image/png');
+        lastKeyShotFilename = filename || 'pwe_key_card.png';
+        const img = document.getElementById('keyShotPreviewImg');
+        if (img) img.src = lastKeyShotDataUrl;
+        document.getElementById('keyShotModal').classList.remove('hidden');
+      }
+
       function init() {
         try {
           const savedTheme = localStorage.getItem('pro_hx_adv_theme');
@@ -5255,6 +5404,101 @@
           const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
           const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'pwe_kamnima_key.json'; a.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        // Key Screenshot Modal & Capture Events
+        const keyShotModal = document.getElementById('keyShotModal');
+        document.getElementById('closeKeyShotModalBtn').addEventListener('click', () => keyShotModal.classList.add('hidden'));
+        keyShotModal.addEventListener('click', (e) => { if (e.target === keyShotModal) keyShotModal.classList.add('hidden'); });
+        document.getElementById('downloadKeyShotPngBtn').addEventListener('click', () => {
+          if (!lastKeyShotDataUrl) return;
+          const a = document.createElement('a');
+          a.href = lastKeyShotDataUrl;
+          a.download = lastKeyShotFilename;
+          a.click();
+          showToast('鍵スクショPNGを保存しました', 'success');
+        });
+        document.getElementById('copyKeyShotImgBtn').addEventListener('click', async () => {
+          if (!lastKeyShotDataUrl) return;
+          try {
+            const res = await fetch(lastKeyShotDataUrl);
+            const blob = await res.blob();
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('鍵スクショ画像をクリップボードにコピーしました', 'success');
+          } catch (_) {
+            showToast('この環境では画像コピー非対応です。「PNG保存」をご利用ください', 'info');
+          }
+        });
+
+        document.getElementById('kamKeyShotBtn').addEventListener('click', () => {
+          const engSel = document.getElementById('kamEngineMode');
+          const encSel = document.getElementById('kamAllEncSelect');
+          const passKey = document.getElementById('kamPassKey').value.trim() || '(未入力)';
+          const specialKey = document.getElementById('kamSpecialKey').value.trim() || '無し（通常）';
+          const checkedScripts = Array.from(document.querySelectorAll('.kam-script-chk:checked')).map(c => c.parentElement.textContent.trim());
+          const customChars = document.getElementById('kamCustomCharsInput').value.trim();
+          const decoy = document.getElementById('kamUseDecoyChk').checked ? 'あり（|ダミー付加）' : 'なし';
+          renderKeyShotCard(
+            'カムニマ式複雑科 鍵カード',
+            'KAMNIMA COMPLEX KEY SNAPSHOT',
+            [
+              { label: '通キー（必須）', value: passKey, highlight: true },
+              { label: '特殊キー（任意）', value: specialKey, highlight: specialKey !== '無し（通常）' },
+              { label: '暗号エンジン / 連携エンコード', value: `${engSel.options[engSel.selectedIndex].text} / ${encSel.options[encSel.selectedIndex].text}` },
+              { label: '出力文字セット・Unicode言語', value: (checkedScripts.join('・') || '英語・数字') + (customChars ? ` + カスタム[${customChars}]` : '') + ` / ダミー: ${decoy}` }
+            ],
+            'pwe15_kamnima_key.png'
+          );
+        });
+
+        document.getElementById('enigmaKeyShotBtn').addEventListener('click', () => {
+          const modeSel = document.getElementById('enigmaTextMode');
+          const encSel = document.getElementById('enigmaOutEnc');
+          const rotorSummary = enigmaState.rotors.slice(0, enigmaState.rotorCount).map((r, i) =>
+            `R${i + 1}:${r.type}(位置${String.fromCharCode(65 + r.pos)}/環${String.fromCharCode(65 + r.ring)})`
+          ).join('  ');
+          renderKeyShotCard(
+            'エグニマ 鍵カード',
+            'ENIGMA ROTOR KEY SNAPSHOT',
+            [
+              { label: `ローター設定 (${enigmaState.rotorCount}基 / ${enigmaState.reflector})`, value: rotorSummary, highlight: true },
+              { label: 'プラグボード (Steckerbrett)', value: enigmaState.plugboard.trim() || '(未設定)', highlight: true },
+              { label: '動作モード / 別エンコード出力', value: `${modeSel.options[modeSel.selectedIndex].text} / ${encSel.options[encSel.selectedIndex].text}` }
+            ],
+            'pwe15_enigma_key.png'
+          );
+        });
+
+        document.getElementById('strongKeyShotBtn').addEventListener('click', () => {
+          const algoSel = document.getElementById('strongCipherAlgo');
+          const encSel = document.getElementById('strongCipherOutEnc');
+          const keyVal = document.getElementById('strongCipherKey').value || '(未入力)';
+          renderKeyShotCard(
+            '強度暗号 鍵カード',
+            'MODERN CRYPTO KEY SNAPSHOT',
+            [
+              { label: 'パスフレーズ / 秘密鍵', value: keyVal, highlight: true },
+              { label: '暗号方式', value: algoSel.options[algoSel.selectedIndex].text },
+              { label: '出力エンコード形式', value: encSel.options[encSel.selectedIndex].text }
+            ],
+            'pwe15_strong_key.png'
+          );
+        });
+
+        document.getElementById('medKeyShotBtn').addEventListener('click', () => {
+          const algoSel = document.getElementById('medCipherAlgo');
+          const encSel = document.getElementById('medCipherOutEnc');
+          const keyVal = document.getElementById('medCipherKey').value || '(未入力)';
+          renderKeyShotCard(
+            '中度強度暗号 鍵カード',
+            'MEDIUM CIPHER KEY SNAPSHOT',
+            [
+              { label: '暗号鍵', value: keyVal, highlight: true },
+              { label: '暗号方式', value: algoSel.options[algoSel.selectedIndex].text },
+              { label: '別エンコード出力', value: encSel.options[encSel.selectedIndex].text }
+            ],
+            'pwe15_medium_key.png'
+          );
         });
 
         // Settings Modal events
