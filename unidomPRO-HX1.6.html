@@ -158,6 +158,7 @@
         <button type="button" data-view="ocr" class="view-tab px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap">OCR</button>
         <button type="button" data-view="translate" class="view-tab px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap">翻訳</button>
         <button type="button" data-view="unicode" class="view-tab px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap">Unicode全辞書</button>
+        <button type="button" data-view="plugins" class="view-tab px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap">プラグイン</button>
       </nav>
 
       <div class="flex items-center gap-1 shrink-0">
@@ -184,6 +185,7 @@
       <button type="button" data-view="ocr" class="view-tab shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">OCR</button>
       <button type="button" data-view="translate" class="view-tab shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">翻訳</button>
       <button type="button" data-view="unicode" class="view-tab shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">Unicode辞書</button>
+      <button type="button" data-view="plugins" class="view-tab shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors">プラグイン</button>
     </div>
 
     <!-- Document Tabs Bar -->
@@ -1420,6 +1422,70 @@
       </div>
     </section>
 
+
+    <!-- ==================== VIEW 11: PLUGINS (Mod 制限無し / Add-on 制限あり) ==================== -->
+    <section id="view-plugins" class="hidden space-y-4">
+      <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-black flex items-center gap-2">
+              <i data-lucide="puzzle" class="w-4 h-4 text-orange-500"></i>プラグイン管理（Mod: 制限無し / Add-on: 制限あり）
+            </h2>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">Add-on は色変更・文字プリセット追加のみ許可（安全制限あり）。Mod は背景画像変更・システム値変更・カスタムCSS/JS実行まで無制限に対応します。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="px-3 py-1.5 text-xs font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950 cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>Add-on / Mod 読込 (.json)
+              <input type="file" id="pluginImportInput" accept=".json,application/json" class="hidden" />
+            </label>
+            <button type="button" id="pluginDisableAllBtn" class="px-2.5 py-1.5 text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 hover:border-rose-500 hover:text-rose-500">全て無効化</button>
+          </div>
+        </div>
+
+        <!-- Permission Comparison Strip -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 bg-zinc-50 dark:bg-zinc-950 border border-emerald-500/40 space-y-1">
+            <div class="font-black text-emerald-500 flex items-center gap-1.5">Add-on（制限あり・安全モード）</div>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">許可: アクセント色変更 / パネル色変更 / カムニマ文字プリセット追加。<br/>禁止: 背景画像変更・システム上限値の改変・任意CSS/JS実行（読み込み時に自動ブロック）。</p>
+          </div>
+          <div class="p-3 bg-zinc-50 dark:bg-zinc-950 border border-orange-500/60 space-y-1">
+            <div class="font-black text-orange-500 flex items-center gap-1.5">Mod（制限無し・フルアクセス）</div>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">許可: 色変更・背景画像変更（URL/Base64）・システム値変更（最大重次/重複/文字上限）・カスタムCSS注入・任意JavaScriptフック実行（PWE_API）。</p>
+          </div>
+        </div>
+
+        <!-- 5 Default Templates -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-orange-500">デフォルトテンプレート（5種類・ダウンロード＆即導入対応）</span>
+            <span id="pluginSysStatusBadge" class="text-[11px] font-mono text-zinc-500">現在上限: 重次1000 / 重複999</span>
+          </div>
+          <div id="pluginTemplatesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Installed Plugins List -->
+        <div class="space-y-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">導入済み Add-on / Mod 一覧</span>
+            <span id="installedPluginCount" class="text-[11px] font-mono text-zinc-500">0 件</span>
+          </div>
+          <div id="installedPluginsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Inline Plugin JSON Creator -->
+        <details class="border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3 text-xs">
+          <summary class="font-bold text-orange-500 cursor-pointer select-none">ブラウザ内で Add-on / Mod を直接編集して導入・保存する</summary>
+          <div class="mt-3 space-y-2">
+            <textarea id="pluginJsonEditor" rows="8" placeholder="テンプレートの「編集へ読込」またはJSONを直接貼り付け..." class="editor-font w-full p-2.5 text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 resize-y"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="pluginEditorInstallBtn" class="px-3 py-1.5 text-xs font-bold bg-orange-500 text-zinc-950">このJSONを導入＆適用</button>
+              <button type="button" id="pluginEditorDownloadBtn" class="px-3 py-1.5 text-xs font-semibold bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700">名前指定でJSON保存</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== MODAL ==================== -->
@@ -2571,7 +2637,7 @@
         modalRadioList: document.getElementById('modalRadioList'), modalCancelBtn: document.getElementById('modalCancelBtn'), modalOkBtn: document.getElementById('modalOkBtn'),
       };
 
-      const ALL_VIEWS = ['editor', 'all', 'pipeline', 'randchar', 'textgen', 'password', 'cipher', 'cryptolab', 'ocr', 'translate', 'unicode'];
+      const ALL_VIEWS = ['editor', 'all', 'pipeline', 'randchar', 'textgen', 'password', 'cipher', 'cryptolab', 'ocr', 'translate', 'unicode', 'plugins'];
       function setView(viewName) {
         state.view = viewName;
         ALL_VIEWS.forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName));
@@ -2599,6 +2665,11 @@
       // =========================================================================
       // EDITOR CONVERTER, MODAL, ALL VIEW, PIPELINE
       // =========================================================================
+      const PWE_SYS = {
+        maxStages: 1000,
+        maxRepeat: 999,
+        maxCharsOverride: null
+      };
       const SETTINGS_KEY = 'pwe_settings_v15';
       const appSettings = {
         designTheme: 'pcb',
@@ -2813,7 +2884,7 @@
       }
       function ensureDocRepeat(doc) {
         doc.repeatEnabled = Boolean(doc.repeatEnabled);
-        doc.repeatCount = Math.max(1, Math.min(999, parseInt(doc.repeatCount, 10) || 5));
+        doc.repeatCount = Math.max(1, Math.min(PWE_SYS.maxRepeat, parseInt(doc.repeatCount, 10) || 5));
         if (doc.repeatEnabled && doc.repeatCount < 2) doc.repeatEnabled = false;
         return doc;
       }
@@ -2891,9 +2962,9 @@
         const addLbl = document.getElementById('addStageBtnLabel');
         const add5Btn = document.getElementById('addFiveStagesBtn');
         const add50Btn = document.getElementById('addFiftyStagesBtn');
-        if (stages.length >= 1000) {
+        if (stages.length >= PWE_SYS.maxStages) {
           addBtn.disabled = true; addBtn.classList.add('opacity-40');
-          addLbl.textContent = '最大1000次変換に達しました';
+          addLbl.textContent = `最大${PWE_SYS.maxStages}次変換に達しました`;
           add5Btn.disabled = true; add5Btn.classList.add('opacity-40');
           if (add50Btn) { add50Btn.disabled = true; add50Btn.classList.add('opacity-40'); }
         } else {
@@ -2903,7 +2974,7 @@
           if (add50Btn) { add50Btn.disabled = false; add50Btn.classList.remove('opacity-40'); }
         }
         ensureDocRepeat(doc);
-        document.getElementById('layerStatusBadge').textContent = `現在: ${getStageLabel(stages.length)}まで (${stages.length}/1000)` + (doc.repeatEnabled ? ` × ${doc.repeatCount}回重複` : '');
+        document.getElementById('layerStatusBadge').textContent = `現在: ${getStageLabel(stages.length)}まで (${stages.length}/${PWE_SYS.maxStages})` + (doc.repeatEnabled ? ` × ${doc.repeatCount}回重複` : '');
       }
 
       function renderQuickChips() {
@@ -2971,7 +3042,7 @@
           let lastBytes = new Uint8Array(0);
           let completed = 0;
           let capped = false;
-          const MAX_CHARS = appSettings.maxCharsLimit || 1500000;
+          const MAX_CHARS = PWE_SYS.maxCharsOverride || appSettings.maxCharsLimit || 1500000;
           const traces = [];
           for (let r = 0; r < passes && !capped; r++) {
             for (let i = 0; i < stages.length; i++) {
@@ -5091,6 +5162,285 @@
         showToast(`ランダム文字（${len}文字）を生成しエンコード変換しました`, 'success');
       }
 
+      // =========================================================================
+      // PLUGIN ENGINE (Mod: 制限無し / Add-on: 制限あり) + 5 DEFAULT TEMPLATES
+      // =========================================================================
+      const PLUGINS_STORAGE_KEY = 'pwe16_plugins_v1';
+      let installedPlugins = [];
+
+      const PLUGIN_TEMPLATES = [
+        {
+          id: 'tpl-addon-color',
+          name: '色変更テンプレート（サイバーグリーン）',
+          type: 'addon',
+          version: '1.0',
+          author: 'PWE1.6 Official',
+          description: 'Add-on（制限あり）でアクセント色・グロー色を安全に変更します。',
+          filename: 'addon_color_change',
+          permissions: ['color'],
+          config: {
+            accentColor: '#22c55e',
+            accentHover: '#16a34a',
+            panelBorder: '#15803d',
+            gridColor: 'rgba(34, 197, 94, 0.10)'
+          }
+        },
+        {
+          id: 'tpl-addon-chars',
+          name: '文字プリセット拡張（Add-on）',
+          type: 'addon',
+          version: '1.0',
+          author: 'PWE1.6 Official',
+          description: 'Add-on（制限あり）でカムニマ式に特殊記号・ルーン文字セットを安全に追加します。',
+          filename: 'addon_custom_chars',
+          permissions: ['chars'],
+          config: {
+            appendKamnimaChars: 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ★☆◆◇⚡'
+          }
+        },
+        {
+          id: 'tpl-mod-bg',
+          name: '背景画像変更テンプレート（Mod専用）',
+          type: 'mod',
+          version: '1.0',
+          author: 'PWE1.6 Official',
+          description: 'Mod専用（Add-onでは制限）。背景にカスタム画像URLまたはSVGデータURIを敷きます。',
+          filename: 'mod_background_image',
+          permissions: ['bgImage', 'css'],
+          config: {
+            bgImageUrl: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%2305070a'/%3E%3Cpath d='M0 60 H40 L55 45 H120 M60 0 V35 L75 50 V120' stroke='%23f97316' stroke-opacity='0.28' stroke-width='2' fill='none'/%3E%3Ccircle cx='40' cy='60' r='3' fill='%23f97316' fill-opacity='0.45'/%3E%3Ccircle cx='75' cy='50' r='3' fill='%23ffffff' fill-opacity='0.35'/%3E%3C/svg%3E",
+            bgSize: '120px 120px',
+            bgRepeat: 'repeat',
+            bgOverlayOpacity: 0.72
+          }
+        },
+        {
+          id: 'tpl-mod-sys',
+          name: 'システム値変更テンプレート（Mod専用）',
+          type: 'mod',
+          version: '1.0',
+          author: 'PWE1.6 Official',
+          description: 'Mod専用（制限無し）。重次上限2000次・重複上限5000回・文字上限1000万字へ拡張します。',
+          filename: 'mod_system_values',
+          permissions: ['system'],
+          config: {
+            system: {
+              maxStages: 2000,
+              maxRepeat: 5000,
+              maxCharsOverride: 10000000
+            }
+          }
+        },
+        {
+          id: 'tpl-mod-script',
+          name: 'カスタムCSS＆機能拡張HUD（Mod専用）',
+          type: 'mod',
+          version: '1.0',
+          author: 'PWE1.6 Official',
+          description: 'Mod専用（制限無し）。カスタムCSS注入＋JSスクリプト実行で画面右下にステータスHUDを表示します。',
+          filename: 'mod_custom_hud_script',
+          permissions: ['css', 'script'],
+          config: {
+            customCss: 'header { border-bottom-width: 2px !important; }',
+            onLoadScript: "let el=document.getElementById('pweModHud'); if(!el){ el=document.createElement('div'); el.id='pweModHud'; el.style.cssText='position:fixed;bottom:10px;left:10px;z-index:45;padding:4px 10px;font:700 11px monospace;background:#09090b;color:#f97316;border:1px solid #f97316;pointer-events:none;'; document.body.appendChild(el); } el.textContent='MOD ACTIVE // MAX STAGE:' + PWE_SYS.maxStages + ' / REPEAT:' + PWE_SYS.maxRepeat;"
+          }
+        }
+      ];
+
+      function loadInstalledPlugins() {
+        try {
+          const raw = localStorage.getItem(PLUGINS_STORAGE_KEY);
+          if (raw) installedPlugins = JSON.parse(raw);
+        } catch (_) { installedPlugins = []; }
+      }
+      function saveInstalledPlugins() {
+        try { localStorage.setItem(PLUGINS_STORAGE_KEY, JSON.stringify(installedPlugins)); } catch (_) {}
+      }
+
+      function validateAndInstallPlugin(obj, enableNow = true) {
+        if (!obj || typeof obj !== 'object') throw new Error('JSON形式が不正です');
+        const type = obj.type === 'mod' ? 'mod' : 'addon';
+        const cfg = obj.config || {};
+        // Enforce Add-on restrictions
+        if (type === 'addon') {
+          const forbidden = [];
+          if (cfg.bgImageUrl) forbidden.push('背景画像変更(bgImageUrl)');
+          if (cfg.system) forbidden.push('システム値変更(system)');
+          if (cfg.customCss) forbidden.push('カスタムCSS(customCss)');
+          if (cfg.onLoadScript) forbidden.push('任意JS実行(onLoadScript)');
+          if (forbidden.length > 0) {
+            throw new Error(`Add-on制限違反: ${forbidden.join(', ')} はAdd-onでは使用できません。type を "mod" にしてください。`);
+          }
+        }
+        const entry = {
+          id: String(obj.id || ('plg-' + Date.now())),
+          name: String(obj.name || '名称未設定プラグイン'),
+          type,
+          version: String(obj.version || '1.0'),
+          author: String(obj.author || 'User'),
+          description: String(obj.description || ''),
+          enabled: enableNow,
+          config: cfg
+        };
+        const idx = installedPlugins.findIndex(p => p.id === entry.id);
+        if (idx >= 0) installedPlugins[idx] = entry;
+        else installedPlugins.push(entry);
+        saveInstalledPlugins();
+        applyAllPlugins();
+        renderPluginsUI();
+        return entry;
+      }
+
+      function applyAllPlugins() {
+        // Reset dynamic overrides first
+        PWE_SYS.maxStages = 1000;
+        PWE_SYS.maxRepeat = 999;
+        PWE_SYS.maxCharsOverride = null;
+        let dynStyle = document.getElementById('pwePluginDynamicStyle');
+        if (!dynStyle) {
+          dynStyle = document.createElement('style');
+          dynStyle.id = 'pwePluginDynamicStyle';
+          document.head.appendChild(dynStyle);
+        }
+        const oldHud = document.getElementById('pweModHud');
+        if (oldHud) oldHud.remove();
+
+        let cssRules = [];
+        installedPlugins.filter(p => p.enabled).forEach(p => {
+          const cfg = p.config || {};
+          // Allowed for both Add-on & Mod: Color & Chars
+          if (cfg.accentColor) cssRules.push(`:root, html[data-theme-mode] { --pwe-accent: ${cfg.accentColor} !important; }`);
+          if (cfg.accentHover) cssRules.push(`:root, html[data-theme-mode] { --pwe-accent-hover: ${cfg.accentHover} !important; }`);
+          if (cfg.panelBorder) cssRules.push(`:root, html[data-theme-mode] { --pwe-card-border: ${cfg.panelBorder} !important; }`);
+          if (cfg.gridColor) cssRules.push(`:root, html[data-theme-mode] { --pwe-bg-grid: ${cfg.gridColor} !important; }`);
+          if (cfg.appendKamnimaChars) {
+            const inp = document.getElementById('kamCustomCharsInput');
+            if (inp && !inp.value.includes(cfg.appendKamnimaChars)) {
+              inp.value = Array.from(new Set(Array.from(inp.value + cfg.appendKamnimaChars))).join('');
+              updateKamPoolBadge();
+            }
+          }
+          // Mod-only unrestricted features
+          if (p.type === 'mod') {
+            if (cfg.bgImageUrl) {
+              const safeUrl = String(cfg.bgImageUrl).replace(/"/g, '%22');
+              cssRules.push(`html.dark body, body { background-image: url("${safeUrl}") !important; background-size: ${cfg.bgSize || 'cover'} !important; background-repeat: ${cfg.bgRepeat || 'no-repeat'} !important; background-attachment: fixed !important; }`);
+            }
+            if (cfg.system && typeof cfg.system === 'object') {
+              if (Number(cfg.system.maxStages) > 0) PWE_SYS.maxStages = Math.min(10000, Math.floor(Number(cfg.system.maxStages)));
+              if (Number(cfg.system.maxRepeat) > 0) PWE_SYS.maxRepeat = Math.min(10000, Math.floor(Number(cfg.system.maxRepeat)));
+              if (Number(cfg.system.maxCharsOverride) > 0) PWE_SYS.maxCharsOverride = Math.floor(Number(cfg.system.maxCharsOverride));
+            }
+            if (cfg.customCss) cssRules.push(String(cfg.customCss));
+            if (cfg.onLoadScript) {
+              try {
+                const fn = new Function('PWE_SYS', 'appSettings', 'showToast', String(cfg.onLoadScript));
+                fn(PWE_SYS, appSettings, showToast);
+              } catch (err) {
+                console.warn('Mod script error:', err);
+              }
+            }
+          }
+        });
+        dynStyle.textContent = cssRules.join('\n');
+        const repInp = document.getElementById('repeatCountInput');
+        if (repInp) repInp.max = String(PWE_SYS.maxRepeat);
+        const sysBadge = document.getElementById('pluginSysStatusBadge');
+        if (sysBadge) sysBadge.textContent = `現在上限: 重次${PWE_SYS.maxStages} / 重複${PWE_SYS.maxRepeat}` + (PWE_SYS.maxCharsOverride ? ` / 文字${(PWE_SYS.maxCharsOverride/10000).toLocaleString()}万` : '');
+        renderStages();
+      }
+
+      function renderPluginsUI() {
+        const tplGrid = document.getElementById('pluginTemplatesGrid');
+        const instList = document.getElementById('installedPluginsList');
+        const cntEl = document.getElementById('installedPluginCount');
+        if (!tplGrid || !instList) return;
+
+        tplGrid.innerHTML = '';
+        PLUGIN_TEMPLATES.forEach(tpl => {
+          const isMod = tpl.type === 'mod';
+          const card = document.createElement('div');
+          card.className = 'p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-col justify-between gap-2.5';
+          card.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-zinc-900 dark:text-zinc-100">${tpl.name}</span>
+                <span class="px-1.5 py-0.5 text-[10px] font-black shrink-0 ${isMod ? 'bg-orange-500 text-zinc-950' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40'}">${isMod ? 'MOD (無制限)' : 'ADD-ON (制限)'}</span>
+              </div>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">${tpl.description}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button type="button" class="tpl-install-btn px-2.5 py-1 text-[11px] font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950">今すぐ導入</button>
+              <button type="button" class="tpl-dl-btn px-2.5 py-1 text-[11px] font-semibold bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 hover:border-orange-500">テンプレDL</button>
+              <button type="button" class="tpl-edit-btn px-2 py-1 text-[11px] font-medium text-zinc-500 hover:text-orange-500">編集へ読込</button>
+            </div>`;
+          const exportObj = { id: tpl.id, name: tpl.name, type: tpl.type, version: tpl.version, author: tpl.author, description: tpl.description, config: tpl.config };
+          card.querySelector('.tpl-install-btn').addEventListener('click', () => {
+            try {
+              validateAndInstallPlugin(exportObj, true);
+              showToast(`「${tpl.name}」を導入＆有効化しました`, 'success');
+            } catch (err) { showToast(err.message, 'error'); }
+          });
+          card.querySelector('.tpl-dl-btn').addEventListener('click', () => {
+            openSaveAsDialog(tpl.filename, '.json', `${tpl.name} を保存`, (fn) => {
+              triggerBlobDownload(JSON.stringify(exportObj, null, 2), 'application/json;charset=utf-8', fn);
+              showToast(`${fn} をダウンロードしました`, 'success');
+            });
+          });
+          card.querySelector('.tpl-edit-btn').addEventListener('click', () => {
+            const ed = document.getElementById('pluginJsonEditor');
+            if (ed) { ed.value = JSON.stringify(exportObj, null, 2); ed.closest('details').open = true; ed.focus(); }
+          });
+          tplGrid.appendChild(card);
+        });
+
+        cntEl.textContent = `${installedPlugins.length} 件 (有効: ${installedPlugins.filter(p => p.enabled).length})`;
+        instList.innerHTML = '';
+        if (installedPlugins.length === 0) {
+          instList.innerHTML = '<div class="text-xs text-zinc-500 p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-center">まだプラグインが導入されていません。上のテンプレートから「今すぐ導入」またはJSONを読み込んでください。</div>';
+          return;
+        }
+        installedPlugins.forEach((p, idx) => {
+          const isMod = p.type === 'mod';
+          const row = document.createElement('div');
+          row.className = 'p-3 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="px-1.5 py-0.5 text-[10px] font-black ${isMod ? 'bg-orange-500 text-zinc-950' : 'bg-emerald-500/20 text-emerald-500 border border-emerald-500/40'}">${isMod ? 'MOD' : 'ADD-ON'}</span>
+                <span class="text-xs font-bold truncate">${p.name}</span>
+                <span class="text-[10px] font-mono text-zinc-400">v${p.version}</span>
+              </div>
+              <div class="text-[11px] text-zinc-500 truncate">${p.description || 'カスタムプラグイン'}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="plg-toggle-btn px-2.5 py-1 text-[11px] font-bold ${p.enabled ? 'bg-emerald-500 text-zinc-950' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-500'}">${p.enabled ? '有効 ON' : '無効 OFF'}</button>
+              <button type="button" class="plg-dl-btn px-2 py-1 text-[11px] font-semibold bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700">保存</button>
+              <button type="button" class="plg-del-btn px-2 py-1 text-[11px] font-semibold text-rose-500 hover:bg-rose-500/10 border border-zinc-300 dark:border-zinc-700">削除</button>
+            </div>`;
+          row.querySelector('.plg-toggle-btn').addEventListener('click', () => {
+            p.enabled = !p.enabled;
+            saveInstalledPlugins();
+            applyAllPlugins();
+            renderPluginsUI();
+          });
+          row.querySelector('.plg-dl-btn').addEventListener('click', () => {
+            openSaveAsDialog(p.id, '.json', `${p.name} を保存`, (fn) => {
+              triggerBlobDownload(JSON.stringify(p, null, 2), 'application/json;charset=utf-8', fn);
+              showToast(`${fn} を保存しました`, 'success');
+            });
+          });
+          row.querySelector('.plg-del-btn').addEventListener('click', () => {
+            installedPlugins.splice(idx, 1);
+            saveInstalledPlugins();
+            applyAllPlugins();
+            renderPluginsUI();
+            showToast(`「${p.name}」を削除しました`, 'info');
+          });
+          instList.appendChild(row);
+        });
+      }
+
       function init() {
         try {
           const savedTheme = localStorage.getItem('pro_hx_adv_theme');
@@ -5154,7 +5504,7 @@
           const doc = getActiveDoc();
           const raw = parseInt(e.target.value, 10);
           if (Number.isNaN(raw)) return;
-          const v = Math.max(1, Math.min(999, raw));
+          const v = Math.max(1, Math.min(PWE_SYS.maxRepeat, raw));
           doc.repeatCount = v;
           doc.repeatEnabled = v > 1;
           syncActiveDocToUI();
@@ -5170,7 +5520,7 @@
         document.getElementById('addStageBtn').addEventListener('click', () => {
           const doc = getActiveDoc();
           const stages = ensureDocStages(doc);
-          if (stages.length >= 1000) return;
+          if (stages.length >= PWE_SYS.maxStages) return;
           const defaults = ['base64', 'hex', 'url', 'cp932', 'rot13'];
           stages.push({ id: defaults[(stages.length - 2) % defaults.length] || 'base64', mode: 'encode' });
           syncActiveDocToUI();
@@ -5179,7 +5529,7 @@
           const doc = getActiveDoc();
           const stages = ensureDocStages(doc);
           const defaults = ['base64', 'hex', 'url', 'cp932', 'rot13'];
-          for (let k = 0; k < 5 && stages.length < 1000; k++) {
+          for (let k = 0; k < 5 && stages.length < PWE_SYS.maxStages; k++) {
             stages.push({ id: defaults[(stages.length - 2) % defaults.length] || 'base64', mode: 'encode' });
           }
           syncActiveDocToUI();
@@ -5188,7 +5538,7 @@
           const doc = getActiveDoc();
           const stages = ensureDocStages(doc);
           const defaults = ['base64', 'hex', 'url', 'cp932', 'rot13'];
-          for (let k = 0; k < 50 && stages.length < 1000; k++) {
+          for (let k = 0; k < 50 && stages.length < PWE_SYS.maxStages; k++) {
             stages.push({ id: defaults[(stages.length - 2) % defaults.length] || 'base64', mode: 'encode' });
           }
           syncActiveDocToUI();
@@ -6019,8 +6369,45 @@
           r.readAsText(f); e.target.value = '';
         });
 
+        // PWE1.6 Plugin System Events
+        loadInstalledPlugins();
+        document.getElementById('pluginImportInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const obj = JSON.parse(String(r.result || '{}'));
+              const plg = validateAndInstallPlugin(obj, true);
+              showToast(`${plg.type.toUpperCase()}「${plg.name}」を導入しました`, 'success');
+            } catch (err) { showToast(`導入エラー: ${err.message}`, 'error'); }
+          };
+          r.readAsText(f); e.target.value = '';
+        });
+        document.getElementById('pluginDisableAllBtn').addEventListener('click', () => {
+          installedPlugins.forEach(p => { p.enabled = false; });
+          saveInstalledPlugins(); applyAllPlugins(); renderPluginsUI();
+          showToast('すべてのプラグインを無効化しました', 'info');
+        });
+        document.getElementById('pluginEditorInstallBtn').addEventListener('click', () => {
+          try {
+            const obj = JSON.parse(document.getElementById('pluginJsonEditor').value || '{}');
+            const plg = validateAndInstallPlugin(obj, true);
+            showToast(`${plg.type.toUpperCase()}「${plg.name}」を導入＆適用しました`, 'success');
+          } catch (err) { showToast(`JSONエラー: ${err.message}`, 'error'); }
+        });
+        document.getElementById('pluginEditorDownloadBtn').addEventListener('click', () => {
+          const raw = document.getElementById('pluginJsonEditor').value.trim();
+          if (!raw) return;
+          openSaveAsDialog('my_pwe_plugin', '.json', '自作プラグインJSONを保存', (fn) => {
+            triggerBlobDownload(raw, 'application/json;charset=utf-8', fn);
+            showToast(`${fn} を保存しました`, 'success');
+          });
+        });
+
         restoreSessionState();
         applyAppSettings();
+        applyAllPlugins();
+        renderPluginsUI();
 
         // Initial Renders
         setView('editor');
