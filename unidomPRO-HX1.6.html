@@ -123,6 +123,23 @@
       border-top: 2px solid var(--pwe-accent) !important;
     }
     input[type="range"] { accent-color: var(--pwe-accent) !important; }
+    @keyframes pweBgFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes pweGamingHue {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+    @keyframes pweNeonBreath {
+      0%, 100% { box-shadow: 0 0 8px var(--pwe-cbg-glow, rgba(249,115,22,0.35)); }
+      50% { box-shadow: 0 0 24px var(--pwe-cbg-glow, rgba(249,115,22,0.8)); }
+    }
+    @keyframes pweCyberScan {
+      0% { background-position: 0% 0%; }
+      100% { background-position: 0% 200%; }
+    }
   </style>
 </head>
 <body class="bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-150 selection:bg-orange-500/30">
@@ -1526,6 +1543,48 @@
               <button type="button" data-theme-choice="neon-black" class="theme-choice-btn px-2.5 py-2 text-xs font-bold border border-zinc-700 bg-black text-white text-left">ネオンブラック</button>
             </div>
           </div>
+          <!-- Custom Background Color (RGB 5箇所 + 色変化設定 2箇所) -->
+          <div class="p-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-orange-500">カスタム背景色（RGB 5箇所＋色変化 2種）</div>
+              <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+                <input type="checkbox" id="setCustomBgEnabled" class="w-4 h-4 accent-orange-500" />
+                <span>有効化</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" data-cbgpreset="gaming" class="cbg-preset-btn px-2 py-0.5 text-[10px] font-bold bg-orange-500/15 text-orange-500 border border-orange-500/40">ゲーミングRGB</button>
+              <button type="button" data-cbgpreset="cyber" class="cbg-preset-btn px-2 py-0.5 text-[10px] font-semibold bg-zinc-200 dark:bg-zinc-800">サイバーウェーブ</button>
+              <button type="button" data-cbgpreset="sunset" class="cbg-preset-btn px-2 py-0.5 text-[10px] font-semibold bg-zinc-200 dark:bg-zinc-800">サンセット橙黒</button>
+              <button type="button" data-cbgpreset="ocean" class="cbg-preset-btn px-2 py-0.5 text-[10px] font-semibold bg-zinc-200 dark:bg-zinc-800">ディープオーシャン</button>
+              <button type="button" data-cbgpreset="matrix" class="cbg-preset-btn px-2 py-0.5 text-[10px] font-semibold bg-zinc-200 dark:bg-zinc-800">マトリックス緑</button>
+            </div>
+            <!-- 5 RGB Color Slots -->
+            <div id="customBgRgbSlots" class="space-y-1.5">
+              <div class="text-[10px] font-bold text-zinc-500">RGB設定箇所（5箇所）</div>
+            </div>
+            <!-- 2 Color Animation Settings -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-zinc-200 dark:border-zinc-800">
+              <div class="space-y-1">
+                <label class="text-[10px] font-bold text-zinc-500 block">色変化設定①：変化パターン</label>
+                <select id="setCustomBgAnimMode" class="w-full px-2 py-1 text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-semibold">
+                  <option value="static">固定（変化なし）</option>
+                  <option value="gaming_rgb">ゲーミングRGB（虹色循環）</option>
+                  <option value="grad_flow">グラデーション流動ウェーブ</option>
+                  <option value="pulse_breath">ネオン呼吸パルス発光</option>
+                  <option value="cyber_scan">サイバー縦スキャン流動</option>
+                </select>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[10px] font-bold text-zinc-500 block">色変化設定②：変化速度＆角度 (<span id="setCustomBgSpeedLbl">6秒 / 135°</span>)</label>
+                <div class="flex items-center gap-1.5">
+                  <input type="range" id="setCustomBgSpeed" min="1" max="20" value="6" class="flex-1" title="変化速度（秒・小さいほど高速）" />
+                  <input type="range" id="setCustomBgAngle" min="0" max="360" value="135" class="flex-1" title="グラデーション角度" />
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="font-bold text-orange-500 pt-2">タブ・表示カスタマイズ</div>
           <label class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 cursor-pointer">
             <div>
@@ -2671,6 +2730,19 @@
         maxCharsOverride: null
       };
       const SETTINGS_KEY = 'pwe_settings_v15';
+      const DEFAULT_CUSTOM_BG = {
+        enabled: false,
+        colors: [
+          [10, 8, 22],     // 1: メイン背景色
+          [38, 12, 62],    // 2: グラデーション中間色
+          [8, 32, 54],     // 3: グラデーション終端色
+          [16, 16, 24],    // 4: パネル背景色
+          [249, 115, 22]   // 5: 枠線・アクセント発光色
+        ],
+        animMode: 'gaming_rgb',
+        speed: 6,
+        angle: 135
+      };
       const appSettings = {
         designTheme: 'pcb',
         hideTabCloseBtn: false,
@@ -2678,7 +2750,8 @@
         autoExpandTrace: false,
         editorFontSize: 'base',
         autoSaveCookie: true,
-        maxCharsLimit: 1500000
+        maxCharsLimit: 1500000,
+        customBg: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_BG))
       };
       function loadAppSettings() {
         try {
@@ -2707,7 +2780,61 @@
         });
         const traceDetails = document.getElementById('layerTraceDetails');
         if (traceDetails && appSettings.autoExpandTrace) traceDetails.open = true;
+        applyCustomBgStyle();
         renderDocTabs();
+      }
+
+      function rgbArrToHex(arr) {
+        const c = (n) => Math.max(0, Math.min(255, parseInt(n, 10) || 0)).toString(16).padStart(2, '0');
+        return '#' + c(arr[0]) + c(arr[1]) + c(arr[2]);
+      }
+      function hexToRgbArr(hex) {
+        const h = String(hex || '#000000').replace('#', '');
+        if (h.length !== 6) return [0, 0, 0];
+        return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+      }
+      function applyCustomBgStyle() {
+        let st = document.getElementById('pweCustomBgStyle');
+        if (!st) {
+          st = document.createElement('style');
+          st.id = 'pweCustomBgStyle';
+          document.head.appendChild(st);
+        }
+        const cb = appSettings.customBg;
+        if (!cb || !cb.enabled || !Array.isArray(cb.colors) || cb.colors.length < 5) {
+          st.textContent = '';
+          return;
+        }
+        const c1 = `rgb(${cb.colors[0].join(',')})`;
+        const c2 = `rgb(${cb.colors[1].join(',')})`;
+        const c3 = `rgb(${cb.colors[2].join(',')})`;
+        const c4 = `rgba(${cb.colors[3].join(',')}, 0.92)`;
+        const c5 = `rgb(${cb.colors[4].join(',')})`;
+        const c5Glow = `rgba(${cb.colors[4].join(',')}, 0.55)`;
+        const spd = Math.max(1, Math.min(20, Number(cb.speed) || 6));
+        const ang = Math.max(0, Math.min(360, Number(cb.angle) || 135));
+        let animCss = '';
+        if (cb.animMode === 'grad_flow') {
+          animCss = `background-size: 300% 300% !important; animation: pweBgFlow ${spd}s ease infinite !important;`;
+        } else if (cb.animMode === 'gaming_rgb') {
+          animCss = `background-size: 300% 300% !important; animation: pweBgFlow ${spd}s linear infinite !important;`;
+        } else if (cb.animMode === 'cyber_scan') {
+          animCss = `background-size: 100% 300% !important; animation: pweCyberScan ${spd}s linear infinite !important;`;
+        }
+        const gamingExtra = cb.animMode === 'gaming_rgb'
+          ? `header, section > div { border-color: ${c5} !important; animation: pweGamingHue ${spd}s linear infinite !important; }`
+          : cb.animMode === 'pulse_breath'
+          ? `header, section > div { border-color: ${c5} !important; --pwe-cbg-glow: ${c5Glow}; animation: pweNeonBreath ${spd}s ease-in-out infinite !important; }`
+          : `header, section > div { border-color: ${c5} !important; box-shadow: 0 0 12px ${c5Glow} !important; }`;
+        st.textContent = `
+          :root, html[data-theme-mode] { --pwe-accent: ${c5} !important; --pwe-card-border: ${c5} !important; }
+          html.dark body, body {
+            background: linear-gradient(${ang}deg, ${c1}, ${c2}, ${c3}) !important;
+            ${animCss}
+          }
+          html.dark .dark\:bg-zinc-900, html.dark header { background-color: ${c4} !important; }
+          ${gamingExtra}
+        `;
       }
 
       const COOKIE_KEY = 'pwe_pro_hx_state';
@@ -6144,7 +6271,95 @@
           document.getElementById('setEditorFontSize').value = appSettings.editorFontSize;
           document.getElementById('setAutoSaveCookie').checked = appSettings.autoSaveCookie;
           document.getElementById('setMaxCharsLimit').value = String(appSettings.maxCharsLimit);
+          if (!appSettings.customBg || !Array.isArray(appSettings.customBg.colors) || appSettings.customBg.colors.length < 5) {
+            appSettings.customBg = JSON.parse(JSON.stringify(DEFAULT_CUSTOM_BG));
+          }
+          document.getElementById('setCustomBgEnabled').checked = Boolean(appSettings.customBg.enabled);
+          document.getElementById('setCustomBgAnimMode').value = appSettings.customBg.animMode || 'gaming_rgb';
+          document.getElementById('setCustomBgSpeed').value = String(appSettings.customBg.speed || 6);
+          document.getElementById('setCustomBgAngle').value = String(appSettings.customBg.angle ?? 135);
+          document.getElementById('setCustomBgSpeedLbl').textContent = `${appSettings.customBg.speed || 6}秒 / ${appSettings.customBg.angle ?? 135}°`;
+          renderCustomBgRgbSlots();
         };
+        const CBG_LABELS = ['①メイン背景色', '②グラデ中間色', '③グラデ終端色', '④パネル背景色', '⑤枠・発光アクセント'];
+        const CBG_PRESETS = {
+          gaming: { colors: [[28, 6, 48], [6, 42, 68], [56, 8, 38], [12, 10, 22], [255, 42, 133]], animMode: 'gaming_rgb', speed: 4, angle: 135 },
+          cyber:  { colors: [[4, 14, 28], [8, 48, 72], [22, 8, 52], [8, 16, 28], [0, 229, 255]], animMode: 'grad_flow', speed: 6, angle: 120 },
+          sunset: { colors: [[24, 8, 4], [74, 22, 6], [14, 10, 14], [18, 12, 10], [249, 115, 22]], animMode: 'pulse_breath', speed: 5, angle: 145 },
+          ocean:  { colors: [[4, 16, 36], [6, 52, 74], [4, 24, 48], [8, 18, 32], [56, 189, 248]], animMode: 'grad_flow', speed: 8, angle: 160 },
+          matrix: { colors: [[2, 16, 6], [6, 44, 16], [2, 12, 4], [6, 16, 10], [34, 197, 94]], animMode: 'cyber_scan', speed: 5, angle: 180 }
+        };
+        function renderCustomBgRgbSlots() {
+          const box = document.getElementById('customBgRgbSlots');
+          if (!box) return;
+          box.innerHTML = '<div class="text-[10px] font-bold text-zinc-500">RGB設定箇所（5箇所：カラーピッカーまたはR/G/B数値入力）</div>';
+          appSettings.customBg.colors.forEach((rgb, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex flex-wrap items-center gap-1.5 text-[11px]';
+            const lbl = document.createElement('span');
+            lbl.className = 'w-28 font-semibold text-zinc-600 dark:text-zinc-300 shrink-0';
+            lbl.textContent = CBG_LABELS[idx] || `カラー${idx + 1}`;
+            const picker = document.createElement('input');
+            picker.type = 'color';
+            picker.value = rgbArrToHex(rgb);
+            picker.className = 'w-7 h-6 p-0 border border-zinc-400 cursor-pointer bg-transparent';
+            const numInputs = [0, 1, 2].map(chIdx => {
+              const ni = document.createElement('input');
+              ni.type = 'number'; ni.min = '0'; ni.max = '255'; ni.value = String(rgb[chIdx]);
+              ni.className = 'w-12 px-1 py-0.5 text-center font-mono text-[11px] bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700';
+              ni.title = ['R (0-255)', 'G (0-255)', 'B (0-255)'][chIdx];
+              ni.addEventListener('input', () => {
+                rgb[chIdx] = Math.max(0, Math.min(255, parseInt(ni.value, 10) || 0));
+                picker.value = rgbArrToHex(rgb);
+                appSettings.customBg.enabled = true;
+                document.getElementById('setCustomBgEnabled').checked = true;
+                saveAppSettings(); applyCustomBgStyle();
+              });
+              return ni;
+            });
+            picker.addEventListener('input', () => {
+              const arr = hexToRgbArr(picker.value);
+              rgb[0] = arr[0]; rgb[1] = arr[1]; rgb[2] = arr[2];
+              numInputs.forEach((ni, i) => { ni.value = String(arr[i]); });
+              appSettings.customBg.enabled = true;
+              document.getElementById('setCustomBgEnabled').checked = true;
+              saveAppSettings(); applyCustomBgStyle();
+            });
+            row.appendChild(lbl); row.appendChild(picker);
+            ['R','G','B'].forEach((ch, i) => {
+              const t = document.createElement('span'); t.className = 'text-[10px] font-mono text-zinc-400'; t.textContent = ch;
+              row.appendChild(t); row.appendChild(numInputs[i]);
+            });
+            box.appendChild(row);
+          });
+        }
+        document.getElementById('setCustomBgEnabled').addEventListener('change', (e) => {
+          appSettings.customBg.enabled = e.target.checked; saveAppSettings(); applyCustomBgStyle();
+        });
+        document.getElementById('setCustomBgAnimMode').addEventListener('change', (e) => {
+          appSettings.customBg.animMode = e.target.value; appSettings.customBg.enabled = true;
+          document.getElementById('setCustomBgEnabled').checked = true;
+          saveAppSettings(); applyCustomBgStyle();
+        });
+        document.getElementById('setCustomBgSpeed').addEventListener('input', (e) => {
+          appSettings.customBg.speed = parseInt(e.target.value, 10) || 6;
+          document.getElementById('setCustomBgSpeedLbl').textContent = `${appSettings.customBg.speed}秒 / ${appSettings.customBg.angle}°`;
+          saveAppSettings(); applyCustomBgStyle();
+        });
+        document.getElementById('setCustomBgAngle').addEventListener('input', (e) => {
+          appSettings.customBg.angle = parseInt(e.target.value, 10) || 0;
+          document.getElementById('setCustomBgSpeedLbl').textContent = `${appSettings.customBg.speed}秒 / ${appSettings.customBg.angle}°`;
+          saveAppSettings(); applyCustomBgStyle();
+        });
+        document.querySelectorAll('.cbg-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pr = CBG_PRESETS[btn.dataset.cbgpreset];
+            if (!pr) return;
+            appSettings.customBg = { enabled: true, colors: pr.colors.map(c => c.slice()), animMode: pr.animMode, speed: pr.speed, angle: pr.angle };
+            saveAppSettings(); syncSettingsModal(); applyCustomBgStyle();
+            showToast(`カスタム背景「${btn.textContent.trim()}」を適用しました`, 'success');
+          });
+        });
         document.getElementById('openSettingsModalBtn').addEventListener('click', () => { syncSettingsModal(); settingsModal.classList.remove('hidden'); });
         document.getElementById('closeSettingsModalBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
         document.getElementById('doneSettingsModalBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
@@ -6156,7 +6371,7 @@
         document.getElementById('setAutoSaveCookie').addEventListener('change', (e) => { appSettings.autoSaveCookie = e.target.checked; saveAppSettings(); });
         document.getElementById('setMaxCharsLimit').addEventListener('change', (e) => { appSettings.maxCharsLimit = parseInt(e.target.value, 10) || 1500000; saveAppSettings(); });
         document.getElementById('setResetDefaultsBtn').addEventListener('click', () => {
-          Object.assign(appSettings, { hideTabCloseBtn: false, hideTabRenameBtn: false, autoExpandTrace: false, editorFontSize: 'base', autoSaveCookie: true, maxCharsLimit: 1500000 });
+          Object.assign(appSettings, { designTheme: 'pcb', hideTabCloseBtn: false, hideTabRenameBtn: false, autoExpandTrace: false, editorFontSize: 'base', autoSaveCookie: true, maxCharsLimit: 1500000, customBg: JSON.parse(JSON.stringify(DEFAULT_CUSTOM_BG)) });
           saveAppSettings(); syncSettingsModal(); applyAppSettings();
           showToast('設定を初期値に戻しました', 'info');
         });
