@@ -1232,55 +1232,64 @@
             </div>
           </div>
 
-          <!-- Unicode Language / Script Character Mix Selector -->
+          <!-- Unified Unicode & Encoding Character Selection (All Checkmarks) -->
           <div class="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-zinc-700 dark:text-zinc-200">出力に混在させる文字・Unicode言語（デフォルト: 英語＋数字）</span>
+              <span class="text-xs font-bold text-orange-500 flex items-center gap-1.5">
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i>暗号出力文字・Unicode統一選択（全てチェックマーク）
+              </span>
               <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" id="kamPresetDefaultBtn" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-500/30">英語+数字(標準)</button>
-                <button type="button" id="kamPresetWorldBtn" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">多言語混在(英/漢/露/印/記号)</button>
-                <button type="button" id="kamPresetKoi8Btn" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">ロシア語(KOI8-R)のみ</button>
-                <button type="button" id="kamPresetFullUnicodeBtn" class="px-2 py-0.5 rounded text-[11px] font-bold bg-orange-500 text-zinc-950 hover:bg-orange-400 border border-orange-500" title="Unicode 14.0.0 全311ブロック（約14.2万文字）を暗号出力に使用">Unicodeほぼ全て(全311ブロック)</button>
-                <span id="kamPoolCountBadge" class="text-[11px] font-mono text-zinc-500">62文字種</span>
+                <button type="button" id="kamPresetDefaultBtn" class="px-2 py-0.5 text-[11px] font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-500/30">英語+数字(標準)</button>
+                <button type="button" id="kamPresetWorldBtn" class="px-2 py-0.5 text-[11px] font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">多言語混在</button>
+                <button type="button" id="kamPresetKoi8Btn" class="px-2 py-0.5 text-[11px] font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">ロシア語(KOI8-R)</button>
+                <button type="button" id="kamPresetFullUnicodeBtn" class="px-2 py-0.5 text-[11px] font-bold bg-orange-500 text-zinc-950 hover:bg-orange-400 border border-orange-500" title="全311個のUnicodeブロックをすべてチェック">Unicodeほぼ全て(全311)</button>
+                <button type="button" id="kamPresetClearAllBtn" class="px-2 py-0.5 text-[11px] text-zinc-500 hover:text-rose-500 border border-zinc-300 dark:border-zinc-700">全解除</button>
+                <span id="kamPoolCountBadge" class="text-[11px] font-mono text-orange-500 font-bold">62文字種</span>
               </div>
             </div>
+
+            <!-- Unified Checkmarks: Languages + Encoding Pools -->
             <div id="kamScriptCheckboxes" class="flex flex-wrap gap-1.5 text-xs">
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="latin" checked /><span>英語 (A-Z/a-z)</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="digits" checked /><span>数字 (0-9)</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="symbols" /><span>記号 (!@#$%&amp;*?)</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="hiragana" /><span>ひらがな</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="katakana" /><span>カタカナ</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="kanji" /><span>漢字</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="russian" /><span>ロシア語 (キリル)</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="hindi" /><span>ヒンディー語</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="korean" /><span>韓国語 (ハングル)</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="greek" /><span>ギリシャ語</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="arabic" /><span>アラビア語</span></label>
-              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer"><input type="checkbox" class="kam-script-chk accent-orange-500" value="thai" /><span>タイ語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="latin" checked /><span>英語 (A-Z/a-z)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="digits" checked /><span>数字 (0-9)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="symbols" /><span>記号 (!@#$%&amp;*?)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="hiragana" /><span>ひらがな</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="katakana" /><span>カタカナ</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="kanji" /><span>漢字</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="russian" /><span>ロシア語 (キリル)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="hindi" /><span>ヒンディー語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="korean" /><span>韓国語 (ハングル)</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="greek" /><span>ギリシャ語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="arabic" /><span>アラビア語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="thai" /><span>タイ語</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-orange-500/40 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="enc_koi8r" /><span>KOI8-R拡張</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-orange-500/40 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="enc_cp866" /><span>CP866キリル</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-orange-500/40 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="enc_cp932" /><span>Shift_JIS/CP932</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-orange-500/40 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="enc_ascii" /><span>ASCII全印字</span></label>
+              <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white dark:bg-zinc-900 border border-orange-500/40 cursor-pointer hover:border-orange-500"><input type="checkbox" class="kam-script-chk accent-orange-500" value="enc_unicode_mega" /><span>多言語+絵文字メガ</span></label>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] text-zinc-500 shrink-0">エンコード別文字モード:</span>
-                <select id="kamEncCharMode" class="flex-1 min-w-0 px-2 py-1 text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 font-semibold">
-                  <option value="unicode_mix">Unicode選択文字混在（標準）</option>
-                  <option value="enc_koi8r">KOI8-R 文字空間モード（キリル＋拡張）</option>
-                  <option value="enc_cp866">CP866 DOSキリル文字空間モード</option>
-                  <option value="enc_cp932">Shift_JIS / CP932 漢字・かなモード</option>
-                  <option value="enc_ascii">ASCII 印字可能文字フルモード</option>
-                  <option value="enc_unicode_mega">Unicode全多言語＋絵文字・記号メガ混在</option>
-                  <option value="enc_unicode_full">Unicodeほぼ全て（全311ブロック・約14.2万文字フル対応）</option>
-                  <option value="enc_unicode_blocks">Unicode選択ブロック指定（全311ブロックから複数自由選択）</option>
-                </select>
+
+            <!-- Inline Unified 311 Unicode Blocks Checkmark List -->
+            <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <span class="text-[11px] font-bold text-zinc-600 dark:text-zinc-300 shrink-0">Unicode全311ブロック:</span>
+                  <input type="text" id="kamUnifiedBlockSearch" placeholder="ブロック名で検索（例: CJK, Emoji, Cyrillic, Runic, Math）..." class="flex-1 min-w-0 px-2.5 py-1 text-[11px] bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:border-orange-500 focus:outline-none" />
+                </div>
+                <div class="flex flex-wrap items-center gap-1 text-[10px]">
+                  <button type="button" id="kamUniInlineAllBtn" class="px-2 py-0.5 font-bold bg-orange-500 text-zinc-950 hover:bg-orange-400">全311チェック</button>
+                  <button type="button" id="kamUniInlineNoneBtn" class="px-2 py-0.5 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">ブロック解除</button>
+                  <button type="button" id="kamUniInlineWorldBtn" class="px-2 py-0.5 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">世界の言語</button>
+                  <button type="button" id="kamUniInlineCjkBtn" class="px-2 py-0.5 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">CJK漢字</button>
+                  <button type="button" id="kamUniInlineEmojiBtn" class="px-2 py-0.5 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">絵文字・記号</button>
+                  <button type="button" id="kamUniInlineAncientBtn" class="px-2 py-0.5 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">古代文字</button>
+                  <span id="kamUniInlineCountBadge" class="font-mono text-orange-500 font-bold ml-1">0/311</span>
+                </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] text-zinc-500 shrink-0">Unicodeブロック:</span>
-                <select id="kamUniBlockSelect" class="flex-1 min-w-0 px-2 py-1 text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700"></select>
-                <button type="button" id="kamAddBlockCharsBtn" class="px-2 py-1 text-[11px] font-bold bg-orange-500 text-zinc-950 shrink-0" title="選択したUnicodeブロックの全文字を追加">+追加</button>
-                <button type="button" id="kamOpenUniBlocksBtn" class="px-2 py-1 text-[11px] font-bold bg-zinc-800 text-orange-400 border border-orange-500/60 hover:bg-orange-500 hover:text-zinc-950 shrink-0" title="全311個のUnicodeブロックを検索・複数選択">全311一覧</button>
-              </div>
+              <div id="kamUnifiedBlockGrid" class="max-h-48 overflow-y-auto custom-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 text-[11px] p-1 bg-white/60 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800"></div>
             </div>
-            <div id="kamSelectedBlocksBar" class="hidden flex flex-wrap items-center gap-1 pt-1 border-t border-zinc-200 dark:border-zinc-800 text-[11px]"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-200 dark:border-zinc-800">
               <div class="flex-1 min-w-[200px] flex items-center gap-2">
                 <span class="text-[11px] text-zinc-500 shrink-0">追加Unicode文字(任意):</span>
                 <input type="text" id="kamCustomCharsInput" placeholder="任意の文字・記号・絵文字を追加可能（例: ★☆Ω龍）" class="editor-font flex-1 min-w-0 px-2.5 py-1 text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700" />
@@ -1787,38 +1796,6 @@
         <button type="button" id="downloadKeyShotPngBtn" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-orange-500 hover:bg-orange-600 text-zinc-950 flex items-center gap-1.5">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>PNG保存
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PWE1.7 Kamnima Full Unicode 311 Blocks Selector Modal -->
-  <div id="kamUniBlocksModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-3xl max-h-[88vh] flex flex-col bg-white dark:bg-zinc-900 border-2 border-orange-500 shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 bg-zinc-950 text-white border-b-2 border-orange-500 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <i data-lucide="globe" class="w-4 h-4 text-orange-500"></i>
-          <span class="text-sm font-bold">カムニマ Unicode全311ブロック選択（約14.2万文字対応）</span>
-        </div>
-        <button type="button" id="kamUniCloseBtn" class="px-2 py-1 text-xs font-bold bg-zinc-800 hover:bg-orange-500 hover:text-zinc-950 text-zinc-200">✕ 閉じる</button>
-      </div>
-      <div class="p-3 bg-zinc-50 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 space-y-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="text" id="kamUniBlockSearch" placeholder="ブロック名で検索（例: CJK, Emoji, Cyrillic, Arabic, Runic, Hieroglyph, Math, Hangul）..." class="flex-1 min-w-[200px] px-2.5 py-1.5 text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 focus:border-orange-500 focus:outline-none" />
-          <span id="kamUniModalCountBadge" class="text-[11px] font-mono text-orange-500 font-bold">0ブロック選択</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <button type="button" id="kamUniSelAllBtn" class="px-2 py-1 font-bold bg-orange-500 text-zinc-950 hover:bg-orange-400">全311ブロック全選択</button>
-          <button type="button" id="kamUniSelNoneBtn" class="px-2 py-1 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">全解除</button>
-          <button type="button" id="kamUniSelWorldBtn" class="px-2 py-1 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">世界の言語</button>
-          <button type="button" id="kamUniSelCjkBtn" class="px-2 py-1 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">CJK漢字・かな</button>
-          <button type="button" id="kamUniSelEmojiBtn" class="px-2 py-1 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">絵文字・記号</button>
-          <button type="button" id="kamUniSelAncientBtn" class="px-2 py-1 font-semibold bg-zinc-200 dark:bg-zinc-800 hover:border-orange-500 border border-transparent">古代文字・ルーン</button>
-        </div>
-      </div>
-      <div id="kamUniBlockGrid" class="flex-1 overflow-y-auto p-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1.5 text-xs"></div>
-      <div class="px-4 py-2.5 bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
-        <span class="text-[11px] text-zinc-500">結合文字・制御文字・空白・区切り(|)は可逆性確保のため自動除外されます</span>
-        <button type="button" id="kamUniApplyBtn" class="px-4 py-1.5 text-xs font-bold bg-orange-500 hover:bg-orange-400 text-zinc-950">適用して暗号化</button>
       </div>
     </div>
   </div>
@@ -5035,6 +5012,9 @@
         enc_ascii: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*?+=~^_<>:;,.()[]{}',
         enc_unicode_mega: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*?+=~^_あいうえおかきくけこアイウエオ一二三四五六七八九十龍虎桜星光АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩअआइईउऊकखगघचछजझतथदधनपफबभमयरलवशषसह가나다라마바사아자차카타파하ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩابتثجحخدذرزسشصضกขคฆงจฉช★☆◆◇▲△●○■□⚡⚙🔐🔑🌐'
       };
+      function escapeHtml(str) {
+        return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
       let kamSelectedBlocks = [];
       let _kamFullUnicodePool = null;
       let _kamBlockSafeCache = new Map();
@@ -5075,47 +5055,42 @@
         return _kamFullUnicodePool;
       }
 
+      function applyLegacyKamEncMode(mode) {
+        if (!mode || mode === 'unicode_mix' || mode === 'enc_unicode_blocks') return;
+        if (mode === 'enc_unicode_full' && Array.isArray(FULL_UNICODE_BLOCKS)) {
+          kamSelectedBlocks = FULL_UNICODE_BLOCKS.map((_, i) => i);
+          return;
+        }
+        const chk = document.querySelector(`.kam-script-chk[value="${mode}"]`);
+        if (chk) chk.checked = true;
+      }
+
       function getKamAlphabetSig() {
-        const mode = document.getElementById('kamEncCharMode')?.value || 'unicode_mix';
         const scripts = Array.from(document.querySelectorAll('.kam-script-chk:checked')).map(c => c.value).join(',');
         const customRaw = document.getElementById('kamCustomCharsInput')?.value || '';
         const blks = kamSelectedBlocks.join(',');
-        return `${mode}|S:${scripts}|B:${blks}|C:${customRaw}`;
+        return `UNI|S:${scripts}|B:${blks}|C:${customRaw}`;
       }
 
       function getKamAlphabet() {
         const sig = getKamAlphabetSig();
         if (_kamAlphaCache.sig === sig && _kamAlphaCache.alpha) return _kamAlphaCache.alpha;
-        const mode = document.getElementById('kamEncCharMode')?.value || 'unicode_mix';
         const customRaw = document.getElementById('kamCustomCharsInput')?.value || '';
+        const isAllBlocks = Array.isArray(FULL_UNICODE_BLOCKS) && kamSelectedBlocks.length === FULL_UNICODE_BLOCKS.length;
         let alpha;
-        if (mode === 'enc_unicode_full' && !customRaw) {
+        if (isAllBlocks && !customRaw) {
           alpha = getKamFullUnicodePool();
         } else {
           const set = new Set();
-          if (mode === 'enc_unicode_full') {
+          if (isAllBlocks) {
             for (const ch of getKamFullUnicodePool()) set.add(ch);
-          } else if (mode === 'enc_unicode_blocks') {
-            if (kamSelectedBlocks.length > 0) {
-              for (const idx of kamSelectedBlocks) {
-                for (const ch of getKamSafeBlockChars(idx)) set.add(ch);
-              }
-            } else {
-              for (const ch of getKamFullUnicodePool()) set.add(ch);
-            }
-          } else if (mode !== 'unicode_mix' && KAM_ENC_MODE_POOLS[mode]) {
-            for (const ch of Array.from(KAM_ENC_MODE_POOLS[mode])) {
-              if (isKamSafeUnicodeChar(ch)) set.add(ch);
-            }
           } else {
             document.querySelectorAll('.kam-script-chk:checked').forEach(chk => {
-              const pool = KAM_SCRIPT_POOLS[chk.value] || '';
+              const pool = KAM_SCRIPT_POOLS[chk.value] || KAM_ENC_MODE_POOLS[chk.value] || '';
               for (const ch of Array.from(pool)) {
                 if (isKamSafeUnicodeChar(ch)) set.add(ch);
               }
             });
-          }
-          if (mode !== 'enc_unicode_full' && mode !== 'enc_unicode_blocks' && kamSelectedBlocks.length > 0) {
             for (const idx of kamSelectedBlocks) {
               for (const ch of getKamSafeBlockChars(idx)) set.add(ch);
             }
@@ -5133,41 +5108,38 @@
       }
 
       function renderKamSelectedBlocksBar() {
-        const bar = document.getElementById('kamSelectedBlocksBar');
-        if (!bar) return;
-        if (!kamSelectedBlocks.length) {
-          bar.classList.add('hidden');
-          bar.innerHTML = '';
-          return;
-        }
-        bar.classList.remove('hidden');
-        const maxShow = 8;
-        const chips = kamSelectedBlocks.slice(0, maxShow).map(idx => {
-          const b = FULL_UNICODE_BLOCKS[idx];
-          const nm = b ? b.name : `#${idx}`;
+        const cntEl = document.getElementById('kamUniInlineCountBadge');
+        const totalBlks = Array.isArray(FULL_UNICODE_BLOCKS) ? FULL_UNICODE_BLOCKS.length : 311;
+        if (cntEl) cntEl.textContent = `${kamSelectedBlocks.length}/${totalBlks}`;
+        const grid = document.getElementById('kamUnifiedBlockGrid');
+        if (!grid || !Array.isArray(FULL_UNICODE_BLOCKS)) return;
+        const q = (document.getElementById('kamUnifiedBlockSearch')?.value || '').trim().toLowerCase();
+        const selSet = new Set(kamSelectedBlocks);
+        const frag = document.createDocumentFragment();
+        FULL_UNICODE_BLOCKS.forEach((b, idx) => {
+          if (q && !b.name.toLowerCase().includes(q)) return;
+          const checked = selSet.has(idx);
           const cnt = getKamSafeBlockChars(idx).length;
-          return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-orange-500/15 text-orange-600 dark:text-orange-300 border border-orange-500/40 font-mono">${escapeHtml(nm)}(${cnt})<button type="button" data-rm-kam-blk="${idx}" class="hover:text-rose-500 font-bold">×</button></span>`;
-        }).join('');
-        const more = kamSelectedBlocks.length > maxShow ? `<span class="text-zinc-500 font-mono">他 ${kamSelectedBlocks.length - maxShow} ブロック</span>` : '';
-        bar.innerHTML = `<span class="text-zinc-500 font-semibold">追加中Unicodeブロック(${kamSelectedBlocks.length}):</span>${chips}${more}<button type="button" id="kamClearBlocksBtn" class="ml-auto px-1.5 py-0.5 bg-zinc-200 dark:bg-zinc-800 hover:bg-rose-500 hover:text-white font-semibold">ブロック解除</button>`;
-        bar.querySelectorAll('[data-rm-kam-blk]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const rIdx = Number(btn.getAttribute('data-rm-kam-blk'));
-            kamSelectedBlocks = kamSelectedBlocks.filter(x => x !== rIdx);
-            renderKamSelectedBlocksBar();
+          const lbl = document.createElement('label');
+          lbl.className = `flex items-center justify-between gap-1 px-2 py-1 border cursor-pointer transition-colors ${checked ? 'bg-orange-500/15 border-orange-500 text-orange-600 dark:text-orange-300' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-orange-500/60'}`;
+          lbl.innerHTML = `<span class="flex items-center gap-1.5 min-w-0"><input type="checkbox" class="accent-orange-500 shrink-0" ${checked ? 'checked' : ''} /><span class="truncate" title="${escapeHtml(b.name)}">${escapeHtml(b.name)}</span></span><span class="text-[10px] font-mono text-zinc-400 shrink-0">${cnt.toLocaleString()}</span>`;
+          const chk = lbl.querySelector('input');
+          chk.addEventListener('change', () => {
+            if (chk.checked) {
+              if (!kamSelectedBlocks.includes(idx)) { kamSelectedBlocks.push(idx); kamSelectedBlocks.sort((a, b) => a - b); }
+            } else {
+              kamSelectedBlocks = kamSelectedBlocks.filter(x => x !== idx);
+            }
+            lbl.className = `flex items-center justify-between gap-1 px-2 py-1 border cursor-pointer transition-colors ${chk.checked ? 'bg-orange-500/15 border-orange-500 text-orange-600 dark:text-orange-300' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-orange-500/60'}`;
+            if (cntEl) cntEl.textContent = `${kamSelectedBlocks.length}/${totalBlks}`;
             updateKamPoolBadge();
             saveKamRandState();
             runKamnima();
           });
+          frag.appendChild(lbl);
         });
-        const clr = document.getElementById('kamClearBlocksBtn');
-        if (clr) clr.addEventListener('click', () => {
-          kamSelectedBlocks = [];
-          renderKamSelectedBlocksBar();
-          updateKamPoolBadge();
-          saveKamRandState();
-          runKamnima();
-        });
+        grid.innerHTML = '';
+        grid.appendChild(frag);
       }
 
       function updateKamPoolBadge() {
@@ -6200,7 +6172,7 @@
         try {
           kamRandState.len = Math.max(1, Math.min(500, parseInt(document.getElementById('kamRandLenInput')?.value, 10) || 16));
           kamRandState.scripts = Array.from(document.querySelectorAll('.kam-script-chk:checked')).map(c => c.value);
-          kamRandState.encCharMode = document.getElementById('kamEncCharMode')?.value || 'unicode_mix';
+          kamRandState.encCharMode = (Array.isArray(FULL_UNICODE_BLOCKS) && kamSelectedBlocks.length === FULL_UNICODE_BLOCKS.length) ? 'enc_unicode_full' : 'unicode_mix';
           kamRandState.selectedBlocks = kamSelectedBlocks.slice();
           kamRandState.customChars = document.getElementById('kamCustomCharsInput')?.value || '';
           kamRandState.useDecoy = document.getElementById('kamUseDecoyChk')?.checked !== false;
@@ -6233,9 +6205,8 @@
         const lenEl = document.getElementById('kamRandLenInput');
         if (lenEl) lenEl.value = String(kamRandState.len);
         document.querySelectorAll('.kam-script-chk').forEach(c => { c.checked = kamRandState.scripts.includes(c.value); });
-        const modeEl = document.getElementById('kamEncCharMode');
-        if (modeEl) modeEl.value = kamRandState.encCharMode || 'unicode_mix';
         kamSelectedBlocks = Array.isArray(kamRandState.selectedBlocks) ? kamRandState.selectedBlocks.slice() : [];
+        applyLegacyKamEncMode(kamRandState.encCharMode);
         kamKeyMode = kamRandState.keyMode === 'legacy' ? 'legacy' : 'ulke';
         kamUlkeState.decoyKeys = Array.isArray(kamRandState.decoyKeys) ? kamRandState.decoyKeys.slice(0, KAM_MAX_DECOY) : [];
         kamUlkeState.multiKeys = Array.isArray(kamRandState.multiKeys) ? kamRandState.multiKeys.slice(0, KAM_MAX_MULTI) : [];
@@ -6884,24 +6855,27 @@
           updateKamPoolBadge(); runKamnima();
         };
         document.getElementById('kamPresetDefaultBtn').addEventListener('click', () => {
-          document.getElementById('kamEncCharMode').value = 'unicode_mix';
-          kamSelectedBlocks = []; renderKamSelectedBlocksBar();
-          setKamScripts(['latin', 'digits']); saveKamRandState();
+          kamSelectedBlocks = [];
+          setKamScripts(['latin', 'digits']); renderKamSelectedBlocksBar(); saveKamRandState();
         });
         document.getElementById('kamPresetWorldBtn').addEventListener('click', () => {
-          document.getElementById('kamEncCharMode').value = 'unicode_mix';
-          kamSelectedBlocks = []; renderKamSelectedBlocksBar();
-          setKamScripts(['latin', 'digits', 'symbols', 'kanji', 'russian', 'hindi']); saveKamRandState();
+          kamSelectedBlocks = [];
+          setKamScripts(['latin', 'digits', 'symbols', 'kanji', 'russian', 'hindi']); renderKamSelectedBlocksBar(); saveKamRandState();
         });
         document.getElementById('kamPresetKoi8Btn').addEventListener('click', () => {
-          document.getElementById('kamEncCharMode').value = 'unicode_mix';
-          kamSelectedBlocks = []; renderKamSelectedBlocksBar();
-          setKamScripts(['russian']); saveKamRandState();
+          kamSelectedBlocks = [];
+          setKamScripts(['russian', 'enc_koi8r']); renderKamSelectedBlocksBar(); saveKamRandState();
         });
         document.getElementById('kamPresetFullUnicodeBtn').addEventListener('click', () => {
-          document.getElementById('kamEncCharMode').value = 'enc_unicode_full';
-          updateKamPoolBadge(); saveKamRandState(); runKamnima();
-          showToast(`Unicodeほぼ全て（全311ブロック・${getKamAlphabet().length.toLocaleString()}文字）を有効化しました`, 'success');
+          if (Array.isArray(FULL_UNICODE_BLOCKS)) kamSelectedBlocks = FULL_UNICODE_BLOCKS.map((_, i) => i);
+          renderKamSelectedBlocksBar(); updateKamPoolBadge(); saveKamRandState(); runKamnima();
+          showToast(`Unicodeほぼ全て（全311ブロック・${getKamAlphabet().length.toLocaleString()}文字）をチェックしました`, 'success');
+        });
+        document.getElementById('kamPresetClearAllBtn').addEventListener('click', () => {
+          kamSelectedBlocks = [];
+          document.querySelectorAll('.kam-script-chk').forEach(c => { c.checked = false; });
+          renderKamSelectedBlocksBar(); updateKamPoolBadge(); saveKamRandState(); runKamnima();
+          showToast('全チェックを解除しました（未選択時は標準の英語+数字を使用）', 'info');
         });
 
         // Kamnima Key Mode (Legacy / ULKE) Event Listeners
@@ -6992,7 +6966,7 @@
             app: 'PWE1.7 Kamnima',
             savedAt: new Date().toISOString(),
             engine: document.getElementById('kamEngineMode').value,
-            encCharMode: document.getElementById('kamEncCharMode').value,
+            encCharMode: (Array.isArray(FULL_UNICODE_BLOCKS) && kamSelectedBlocks.length === FULL_UNICODE_BLOCKS.length) ? 'enc_unicode_full' : 'unicode_mix',
             selectedBlocks: kamSelectedBlocks.slice(),
             scripts: Array.from(document.querySelectorAll('.kam-script-chk:checked')).map(c => c.value),
             customChars: document.getElementById('kamCustomCharsInput').value,
@@ -7033,15 +7007,11 @@
           const specialKey = document.getElementById('kamSpecialKey').value.trim() || '無し（通常）';
           const checkedScripts = Array.from(document.querySelectorAll('.kam-script-chk:checked')).map(c => c.parentElement.textContent.trim());
           const customChars = document.getElementById('kamCustomCharsInput').value.trim();
-          const encCharModeEl = document.getElementById('kamEncCharMode');
-          const encCharModeVal = encCharModeEl?.value || 'unicode_mix';
-          const encCharModeLabel = encCharModeEl ? encCharModeEl.options[encCharModeEl.selectedIndex].text : '';
           const alphaCnt = getKamAlphabet().length.toLocaleString();
-          const charSummary = encCharModeVal === 'enc_unicode_full'
+          const isAllUni = Array.isArray(FULL_UNICODE_BLOCKS) && kamSelectedBlocks.length === FULL_UNICODE_BLOCKS.length;
+          const charSummary = isAllUni
             ? `Unicodeほぼ全て (全311ブロック / ${alphaCnt}文字)`
-            : encCharModeVal === 'enc_unicode_blocks'
-              ? `Unicode選択ブロック (${kamSelectedBlocks.length}ブロック / ${alphaCnt}文字)`
-              : (encCharModeVal !== 'unicode_mix' ? `${encCharModeLabel} (${alphaCnt}文字)` : ((checkedScripts.join(' / ') || '英語+数字(標準)') + (kamSelectedBlocks.length ? ` + ${kamSelectedBlocks.length}ブロック` : '') + (customChars ? ` + 追加(${customChars.slice(0, 16)})` : '') + ` (${alphaCnt}文字)`));
+            : ((checkedScripts.join(' / ') || (kamSelectedBlocks.length ? '' : '英語+数字(標準)')) + (kamSelectedBlocks.length ? `${checkedScripts.length ? ' + ' : ''}Unicode${kamSelectedBlocks.length}ブロック` : '') + (customChars ? ` + 追加(${customChars.slice(0, 16)})` : '') + ` (${alphaCnt}文字)`);
           const decoy = document.getElementById('kamUseDecoyChk').checked ? 'あり（|ダミー付加）' : 'なし';
           renderKeyShotCard(
             'カムニマ式複雑科 鍵カード',
@@ -7244,7 +7214,7 @@
             enigma: JSON.parse(JSON.stringify(enigmaState)),
             kamnima: {
               engine: document.getElementById('kamEngineMode')?.value || 'rotor10',
-              encCharMode: document.getElementById('kamEncCharMode')?.value || 'unicode_mix',
+              encCharMode: (Array.isArray(FULL_UNICODE_BLOCKS) && kamSelectedBlocks.length === FULL_UNICODE_BLOCKS.length) ? 'enc_unicode_full' : 'unicode_mix',
               linkEnc: document.getElementById('kamAllEncSelect')?.value || 'none',
               keyMode: kamKeyMode,
               passKey: document.getElementById('kamPassKey')?.value || '',
@@ -7293,7 +7263,7 @@
           if (b.kamnima) {
             const k = b.kamnima;
             if (k.engine) document.getElementById('kamEngineMode').value = k.engine;
-            if (k.encCharMode) document.getElementById('kamEncCharMode').value = k.encCharMode;
+            if (k.encCharMode) applyLegacyKamEncMode(k.encCharMode);
             if (k.linkEnc) document.getElementById('kamAllEncSelect').value = k.linkEnc;
             if (k.keyMode === 'ulke' || k.keyMode === 'legacy') kamKeyMode = k.keyMode;
             if (typeof k.passKey === 'string') document.getElementById('kamPassKey').value = k.passKey;
@@ -7545,15 +7515,9 @@
         // PWE1.7 Editor Quick Random & Unicode Config Modal Events
         const erandModal = document.getElementById('editorRandModal');
         const erandBlockSel = document.getElementById('erandUniBlockSelect');
-        const kamBlockSel = document.getElementById('kamUniBlockSelect');
-        if (Array.isArray(FULL_UNICODE_BLOCKS)) {
+        if (Array.isArray(FULL_UNICODE_BLOCKS) && erandBlockSel) {
           FULL_UNICODE_BLOCKS.forEach((b, idx) => {
-            if (erandBlockSel) {
-              const o1 = document.createElement('option'); o1.value = String(idx); o1.textContent = `${b.name} (${Array.from(b.chars || '').length}字)`; erandBlockSel.appendChild(o1);
-            }
-            if (kamBlockSel) {
-              const o2 = document.createElement('option'); o2.value = String(idx); o2.textContent = `${b.name} (${Array.from(b.chars || '').length}字)`; kamBlockSel.appendChild(o2);
-            }
+            const o1 = document.createElement('option'); o1.value = String(idx); o1.textContent = `${b.name} (${Array.from(b.chars || '').length}字)`; erandBlockSel.appendChild(o1);
           });
         }
         document.getElementById('editorQuickRandBtn').addEventListener('click', generateEditorQuickRandom);
@@ -7613,7 +7577,7 @@
         // PWE1.7 Kamnima Enhanced Mode, Unicode Block Add & Full Bundle Save/Load
         loadKamRandState();
         syncKamRandStateToUI();
-        document.getElementById('kamEncCharMode').addEventListener('change', () => { updateKamPoolBadge(); saveKamRandState(); runKamnima(); });
+        renderKamSelectedBlocksBar();
         document.getElementById('kamRandLenInput').addEventListener('change', saveKamRandState);
         document.querySelectorAll('.kam-script-chk').forEach(c => c.addEventListener('change', saveKamRandState));
         document.getElementById('kamCustomCharsInput').addEventListener('input', saveKamRandState);
@@ -7658,105 +7622,37 @@
           kamRandState.history = []; saveKamRandState(); renderKamRandHistory();
           showToast('カムニマのランダム文字履歴を消去しました', 'info');
         });
-        document.getElementById('kamAddBlockCharsBtn').addEventListener('click', () => {
-          const idx = Number(kamBlockSel.value);
-          const blk = FULL_UNICODE_BLOCKS[idx];
-          if (!blk || !blk.chars) return;
-          if (!kamSelectedBlocks.includes(idx)) {
-            kamSelectedBlocks.push(idx);
-            kamSelectedBlocks.sort((a, b) => a - b);
-          }
-          renderKamSelectedBlocksBar();
-          updateKamPoolBadge();
-          saveKamRandState();
-          runKamnima();
-          showToast(`「${blk.name}」の全${getKamSafeBlockChars(idx).length.toLocaleString()}文字を追加しました`, 'success');
-        });
-
-        // Kamnima 311 Unicode Blocks Modal
-        const kamUniModal = document.getElementById('kamUniBlocksModal');
-        const kamUniGrid = document.getElementById('kamUniBlockGrid');
-        const kamUniSearch = document.getElementById('kamUniBlockSearch');
-        let kamUniModalDraft = new Set();
-
-        function updateKamUniModalCount() {
-          const badge = document.getElementById('kamUniModalCountBadge');
-          if (!badge) return;
-          let total = 0;
-          kamUniModalDraft.forEach(idx => { total += getKamSafeBlockChars(idx).length; });
-          badge.textContent = `${kamUniModalDraft.size} / ${FULL_UNICODE_BLOCKS.length} ブロック選択（約${total.toLocaleString()}文字）`;
-        }
-
-        function renderKamUniBlockGrid() {
-          if (!kamUniGrid || !Array.isArray(FULL_UNICODE_BLOCKS)) return;
-          const q = (kamUniSearch?.value || '').trim().toLowerCase();
-          const frag = document.createDocumentFragment();
-          FULL_UNICODE_BLOCKS.forEach((b, idx) => {
-            if (q && !b.name.toLowerCase().includes(q)) return;
-            const cnt = getKamSafeBlockChars(idx).length;
-            const checked = kamUniModalDraft.has(idx);
-            const lbl = document.createElement('label');
-            lbl.className = `flex items-center justify-between gap-1.5 px-2 py-1.5 border cursor-pointer transition-colors ${checked ? 'bg-orange-500/15 border-orange-500 text-orange-600 dark:text-orange-300' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 hover:border-orange-500/60'}`;
-            lbl.innerHTML = `<span class="flex items-center gap-1.5 min-w-0"><input type="checkbox" class="accent-orange-500 shrink-0" ${checked ? 'checked' : ''} /><span class="truncate font-medium" title="${escapeHtml(b.name)}">${escapeHtml(b.name)}</span></span><span class="text-[10px] font-mono text-zinc-500 shrink-0">${cnt.toLocaleString()}</span>`;
-            const chk = lbl.querySelector('input');
-            chk.addEventListener('change', () => {
-              if (chk.checked) kamUniModalDraft.add(idx); else kamUniModalDraft.delete(idx);
-              lbl.className = `flex items-center justify-between gap-1.5 px-2 py-1.5 border cursor-pointer transition-colors ${chk.checked ? 'bg-orange-500/15 border-orange-500 text-orange-600 dark:text-orange-300' : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 hover:border-orange-500/60'}`;
-              updateKamUniModalCount();
-            });
-            frag.appendChild(lbl);
-          });
-          kamUniGrid.innerHTML = '';
-          kamUniGrid.appendChild(frag);
-          updateKamUniModalCount();
-        }
-
-        document.getElementById('kamOpenUniBlocksBtn').addEventListener('click', () => {
-          kamUniModalDraft = new Set(kamSelectedBlocks);
-          if (kamUniSearch) kamUniSearch.value = '';
-          renderKamUniBlockGrid();
-          kamUniModal.classList.remove('hidden');
-        });
-        document.getElementById('kamUniCloseBtn').addEventListener('click', () => kamUniModal.classList.add('hidden'));
-        kamUniModal.addEventListener('click', (e) => { if (e.target === kamUniModal) kamUniModal.classList.add('hidden'); });
-        if (kamUniSearch) kamUniSearch.addEventListener('input', renderKamUniBlockGrid);
-        document.getElementById('kamUniSelAllBtn').addEventListener('click', () => {
-          kamUniModalDraft = new Set(FULL_UNICODE_BLOCKS.map((_, i) => i));
-          renderKamUniBlockGrid();
-        });
-        document.getElementById('kamUniSelNoneBtn').addEventListener('click', () => {
-          kamUniModalDraft = new Set();
-          renderKamUniBlockGrid();
-        });
-        const selectKamBlocksByRegex = (rx) => {
-          kamUniModalDraft = new Set();
-          FULL_UNICODE_BLOCKS.forEach((b, i) => { if (rx.test(b.name)) kamUniModalDraft.add(i); });
-          renderKamUniBlockGrid();
+        // Inline Unified 311 Unicode Block Checkmark Controls
+        const kamUniInlineSearch = document.getElementById('kamUnifiedBlockSearch');
+        if (kamUniInlineSearch) kamUniInlineSearch.addEventListener('input', renderKamSelectedBlocksBar);
+        const setKamInlineBlocks = (arr, msg) => {
+          kamSelectedBlocks = arr.slice().sort((a, b) => a - b);
+          renderKamSelectedBlocksBar(); updateKamPoolBadge(); saveKamRandState(); runKamnima();
+          if (msg) showToast(msg, 'success');
         };
-        document.getElementById('kamUniSelWorldBtn').addEventListener('click', () => selectKamBlocksByRegex(/Latin|Greek|Cyrillic|Arabic|Hebrew|Devanagari|Bengali|Gurmukhi|Gujarati|Oriya|Tamil|Telugu|Kannada|Malayalam|Sinhala|Thai|Lao|Tibetan|Myanmar|Georgian|Armenian|Ethiopic|Cherokee|Khmer|Mongolian|Hangul|Hiragana|Katakana/i));
-        document.getElementById('kamUniSelCjkBtn').addEventListener('click', () => selectKamBlocksByRegex(/CJK|Hiragana|Katakana|Kana|Kanbun|Bopomofo|Hangul/i));
-        document.getElementById('kamUniSelEmojiBtn').addEventListener('click', () => selectKamBlocksByRegex(/Emoji|Emoticon|Pictograph|Symbol|Dingbat|Arrow|Math|Geometric|Box Drawing|Block Elements|Braille|Musical|Playing Cards|Mahjong|Domino/i));
-        document.getElementById('kamUniSelAncientBtn').addEventListener('click', () => selectKamBlocksByRegex(/Runic|Ogham|Gothic|Linear|Cuneiform|Hieroglyph|Phoenician|Anatolian|Old |Ancient|Coptic|Glagolitic|Deseret|Shavian|Byzantine/i));
-        document.getElementById('kamUniApplyBtn').addEventListener('click', () => {
-          kamSelectedBlocks = Array.from(kamUniModalDraft).sort((a, b) => a - b);
-          if (kamSelectedBlocks.length === FULL_UNICODE_BLOCKS.length) {
-            document.getElementById('kamEncCharMode').value = 'enc_unicode_full';
-          } else if (kamSelectedBlocks.length > 0) {
-            document.getElementById('kamEncCharMode').value = 'enc_unicode_blocks';
-          }
-          renderKamSelectedBlocksBar();
-          updateKamPoolBadge();
-          saveKamRandState();
-          runKamnima();
-          kamUniModal.classList.add('hidden');
-          showToast(`Unicode ${kamSelectedBlocks.length}ブロック（${getKamAlphabet().length.toLocaleString()}文字）を適用しました`, 'success');
+        document.getElementById('kamUniInlineAllBtn').addEventListener('click', () => {
+          if (!Array.isArray(FULL_UNICODE_BLOCKS)) return;
+          setKamInlineBlocks(FULL_UNICODE_BLOCKS.map((_, i) => i), `全311ブロック（${getKamFullUnicodePool().length.toLocaleString()}文字）をチェックしました`);
         });
+        document.getElementById('kamUniInlineNoneBtn').addEventListener('click', () => {
+          setKamInlineBlocks([], 'Unicodeブロックのチェックを解除しました');
+        });
+        const selInlineByRx = (rx, label) => {
+          if (!Array.isArray(FULL_UNICODE_BLOCKS)) return;
+          const out = [];
+          FULL_UNICODE_BLOCKS.forEach((b, i) => { if (rx.test(b.name)) out.push(i); });
+          setKamInlineBlocks(out, `${label}（${out.length}ブロック）をチェックしました`);
+        };
+        document.getElementById('kamUniInlineWorldBtn').addEventListener('click', () => selInlineByRx(/Latin|Greek|Cyrillic|Arabic|Hebrew|Devanagari|Bengali|Gurmukhi|Gujarati|Oriya|Tamil|Telugu|Kannada|Malayalam|Sinhala|Thai|Lao|Tibetan|Myanmar|Georgian|Armenian|Ethiopic|Cherokee|Khmer|Mongolian|Hangul|Hiragana|Katakana/i, '世界の言語'));
+        document.getElementById('kamUniInlineCjkBtn').addEventListener('click', () => selInlineByRx(/CJK|Hiragana|Katakana|Kana|Kanbun|Bopomofo|Hangul/i, 'CJK漢字・かな'));
+        document.getElementById('kamUniInlineEmojiBtn').addEventListener('click', () => selInlineByRx(/Emoji|Emoticon|Pictograph|Symbol|Dingbat|Arrow|Math|Geometric|Box Drawing|Block Elements|Braille|Musical|Playing Cards|Mahjong|Domino/i, '絵文字・記号'));
+        document.getElementById('kamUniInlineAncientBtn').addEventListener('click', () => selInlineByRx(/Runic|Ogham|Gothic|Linear|Cuneiform|Hieroglyph|Phoenician|Anatolian|Old |Ancient|Coptic|Glagolitic|Deseret|Shavian|Byzantine/i, '古代文字・ルーン'));
         document.getElementById('kamSaveAllBtn').addEventListener('click', () => {
           const bundle = {
             app: 'PWE1.7 Kamnima FullBundle',
             savedAt: new Date().toISOString(),
             engine: document.getElementById('kamEngineMode').value,
-            encCharMode: document.getElementById('kamEncCharMode').value,
+            encCharMode: (Array.isArray(FULL_UNICODE_BLOCKS) && kamSelectedBlocks.length === FULL_UNICODE_BLOCKS.length) ? 'enc_unicode_full' : 'unicode_mix',
             linkEnc: document.getElementById('kamAllEncSelect').value,
             keyMode: kamKeyMode,
             passKey: document.getElementById('kamPassKey').value,
@@ -7784,7 +7680,7 @@
             try {
               const b = JSON.parse(String(r.result || '{}'));
               if (b.engine) document.getElementById('kamEngineMode').value = b.engine;
-              if (b.encCharMode) document.getElementById('kamEncCharMode').value = b.encCharMode;
+              if (b.encCharMode) applyLegacyKamEncMode(b.encCharMode);
               if (b.linkEnc) document.getElementById('kamAllEncSelect').value = b.linkEnc;
               if (typeof b.passKey === 'string') document.getElementById('kamPassKey').value = b.passKey;
               if (typeof b.specialKey === 'string') document.getElementById('kamSpecialKey').value = b.specialKey;
