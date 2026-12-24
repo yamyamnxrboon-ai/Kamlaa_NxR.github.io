@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniConvert 30 — 30種類対応 マルチ拡張子変換器</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+    }
+    .drop-active {
+      border-color: #38bdf8 !important;
+      background-color: rgba(56, 189, 248, 0.08) !important;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white font-bold text-sm">
+          30
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+            OmniConvert 30
+            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+              30形式対応
+            </span>
+          </h1>
+          <p class="text-xs text-slate-400">ブラウザ内ローカル処理・画像 / 動画 / 音声 / Excel互換・データ変換</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-show-formats" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          対応30形式一覧 &amp; 環境チェック
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Column: Input & Samples -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+      <!-- Mode Tabs -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-white">1. 入力ソース</h2>
+          <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800 text-xs">
+            <button id="tab-file-mode" type="button" class="px-2.5 py-1 rounded-md font-medium bg-sky-600 text-white transition">ファイル</button>
+            <button id="tab-text-mode" type="button" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition">テキスト直接入力</button>
+          </div>
+        </div>
+
+        <!-- File Drop Panel -->
+        <div id="panel-file-input">
+          <div id="drop-zone" class="border-2 border-dashed border-slate-700 hover:border-slate-500 rounded-xl p-6 text-center transition cursor-pointer bg-slate-950/50">
+            <input id="file-input" type="file" multiple class="hidden" />
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-800/80 flex items-center justify-center text-sky-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-slate-200">ファイルをドラッグ＆ドロップ</p>
+            <p class="text-xs text-slate-400 mt-1">またはクリックして複数ファイルを選択</p>
+            <p class="text-[11px] text-slate-500 mt-2">
+              画像 (JPG/PNG/SVG/GIF/WebP/BMP) ・ 動画 (MP4/WebM/OGV/AVI/MOV) ・ 音声 (WAV/OGG/MP3/M4A/FLAC) ・ テキスト/表 (TXT/CSV/TSV/JSON/XML/HTML/MD)
+            </p>
+          </div>
+
+          <!-- Quick Sample Generators -->
+          <div class="mt-4 pt-4 border-t border-slate-800">
+            <p class="text-xs font-medium text-slate-400 mb-2">テスト用サンプルを即座に追加：</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-sample-img" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                <span class="truncate">サンプル画像 (PNG)</span>
+              </button>
+              <button id="btn-sample-txt" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                <span class="truncate">表テキスト (TXT→Excel)</span>
+              </button>
+              <button id="btn-sample-audio" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-violet-400 shrink-0"></span>
+                <span class="truncate">サンプル音声 (WAV)</span>
+              </button>
+              <button id="btn-sample-video" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
+                <span class="truncate">サンプル動画 (WebM)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Text Direct Input Panel -->
+        <div id="panel-text-input" class="hidden space-y-3">
+          <div class="flex items-center gap-2">
+            <input id="direct-filename" type="text" value="table_data.txt" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500" placeholder="ファイル名 (例: data.txt)" />
+            <button id="btn-fill-sample-text" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition">例文入力</button>
+          </div>
+          <textarea id="direct-textarea" rows="7" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500 custom-scroll" placeholder="ここにテキスト・CSV・TSV・JSONなどを貼り付けてください...&#10;例:&#10;商品名,カテゴリ,単価,在庫&#10;キーボード,周辺機器,12800,15&#10;マウス,周辺機器,6400,32"></textarea>
+          <button id="btn-add-text-queue" type="button" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
+            入力テキストを変換キューに追加
+          </button>
+        </div>
+      </div>
+
+      <!-- Queue Summary -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            変換キュー
+            <span id="queue-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0件</span>
+          </h2>
+          <button id="btn-clear-queue" type="button" class="text-xs text-slate-400 hover:text-rose-400 transition disabled:opacity-40" disabled>
+            すべてクリア
+          </button>
+        </div>
+
+        <div id="queue-list" class="space-y-2 max-h-[340px] overflow-y-auto custom-scroll pr-1 flex-1">
+          <div class="text-center py-10 text-xs text-slate-500">
+            ファイルを追加するとここに表示されます
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Format Picker, Options & Results -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+      <!-- Target Format Selection -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-white">2. 出力拡張子を選択（30種類）</h2>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-slate-400">選択中:</span>
+            <span id="selected-format-badge" class="px-2.5 py-0.5 rounded-md font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">.png</span>
+          </div>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="category-tabs" class="flex flex-wrap gap-1.5 mb-3">
+          <button type="button" data-cat="all" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-sky-600 text-white transition">すべて (30)</button>
+          <button type="button" data-cat="image" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">画像 (10)</button>
+          <button type="button" data-cat="video" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">動画 (5)</button>
+          <button type="button" data-cat="audio" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">音声 (6)</button>
+          <button type="button" data-cat="data" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Excel互換・データ (9)</button>
+        </div>
+
+        <!-- Format Grid -->
+        <div id="format-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-56 overflow-y-auto custom-scroll pr-1"></div>
+
+        <!-- Selected Format Info Banner -->
+        <div id="format-info-banner" class="mt-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
+          <span id="format-info-text"></span>
+          <span id="format-engine-badge" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-800 text-slate-300"></span>
+        </div>
+
+        <!-- Dynamic Conversion Options -->
+        <div id="options-panel" class="mt-4 pt-4 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Convert Button & Progress -->
+        <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <button id="btn-convert" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2" disabled>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span id="btn-convert-label">変換を実行</span>
+          </button>
+          <div id="progress-wrap" class="hidden sm:w-48">
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span id="progress-status">変換中...</span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-sky-500 transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Output Results -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+            3. 変換結果
+            <span id="result-count" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0件</span>
+          </h2>
+          <div class="flex items-center gap-2">
+            <button id="btn-download-all" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-medium transition hidden">
+              すべてダウンロード
+            </button>
+            <button id="btn-clear-results" type="button" class="text-xs text-slate-400 hover:text-slate-200 transition hidden">
+              履歴クリア
+            </button>
+          </div>
+        </div>
+
+        <div id="results-list" class="space-y-3 max-h-[380px] overflow-y-auto custom-scroll pr-1 flex-1">
+          <div class="text-center py-10 text-xs text-slate-500">
+            変換を実行するとここにプレビューとダウンロードリンクが表示されます
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Formats Reference Modal -->
+  <div id="formats-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">対応30拡張子一覧と現在のブラウザ対応状況</h3>
+          <p class="text-xs text-slate-400 mt-0.5">すべての処理はクライアントサイドで実行されます。MediaRecorder系はブラウザのコーデック対応に依存します。</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="formats-modal-body" class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+        <h3 id="preview-modal-title" class="text-sm font-semibold text-white truncate">プレビュー</h3>
+        <button id="btn-close-preview" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="preview-modal-body" class="p-5 overflow-auto custom-scroll flex-1 flex items-center justify-center"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 30-FORMAT REGISTRY & BROWSER CAPABILITY DETECTION
+    // =========================================================================
+    function probeRecorder(mimeList) {
+      if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return null;
+      for (const m of mimeList) {
+        try {
+          if (MediaRecorder.isTypeSupported(m)) return m;
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    const REC_CAPS = {
+      mp4: probeRecorder(['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264', 'video/mp4']),
+      webm: probeRecorder(['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']),
+      ogv: probeRecorder(['video/ogg;codecs=theora,vorbis', 'video/ogg']),
+      mov: probeRecorder(['video/quicktime', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4']),
+      ogg: probeRecorder(['audio/ogg;codecs=opus', 'audio/ogg']),
+      m4a: probeRecorder(['audio/mp4;codecs=mp4a.40.2', 'audio/mp4']),
+      weba: probeRecorder(['audio/webm;codecs=opus', 'audio/webm'])
+    };
+
+    const FORMATS = [
+      // --- IMAGE (10) ---
+      { ext: 'png',  cat: 'image', label: 'PNG',  mime: 'image/png', engine: 'Canvas API', native: true, desc: '可逆圧縮・透過対応の標準画像形式（動画フレーム抽出にも対応）' },
+      { ext: 'jpg',  cat: 'image', label: 'JPG',  mime: 'image/jpeg', engine: 'Canvas API', native: true, desc: '写真向けJPEG形式（品質調整・透過背景塗りつぶし対応）' },
+      { ext: 'webp', cat: 'image', label: 'WEBP', mime: 'image/webp', engine: 'Canvas API', native: true, desc: '高圧縮・Web向けモダン画像形式' },
+      { ext: 'gif',  cat: 'image', label: 'GIF',  mime: 'image/gif', engine: '純JS GIF89a (LZW)', native: true, desc: '静止画および動画→アニメーションGIF89a変換に対応' },
+      { ext: 'svg',  cat: 'image', label: 'SVG',  mime: 'image/svg+xml', engine: '純JS SVG生成', native: true, desc: '画像・テキストからSVGドキュメントを生成' },
+      { ext: 'bmp',  cat: 'image', label: 'BMP',  mime: 'image/bmp', engine: '純JS 24bit BMP', native: true, desc: 'Windows標準の非圧縮24bitビットマップ' },
+      { ext: 'ico',  cat: 'image', label: 'ICO',  mime: 'image/x-icon', engine: '純JS PNG内包ICO', native: true, desc: 'ファビコン・Windowsアプリ用アイコン（サイズ指定可）' },
+      { ext: 'tga',  cat: 'image', label: 'TGA',  mime: 'image/x-tga', engine: '純JS 32bit TGA', native: true, desc: 'CG・ゲーム制作用 Truevision Targa（透過対応）' },
+      { ext: 'ppm',  cat: 'image', label: 'PPM',  mime: 'image/x-portable-pixmap', engine: '純JS Netpbm P6', native: true, desc: 'カラー非圧縮 Portable Pixmap (P6)' },
+      { ext: 'pgm',  cat: 'image', label: 'PGM',  mime: 'image/x-portable-graymap', engine: '純JS Netpbm P5', native: true, desc: 'グレースケール変換 Portable Graymap (P5)' },
+
+      // --- VIDEO (5) ---
+      { ext: 'avi',  cat: 'video', label: 'AVI',  mime: 'video/x-msvideo', engine: '純JS RIFF MJPEG', native: true, desc: 'ブラウザ非依存の純JS RIFF AVI (MJPEG) 生成（動画・静止画対応）' },
+      { ext: 'webm', cat: 'video', label: 'WEBM', mime: 'video/webm', engine: 'MediaRecorder', native: !!REC_CAPS.webm, desc: 'Web標準動画コンテナ (VP8/VP9)' },
+      { ext: 'mp4',  cat: 'video', label: 'MP4',  mime: 'video/mp4', engine: 'MediaRecorder', native: !!REC_CAPS.mp4, desc: '汎用MP4動画（ブラウザのMP4録画対応時に出力）' },
+      { ext: 'ogv',  cat: 'video', label: 'OGV',  mime: 'video/ogg', engine: 'MediaRecorder', native: !!REC_CAPS.ogv, desc: 'Ogg Video（ブラウザのOGV録画対応時に出力）' },
+      { ext: 'mov',  cat: 'video', label: 'MOV',  mime: 'video/quicktime', engine: 'MediaRecorder', native: !!REC_CAPS.mov, desc: 'QuickTimeコンテナ（対応ブラウザでISO BMFF出力）' },
+
+      // --- AUDIO (6) ---
+      { ext: 'wav',  cat: 'audio', label: 'WAV',  mime: 'audio/wav', engine: '純JS 16bit PCM', native: true, desc: '非圧縮リニアPCM WAV（動画からの音声抽出にも対応）' },
+      { ext: 'aiff', cat: 'audio', label: 'AIFF', mime: 'audio/aiff', engine: '純JS FORM AIFF', native: true, desc: 'Apple標準の非圧縮16bit PCM AIFF' },
+      { ext: 'au',   cat: 'audio', label: 'AU',   mime: 'audio/basic', engine: '純JS Sun/NeXT AU', native: true, desc: 'UNIX/Sun標準の16bit PCM .au 音声' },
+      { ext: 'weba', cat: 'audio', label: 'WEBA', mime: 'audio/webm', engine: 'MediaRecorder', native: !!REC_CAPS.weba, desc: 'WebM Opus音声コンテナ' },
+      { ext: 'ogg',  cat: 'audio', label: 'OGG',  mime: 'audio/ogg', engine: 'MediaRecorder', native: !!REC_CAPS.ogg, desc: 'Ogg Opus音声（ブラウザのOgg録音対応時に出力）' },
+      { ext: 'm4a',  cat: 'audio', label: 'M4A',  mime: 'audio/mp4', engine: 'MediaRecorder', native: !!REC_CAPS.m4a, desc: 'MP4音声 / AACコンテナ（対応ブラウザで出力）' },
+
+      // --- DATA / EXCEL / TEXT (9) ---
+      { ext: 'xlsx', cat: 'data', label: 'XLSX', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', engine: '純JS OOXML+ZIP', native: true, desc: 'Microsoft Excel標準ブック (.xlsx) — TXT/CSV/JSON等から直接生成' },
+      { ext: 'xls',  cat: 'data', label: 'XLS',  mime: 'application/vnd.ms-excel', engine: '純JS SpreadsheetML', native: true, desc: 'Excel互換XMLワークブック (.xls)' },
+      { ext: 'csv',  cat: 'data', label: 'CSV',  mime: 'text/csv', engine: '純JS CSV (BOM対応)', native: true, desc: 'Excel文字化け防止UTF-8 BOM付きCSV' },
+      { ext: 'tsv',  cat: 'data', label: 'TSV',  mime: 'text/tab-separated-values', engine: '純JS TSV', native: true, desc: 'タブ区切りテキスト（表計算貼り付け向け）' },
+      { ext: 'txt',  cat: 'data', label: 'TXT',  mime: 'text/plain', engine: '純JS テキスト', native: true, desc: 'プレーンテキスト（CSV/JSON/XML/HTML/MDから抽出）' },
+      { ext: 'json', cat: 'data', label: 'JSON', mime: 'application/json', engine: '純JS JSON', native: true, desc: '整形済みJSON配列/オブジェクト（表データ相互変換）' },
+      { ext: 'xml',  cat: 'data', label: 'XML',  mime: 'application/xml', engine: '純JS XML', native: true, desc: '構造化XMLドキュメント' },
+      { ext: 'html', cat: 'data', label: 'HTML', mime: 'text/html', engine: '純JS HTML表生成', native: true, desc: 'スタイル付きHTMLテーブル/ドキュメント' },
+      { ext: 'md',   cat: 'data', label: 'MD',   mime: 'text/markdown', engine: '純JS Markdown表', native: true, desc: 'GitHub互換Markdownテーブル/文書' }
+    ];
+
+    const CAT_LABELS = {
+      image: { name: '画像', color: 'emerald' },
+      video: { name: '動画', color: 'rose' },
+      audio: { name: '音声', color: 'violet' },
+      data:  { name: 'Excel互換・データ', color: 'amber' }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      queue: [],       // { id, file, name, ext, cat, size }
+      results: [],     // { id, srcName, outName, outExt, outCat, srcSize, outSize, blob, url, previewText }
+      selectedCat: 'all',
+      targetExt: 'png',
+      isConverting: false,
+      options: {
+        quality: 0.9,
+        bgColor: '#ffffff',
+        icoSize: 128,
+        maxWidth: 0,
+        videoFps: 12,
+        gifMaxFrames: 45,
+        audioRate: 44100,
+        audioChannels: 2,
+        delimiter: 'auto',
+        utf8Bom: true,
+        firstRowHeader: true
+      }
+    };
+
+    let uidCounter = 1;
+
+    // =========================================================================
+    // 3. UTILITIES
+    // =========================================================================
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function getExt(filename) {
+      const m = filename.toLowerCase().match(/\.([a-z0-9]+)$/);
+      return m ? m[1] : 'txt';
+    }
+
+    function getBaseName(filename) {
+      return filename.replace(/\.[^.]+$/, '') || 'converted';
+    }
+
+    function detectInputCategory(file) {
+      const ext = getExt(file.name);
+      const mime = (file.type || '').toLowerCase();
+      if (mime.startsWith('image/') || ['png','jpg','jpeg','webp','gif','svg','bmp','ico','tga','ppm','pgm','avif'].includes(ext)) return 'image';
+      if (mime.startsWith('video/') || ['mp4','webm','ogv','avi','mov','mkv','m4v'].includes(ext)) return 'video';
+      if (mime.startsWith('audio/') || ['wav','mp3','ogg','m4a','aac','flac','aiff','aif','au','weba','opus'].includes(ext)) return 'audio';
+      return 'data';
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 border-slate-600 text-slate-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200'
+      };
+      el.className = `px-3.5 py-2.5 rounded-xl border text-xs shadow-xl backdrop-blur transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. PURE-JS BINARY ENCODERS — IMAGE (BMP, ICO, TGA, PPM, PGM, GIF89a, SVG)
+    // =========================================================================
+    function encodeBMP(imageData) {
+      const { width, height, data } = imageData;
+      const rowStride = Math.ceil((width * 3) / 4) * 4;
+      const pixelDataSize = rowStride * height;
+      const fileSize = 54 + pixelDataSize;
+      const buf = new ArrayBuffer(fileSize);
+      const view = new DataView(buf);
+      const bytes = new Uint8Array(buf);
+
+      // BITMAPFILEHEADER
+      view.setUint16(0, 0x4d42, true); // 'BM'
+      view.setUint32(2, fileSize, true);
+      view.setUint32(10, 54, true);
+      // BITMAPINFOHEADER
+      view.setUint32(14, 40, true);
+      view.setInt32(18, width, true);
+      view.setInt32(22, height, true); // bottom-up
+      view.setUint16(26, 1, true);
+      view.setUint16(28, 24, true);
+      view.setUint32(34, pixelDataSize, true);
+
+      let offset = 54;
+      for (let y = height - 1; y >= 0; y--) {
+        for (let x = 0; x < width; x++) {
+          const i = (y * width + x) * 4;
+          bytes[offset++] = data[i + 2]; // B
+          bytes[offset++] = data[i + 1]; // G
+          bytes[offset++] = data[i];     // R
+        }
+        const pad = rowStride - width * 3;
+        offset += pad;
+      }
+      return new Blob([buf], { type: 'image/bmp' });
+    }
+
+    function encodeTGA(imageData) {
+      const { width, height, data } = imageData;
+      const buf = new ArrayBuffer(18 + width * height * 4);
+      const view = new DataView(buf);
+      const bytes = new Uint8Array(buf);
+      view.setUint8(2, 2); // Uncompressed True-Color
+      view.setUint16(12, width, true);
+      view.setUint16(14, height, true);
+      view.setUint8(16, 32); // 32-bit BGRA
+      view.setUint8(17, 0x28); // top-left origin + 8 alpha bits
+
+      let p = 18;
+      for (let i = 0; i < data.length; i += 4) {
+        bytes[p++] = data[i + 2];
+        bytes[p++] = data[i + 1];
+        bytes[p++] = data[i];
+        bytes[p++] = data[i + 3];
+      }
+      return new Blob([buf], { type: 'image/x-tga' });
+    }
+
+    function encodePPM(imageData) {
+      const { width, height, data } = imageData;
+      const header = new TextEncoder().encode(`P6\n${width} ${height}\n255\n`);
+      const out = new Uint8Array(header.length + width * height * 3);
+      out.set(header, 0);
+      let p = header.length;
+      for (let i = 0; i < data.length; i += 4) {
+        out[p++] = data[i];
+        out[p++] = data[i + 1];
+        out[p++] = data[i + 2];
+      }
+      return new Blob([out], { type: 'image/x-portable-pixmap' });
+    }
+
+    function encodePGM(imageData) {
+      const { width, height, data } = imageData;
+      const header = new TextEncoder().encode(`P5\n${width} ${height}\n255\n`);
+      const out = new Uint8Array(header.length + width * height);
+      out.set(header, 0);
+      let p = header.length;
+      for (let i = 0; i < data.length; i += 4) {
+        out[p++] = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+      }
+      return new Blob([out], { type: 'image/x-portable-graymap' });
+    }
+
+    async function encodeICO(canvas, size) {
+      const s = Math.min(256, Math.max(16, size || 128));
+      const tmp = document.createElement('canvas');
+      tmp.width = s;
+      tmp.height = s;
+      const ctx = tmp.getContext('2d');
+      const scale = Math.min(s / canvas.width, s / canvas.height);
+      const dw = canvas.width * scale;
+      const dh = canvas.height * scale;
+      ctx.drawImage(canvas, (s - dw) / 2, (s - dh) / 2, dw, dh);
+      const pngBlob = await new Promise(res => tmp.toBlob(res, 'image/png'));
+      const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+
+      const buf = new ArrayBuffer(22 + pngBytes.length);
+      const view = new DataView(buf);
+      view.setUint16(0, 0, true); // reserved
+      view.setUint16(2, 1, true); // ICO type
+      view.setUint16(4, 1, true); // 1 image
+      view.setUint8(6, s >= 256 ? 0 : s);
+      view.setUint8(7, s >= 256 ? 0 : s);
+      view.setUint8(8, 0);
+      view.setUint8(9, 0);
+      view.setUint16(10, 1, true);
+      view.setUint16(12, 32, true);
+      view.setUint32(14, pngBytes.length, true);
+      view.setUint32(18, 22, true);
+      new Uint8Array(buf, 22).set(pngBytes);
+      return new Blob([buf], { type: 'image/x-icon' });
+    }
+
+    // Pure-JS GIF89a Encoder (supports single frame & multi-frame animation)
+    function encodeGIF89a(frames, width, height, delayCs = 8) {
+      // Build 256-color palette: 6x6x6 color cube (216) + 40 grayscale levels
+      const palette = new Uint8Array(256 * 3);
+      let pi = 0;
+      for (let r = 0; r < 6; r++) {
+        for (let g = 0; g < 6; g++) {
+          for (let b = 0; b < 6; b++) {
+            palette[pi++] = Math.round(r * 51);
+            palette[pi++] = Math.round(g * 51);
+            palette[pi++] = Math.round(b * 51);
+          }
+        }
+      }
+      for (let i = 0; i < 40; i++) {
+        const v = Math.round((i / 39) * 255);
+        palette[pi++] = v;
+        palette[pi++] = v;
+        palette[pi++] = v;
+      }
+
+      const out = [];
+      const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+      const pushU16 = (v) => { out.push(v & 0xff, (v >> 8) & 0xff); };
+
+      // Header
+      pushStr('GIF89a');
+      pushU16(width);
+      pushU16(height);
+      out.push(0xf7, 0, 0); // GCT flag=1, colorRes=7, sort=0, size=7 (256 colors)
+      for (let i = 0; i < palette.length; i++) out.push(palette[i]);
+
+      // Loop forever if animated
+      if (frames.length > 1) {
+        out.push(0x21, 0xff, 0x0b);
+        pushStr('NETSCAPE2.0');
+        out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+      }
+
+      function quantizeFrame(rgba) {
+        const idx = new Uint8Array(width * height);
+        for (let i = 0, p = 0; p < idx.length; i += 4, p++) {
+          const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
+          // Check near-grayscale
+          if (Math.abs(r - g) < 8 && Math.abs(g - b) < 8) {
+            const lum = (r + g + b) / 3;
+            idx[p] = 216 + Math.min(39, Math.round((lum / 255) * 39));
+          } else {
+            const ri = Math.round((r / 255) * 5);
+            const gi = Math.round((g / 255) * 5);
+            const bi = Math.round((b / 255) * 5);
+            idx[p] = ri * 36 + gi * 6 + bi;
+          }
+        }
+        return idx;
+      }
+
+      function lzwEncode(indices) {
+        const minCodeSize = 8;
+        const clearCode = 256;
+        const eoiCode = 257;
+        const bytes = [];
+        let bitBuf = 0;
+        let bitCount = 0;
+        let codeSize = 9;
+        let nextCode = 258;
+        let dict = new Map();
+
+        function emit(code) {
+          bitBuf |= code << bitCount;
+          bitCount += codeSize;
+          while (bitCount >= 8) {
+            bytes.push(bitBuf & 0xff);
+            bitBuf >>= 8;
+            bitCount -= 8;
+          }
+        }
+
+        emit(clearCode);
+        let prefix = indices[0];
+        for (let i = 1; i < indices.length; i++) {
+          const k = indices[i];
+          const key = (prefix << 8) | k;
+          const found = dict.get(key);
+          if (found !== undefined) {
+            prefix = found;
+          } else {
+            emit(prefix);
+            if (nextCode < 4096) {
+              dict.set(key, nextCode++);
+              if (nextCode === (1 << codeSize) + 1 && codeSize < 12) {
+                codeSize++;
+              }
+            } else {
+              emit(clearCode);
+              dict = new Map();
+              codeSize = 9;
+              nextCode = 258;
+            }
+            prefix = k;
+          }
+        }
+        emit(prefix);
+        emit(eoiCode);
+        if (bitCount > 0) bytes.push(bitBuf & 0xff);
+
+        // Write minCodeSize + sub-blocks
+        out.push(minCodeSize);
+        for (let i = 0; i < bytes.length; i += 255) {
+          const chunk = bytes.slice(i, i + 255);
+          out.push(chunk.length);
+          for (let j = 0; j < chunk.length; j++) out.push(chunk[j]);
+        }
+        out.push(0); // block terminator
+      }
+
+      for (const frameData of frames) {
+        // Graphic Control Extension
+        out.push(0x21, 0xf9, 0x04, 0x04);
+        pushU16(delayCs);
+        out.push(0x00, 0x00);
+
+        // Image Descriptor
+        out.push(0x2c);
+        pushU16(0);
+        pushU16(0);
+        pushU16(width);
+        pushU16(height);
+        out.push(0x00);
+
+        const indexed = quantizeFrame(frameData);
+        lzwEncode(indexed);
+      }
+
+      out.push(0x3b); // Trailer
+      return new Blob([new Uint8Array(out)], { type: 'image/gif' });
+    }
+
+    // =========================================================================
+    // 5. PURE-JS AVI (RIFF MJPEG) ENCODER
+    // =========================================================================
+    function encodeAVI(jpegFrames, width, height, fps) {
+      const numFrames = jpegFrames.length;
+      const microSecPerFrame = Math.round(1000000 / Math.max(1, fps));
+      let maxFrameSize = 0;
+      let moviContentSize = 4; // 'movi'
+      for (const f of jpegFrames) {
+        if (f.length > maxFrameSize) maxFrameSize = f.length;
+        const padded = f.length + (f.length % 2);
+        moviContentSize += 8 + padded;
+      }
+
+      const chunks = [];
+      function u32(v) {
+        const b = new Uint8Array(4);
+        new DataView(b.buffer).setUint32(0, v >>> 0, true);
+        return b;
+      }
+      function u16(v) {
+        const b = new Uint8Array(2);
+        new DataView(b.buffer).setUint16(0, v & 0xffff, true);
+        return b;
+      }
+      function fcc(s) {
+        return new Uint8Array([s.charCodeAt(0), s.charCodeAt(1), s.charCodeAt(2), s.charCodeAt(3)]);
+      }
+      function concat(...arrs) {
+        let len = 0;
+        for (const a of arrs) len += a.length;
+        const res = new Uint8Array(len);
+        let off = 0;
+        for (const a of arrs) { res.set(a, off); off += a.length; }
+        return res;
+      }
+
+      // avih (56 bytes)
+      const avihData = concat(
+        u32(microSecPerFrame), u32(maxFrameSize * fps), u32(0), u32(0x10), // AVIF_HASINDEX
+        u32(numFrames), u32(0), u32(1), u32(maxFrameSize),
+        u32(width), u32(height), u32(0), u32(0), u32(0), u32(0)
+      );
+      const avih = concat(fcc('avih'), u32(avihData.length), avihData);
+
+      // strh (56 bytes)
+      const strhData = concat(
+        fcc('vids'), fcc('MJPG'), u32(0), u16(0), u16(0), u32(0),
+        u32(1), u32(fps), u32(0), u32(numFrames), u32(maxFrameSize),
+        u32(0xffffffff), u32(0), u16(0), u16(0), u16(width), u16(height)
+      );
+      const strh = concat(fcc('strh'), u32(strhData.length), strhData);
+
+      // strf (BITMAPINFOHEADER 40 bytes)
+      const strfData = concat(
+        u32(40), u32(width), u32(height), u16(1), u16(24),
+        fcc('MJPG'), u32(width * height * 3), u32(0), u32(0), u32(0), u32(0)
+      );
+      const strf = concat(fcc('strf'), u32(strfData.length), strfData);
+
+      const strlBody = concat(fcc('strl'), strh, strf);
+      const strl = concat(fcc('LIST'), u32(strlBody.length), strlBody);
+
+      const hdrlBody = concat(fcc('hdrl'), avih, strl);
+      const hdrl = concat(fcc('LIST'), u32(hdrlBody.length), hdrlBody);
+
+      // movi + idx1
+      const moviHeader = concat(fcc('LIST'), u32(moviContentSize), fcc('movi'));
+      chunks.push(hdrl, moviHeader);
+
+      const idxEntries = [];
+      let relOffset = 4;
+      for (const f of jpegFrames) {
+        chunks.push(fcc('00dc'), u32(f.length), f);
+        if (f.length % 2 === 1) chunks.push(new Uint8Array([0]));
+        idxEntries.push(concat(fcc('00dc'), u32(0x10), u32(relOffset), u32(f.length)));
+        relOffset += 8 + f.length + (f.length % 2);
+      }
+
+      const idxBody = concat(...idxEntries);
+      const idx1 = concat(fcc('idx1'), u32(idxBody.length), idxBody);
+      chunks.push(idx1);
+
+      let totalPayload = 4; // 'AVI '
+      for (const c of chunks) totalPayload += c.length;
+      const riffHeader = concat(fcc('RIFF'), u32(totalPayload), fcc('AVI '));
+
+      return new Blob([riffHeader, ...chunks], { type: 'video/x-msvideo' });
+    }
+
+    // =========================================================================
+    // 6. PURE-JS AUDIO ENCODERS (WAV, AIFF, AU)
+    // =========================================================================
+    function resampleAudioBuffer(audioBuf, targetRate, targetCh) {
+      const ch = Math.min(targetCh, audioBuf.numberOfChannels);
+      const srcRate = audioBuf.sampleRate;
+      const ratio = srcRate / targetRate;
+      const outLen = Math.max(1, Math.floor(audioBuf.length / ratio));
+      const channels = [];
+      for (let c = 0; c < targetCh; c++) {
+        const src = audioBuf.getChannelData(Math.min(c, audioBuf.numberOfChannels - 1));
+        const dst = new Float32Array(outLen);
+        for (let i = 0; i < outLen; i++) {
+          const pos = i * ratio;
+          const idx = Math.floor(pos);
+          const frac = pos - idx;
+          const s0 = src[idx] || 0;
+          const s1 = src[Math.min(idx + 1, src.length - 1)] || 0;
+          dst[i] = s0 + (s1 - s0) * frac;
+        }
+        channels.push(dst);
+      }
+      return { channels, sampleRate: targetRate, length: outLen, numberOfChannels: targetCh };
+    }
+
+    function encodeWAV(pcm) {
+      const { channels, sampleRate, length, numberOfChannels } = pcm;
+      const dataSize = length * numberOfChannels * 2;
+      const buf = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, numberOfChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numberOfChannels * 2, true);
+      view.setUint16(32, numberOfChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let off = 44;
+      for (let i = 0; i < length; i++) {
+        for (let c = 0; c < numberOfChannels; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          off += 2;
+        }
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    function writeFloat80BE(view, offset, value) {
+      if (value === 0) {
+        for (let i = 0; i < 10; i++) view.setUint8(offset + i, 0);
+        return;
+      }
+      const sign = value < 0 ? 0x8000 : 0;
+      let v = Math.abs(value);
+      let exp = Math.floor(Math.log2(v));
+      let mant = v / Math.pow(2, exp);
+      const hi = Math.floor(mant * Math.pow(2, 31));
+      const lo = Math.floor((mant * Math.pow(2, 31) - hi) * Math.pow(2, 32));
+      view.setUint16(offset, sign | ((exp + 16383) & 0x7fff), false);
+      view.setUint32(offset + 2, hi >>> 0, false);
+      view.setUint32(offset + 6, lo >>> 0, false);
+    }
+
+    function encodeAIFF(pcm) {
+      const { channels, sampleRate, length, numberOfChannels } = pcm;
+      const soundDataSize = length * numberOfChannels * 2;
+      const totalSize = 54 + soundDataSize;
+      const buf = new ArrayBuffer(totalSize);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      writeStr(0, 'FORM');
+      view.setUint32(4, totalSize - 8, false);
+      writeStr(8, 'AIFF');
+      writeStr(12, 'COMM');
+      view.setUint32(16, 18, false);
+      view.setUint16(20, numberOfChannels, false);
+      view.setUint32(22, length, false);
+      view.setUint16(26, 16, false);
+      writeFloat80BE(view, 28, sampleRate);
+      writeStr(38, 'SSND');
+      view.setUint32(42, soundDataSize + 8, false);
+      view.setUint32(46, 0, false); // offset
+      view.setUint32(50, 0, false); // blockSize
+
+      let off = 54;
+      for (let i = 0; i < length; i++) {
+        for (let c = 0; c < numberOfChannels; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, false);
+          off += 2;
+        }
+      }
+      return new Blob([buf], { type: 'audio/aiff' });
+    }
+
+    function encodeAU(pcm) {
+      const { channels, sampleRate, length, numberOfChannels } = pcm;
+      const dataSize = length * numberOfChannels * 2;
+      const buf = new ArrayBuffer(24 + dataSize);
+      const view = new DataView(buf);
+      view.setUint32(0, 0x2e736e64, false); // '.snd'
+      view.setUint32(4, 24, false);         // header size
+      view.setUint32(8, dataSize, false);
+      view.setUint32(12, 3, false);         // 16-bit linear PCM
+      view.setUint32(16, sampleRate, false);
+      view.setUint32(20, numberOfChannels, false);
+
+      let off = 24;
+      for (let i = 0; i < length; i++) {
+        for (let c = 0; c < numberOfChannels; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, false);
+          off += 2;
+        }
+      }
+      return new Blob([buf], { type: 'audio/basic' });
+    }
+
+    // =========================================================================
+    // 7. PURE-JS DATA / EXCEL (.xlsx, .xls, .csv, .tsv, .json, .xml, .html, .md, .txt)
+    // =========================================================================
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipStore(files) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = typeof f.content === 'string' ? enc.encode(f.content) : f.content;
+        const crc = crc32(dataBytes);
+
+        // Local File Header (30 + name)
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0, true);
+        lv.setUint16(8, 0, true); // Store (no compression)
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5421, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+
+        localParts.push(new Uint8Array(lh), dataBytes);
+
+        // Central Directory Header (46 + name)
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5421, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+
+        centralParts.push(new Uint8Array(ch));
+        offset += lh.byteLength + dataBytes.length;
+      }
+
+      let centralSize = 0;
+      for (const c of centralParts) centralSize += c.length;
+
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    function colIndexToLetter(idx) {
+      let s = '';
+      let n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function encodeXLSX(rows) {
+      let sheetRowsXml = '';
+      for (let r = 0; r < rows.length; r++) {
+        sheetRowsXml += `<row r="${r + 1}">`;
+        const row = rows[r];
+        for (let c = 0; c < row.length; c++) {
+          const ref = colIndexToLetter(c) + (r + 1);
+          const raw = row[c] === undefined || row[c] === null ? '' : String(row[c]);
+          const trimmed = raw.trim();
+          const isNum = trimmed !== '' && !isNaN(Number(trimmed)) && !/^0\d+/.test(trimmed);
+          if (isNum) {
+            sheetRowsXml += `<c r="${ref}"><v>${Number(trimmed)}</v></c>`;
+          } else {
+            sheetRowsXml += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(raw)}</t></is></c>`;
+          }
+        }
+        sheetRowsXml += `</row>`;
+      }
+
+      const files = [
+        {
+          name: '[Content_Types].xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+</Types>`
+        },
+        {
+          name: '_rels/.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+        },
+        {
+          name: 'xl/workbook.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`
+        },
+        {
+          name: 'xl/_rels/workbook.xml.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+</Relationships>`
+        },
+        {
+          name: 'xl/worksheets/sheet1.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetData>${sheetRowsXml}</sheetData>
+</worksheet>`
+        }
+      ];
+      return buildZipStore(files);
+    }
+
+    function encodeXLS(rows) {
+      let body = '';
+      for (const row of rows) {
+        body += '   <Row>\n';
+        for (const cell of row) {
+          const raw = cell === undefined || cell === null ? '' : String(cell);
+          const trimmed = raw.trim();
+          const isNum = trimmed !== '' && !isNaN(Number(trimmed)) && !/^0\d+/.test(trimmed);
+          body += isNum
+            ? `    <Cell><Data ss:Type="Number">${Number(trimmed)}</Data></Cell>\n`
+            : `    <Cell><Data ss:Type="String">${escapeXml(raw)}</Data></Cell>\n`;
+        }
+        body += '   </Row>\n';
+      }
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Worksheet ss:Name="Sheet1">
+  <Table>
+${body}  </Table>
+ </Worksheet>
+</Workbook>`;
+      return new Blob([xml], { type: 'application/vnd.ms-excel' });
+    }
+
+    function parseDelimited(text, delim) {
+      const rows = [];
+      let cur = [];
+      let field = '';
+      let inQuote = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQuote) {
+          if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+          else if (ch === '"') inQuote = false;
+          else field += ch;
+        } else {
+          if (ch === '"') inQuote = true;
+          else if (ch === delim) { cur.push(field); field = ''; }
+          else if (ch === '\r') { /* skip */ }
+          else if (ch === '\n') { cur.push(field); rows.push(cur); cur = []; field = ''; }
+          else field += ch;
+        }
+      }
+      if (field.length > 0 || cur.length > 0) {
+        cur.push(field);
+        rows.push(cur);
+      }
+      return rows.filter(r => r.some(c => c.trim() !== ''));
+    }
+
+    function parseTextToRows(text, srcExt, delimiterOpt) {
+      const clean = text.replace(/^\uFEFF/, '').trim();
+      if (!clean) return [['']];
+
+      // JSON input
+      if (srcExt === 'json' || (clean.startsWith('[') || clean.startsWith('{'))) {
+        try {
+          const parsed = JSON.parse(clean);
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          if (arr.length > 0 && typeof arr[0] === 'object' && arr[0] !== null) {
+            const keys = Array.from(new Set(arr.flatMap(o => Object.keys(o || {}))));
+            const rows = [keys];
+            for (const item of arr) {
+              rows.push(keys.map(k => {
+                const v = item ? item[k] : '';
+                return typeof v === 'object' && v !== null ? JSON.stringify(v) : (v ?? '');
+              }));
+            }
+            return rows;
+          }
+          return arr.map(v => [String(v)]);
+        } catch (_) {}
+      }
+
+      // XML input
+      if (srcExt === 'xml' || clean.startsWith('<?xml') || (clean.startsWith('<') && !clean.toLowerCase().includes('<html'))) {
+        try {
+          const doc = new DOMParser().parseFromString(clean, 'application/xml');
+          if (!doc.querySelector('parsererror')) {
+            const children = Array.from(doc.documentElement.children);
+            if (children.length > 0) {
+              const keys = Array.from(new Set(children.flatMap(el => Array.from(el.children).map(c => c.tagName))));
+              if (keys.length > 0) {
+                const rows = [keys];
+                for (const el of children) {
+                  rows.push(keys.map(k => el.querySelector(k)?.textContent || ''));
+                }
+                return rows;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      // HTML table input
+      if (srcExt === 'html' || srcExt === 'htm' || clean.toLowerCase().includes('<table')) {
+        const doc = new DOMParser().parseFromString(clean, 'text/html');
+        const trs = Array.from(doc.querySelectorAll('tr'));
+        if (trs.length > 0) {
+          return trs.map(tr => Array.from(tr.querySelectorAll('th,td')).map(td => td.textContent.trim()));
+        }
+      }
+
+      // Markdown table input
+      const lines = clean.split(/\r?\n/);
+      if (srcExt === 'md' && lines.length >= 2 && lines[0].includes('|') && /^\s*\|?[\s:-]+\|/.test(lines[1])) {
+        const mdRows = [];
+        for (let i = 0; i < lines.length; i++) {
+          if (i === 1) continue; // separator
+          const row = lines[i].trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+          if (row.some(c => c !== '')) mdRows.push(row);
+        }
+        if (mdRows.length > 0) return mdRows;
+      }
+
+      // Delimiter detection
+      let delim = delimiterOpt;
+      if (delim === 'auto') {
+        const sample = lines.slice(0, 5).join('\n');
+        const tabCount = (sample.match(/\t/g) || []).length;
+        const commaCount = (sample.match(/,/g) || []).length;
+        if (srcExt === 'tsv' || (tabCount > 0 && tabCount >= commaCount)) delim = '\t';
+        else if (srcExt === 'csv' || commaCount > 0) delim = ',';
+        else delim = '\n';
+      } else if (delim === 'tab') delim = '\t';
+      else if (delim === 'comma') delim = ',';
+      else if (delim === 'space') delim = ' ';
+      else if (delim === 'line') delim = '\n';
+
+      if (delim === '\n') {
+        return lines.map(l => [l]);
+      }
+      if (delim === ' ') {
+        return lines.map(l => l.trim().split(/\s+/));
+      }
+      return parseDelimited(clean, delim);
+    }
+
+    function serializeRows(rows, targetExt, opts) {
+      const normalized = rows.length ? rows : [['']];
+      const maxCols = Math.max(...normalized.map(r => r.length));
+      const padded = normalized.map(r => {
+        const copy = r.slice();
+        while (copy.length < maxCols) copy.push('');
+        return copy;
+      });
+
+      if (targetExt === 'xlsx') {
+        return { blob: encodeXLSX(padded), preview: padded.slice(0, 8).map(r => r.join(' | ')).join('\n') };
+      }
+      if (targetExt === 'xls') {
+        return { blob: encodeXLS(padded), preview: padded.slice(0, 8).map(r => r.join(' | ')).join('\n') };
+      }
+      if (targetExt === 'csv') {
+        const csv = padded.map(r => r.map(v => {
+          const s = String(v);
+          return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        }).join(',')).join('\r\n');
+        const content = (opts.utf8Bom ? '\uFEFF' : '') + csv;
+        return { blob: new Blob([content], { type: 'text/csv;charset=utf-8' }), preview: csv };
+      }
+      if (targetExt === 'tsv') {
+        const tsv = padded.map(r => r.map(v => String(v).replace(/\t/g, ' ')).join('\t')).join('\r\n');
+        return { blob: new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8' }), preview: tsv };
+      }
+      if (targetExt === 'txt') {
+        const txt = padded.map(r => r.join('\t')).join('\n');
+        return { blob: new Blob([txt], { type: 'text/plain;charset=utf-8' }), preview: txt };
+      }
+      if (targetExt === 'json') {
+        let obj;
+        if (opts.firstRowHeader && padded.length > 1) {
+          const headers = padded[0].map((h, idx) => h.trim() || `col_${idx + 1}`);
+          obj = padded.slice(1).map(r => {
+            const rec = {};
+            headers.forEach((h, i) => { rec[h] = r[i]; });
+            return rec;
+          });
+        } else {
+          obj = padded;
+        }
+        const str = JSON.stringify(obj, null, 2);
+        return { blob: new Blob([str], { type: 'application/json;charset=utf-8' }), preview: str };
+      }
+      if (targetExt === 'xml') {
+        const headers = opts.firstRowHeader && padded.length > 1
+          ? padded[0].map((h, i) => (h.trim().replace(/[^a-zA-Z0-9_-]/g, '_') || `col_${i + 1}`).replace(/^([^a-zA-Z_])/, '_$1'))
+          : Array.from({ length: maxCols }, (_, i) => `col_${i + 1}`);
+        const dataRows = opts.firstRowHeader && padded.length > 1 ? padded.slice(1) : padded;
+        let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<records>\n';
+        for (const r of dataRows) {
+          xml += '  <record>\n';
+          for (let i = 0; i < headers.length; i++) {
+            xml += `    <${headers[i]}>${escapeXml(r[i])}</${headers[i]}>\n`;
+          }
+          xml += '  </record>\n';
+        }
+        xml += '</records>';
+        return { blob: new Blob([xml], { type: 'application/xml;charset=utf-8' }), preview: xml };
+      }
+      if (targetExt === 'html') {
+        const headRow = opts.firstRowHeader && padded.length > 1 ? padded[0] : null;
+        const bodyRows = headRow ? padded.slice(1) : padded;
+        const thead = headRow ? `<thead><tr>${headRow.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>` : '';
+        const tbody = `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>Exported Table</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:left}th{background:#f1f5f9}</style></head><body><table>${thead}${tbody}</table></body></html>`;
+        return { blob: new Blob([html], { type: 'text/html;charset=utf-8' }), preview: html };
+      }
+      if (targetExt === 'md') {
+        const header = padded[0].map(c => String(c).replace(/\|/g, '\\|'));
+        const sep = header.map(() => '---');
+        const body = padded.slice(1).map(r => r.map(c => String(c).replace(/\|/g, '\\|')));
+        const lines = [
+          `| ${header.join(' | ')} |`,
+          `| ${sep.join(' | ')} |`,
+          ...body.map(r => `| ${r.join(' | ')} |`)
+        ];
+        const md = lines.join('\n');
+        return { blob: new Blob([md], { type: 'text/markdown;charset=utf-8' }), preview: md };
+      }
+      throw new Error(`未対応のデータ形式: .${targetExt}`);
+    }
+
+    // =========================================================================
+    // 8. CORE CONVERSION PIPELINE
+    // =========================================================================
+    async function loadImageFromFile(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.decoding = 'async';
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+          img.src = url;
+        });
+        return img;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function drawToCanvas(source, width, height, fillBg) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(width));
+      canvas.height = Math.max(1, Math.round(height));
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (fillBg) {
+        ctx.fillStyle = fillBg;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      return canvas;
+    }
+
+    async function convertImageCanvasToTarget(canvas, targetExt, opts) {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (targetExt === 'png') {
+        return await new Promise(res => canvas.toBlob(res, 'image/png'));
+      }
+      if (targetExt === 'jpg') {
+        const filled = drawToCanvas(canvas, canvas.width, canvas.height, opts.bgColor || '#ffffff');
+        return await new Promise(res => filled.toBlob(res, 'image/jpeg', opts.quality));
+      }
+      if (targetExt === 'webp') {
+        return await new Promise(res => canvas.toBlob(res, 'image/webp', opts.quality));
+      }
+      if (targetExt === 'bmp') {
+        return encodeBMP(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      }
+      if (targetExt === 'tga') {
+        return encodeTGA(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      }
+      if (targetExt === 'ppm') {
+        return encodePPM(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      }
+      if (targetExt === 'pgm') {
+        return encodePGM(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      }
+      if (targetExt === 'ico') {
+        return await encodeICO(canvas, opts.icoSize);
+      }
+      if (targetExt === 'gif') {
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        return encodeGIF89a([imgData.data], canvas.width, canvas.height, 10);
+      }
+      if (targetExt === 'svg') {
+        const dataUrl = canvas.toDataURL('image/png');
+        const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${canvas.width} ${canvas.height}">\n  <image width="${canvas.width}" height="${canvas.height}" href="${dataUrl}" />\n</svg>`;
+        return new Blob([svg], { type: 'image/svg+xml' });
+      }
+      // Static image -> AVI (1-second slideshow)
+      if (targetExt === 'avi') {
+        const filled = drawToCanvas(canvas, canvas.width, canvas.height, opts.bgColor || '#000000');
+        const jpgBlob = await new Promise(res => filled.toBlob(res, 'image/jpeg', opts.quality));
+        const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+        const fps = Math.max(1, Math.min(30, opts.videoFps || 12));
+        const frames = Array.from({ length: fps }, () => jpgBytes);
+        return encodeAVI(frames, filled.width, filled.height, fps);
+      }
+      throw new Error(`画像から .${targetExt} への変換は未対応です`);
+    }
+
+    async function extractVideoFrames(file, fps, maxFrames, maxW) {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.src = url;
+
+      try {
+        await new Promise((resolve, reject) => {
+          video.onloadedmetadata = resolve;
+          video.onerror = () => reject(new Error('動画のデコードに失敗しました（ブラウザ非対応コーデックの可能性があります）'));
+        });
+
+        let w = video.videoWidth || 320;
+        let h = video.videoHeight || 240;
+        if (maxW > 0 && w > maxW) {
+          h = Math.round(h * (maxW / w));
+          w = maxW;
+        }
+        // Keep even dimensions
+        w = Math.max(2, w - (w % 2));
+        h = Math.max(2, h - (h % 2));
+
+        const duration = isFinite(video.duration) && video.duration > 0 ? video.duration : 2;
+        const step = 1 / Math.max(1, fps);
+        const total = Math.min(maxFrames, Math.max(1, Math.floor(duration * fps)));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        const frames = [];
+        for (let i = 0; i < total; i++) {
+          const t = Math.min(duration - 0.01, i * step);
+          await new Promise((resolve) => {
+            const onSeeked = () => { video.removeEventListener('seeked', onSeeked); resolve(); };
+            video.addEventListener('seeked', onSeeked);
+            video.currentTime = Math.max(0, t);
+          });
+          ctx.drawImage(video, 0, 0, w, h);
+          frames.push(ctx.getImageData(0, 0, w, h));
+        }
+        return { frames, width: w, height: h, canvas };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function transcodeMediaViaRecorder(file, targetExt, isAudioOnly) {
+      const mimeType = REC_CAPS[targetExt];
+      if (!mimeType) {
+        throw new Error(`このブラウザは .${targetExt} (${isAudioOnly ? '音声' : '動画'}) のMediaRecorder出力に対応していません。代わりに ${isAudioOnly ? '.wav / .aiff / .au / .weba' : '.avi / .webm / .gif'} を選択してください。`);
+      }
+
+      const url = URL.createObjectURL(file);
+      const media = document.createElement(isAudioOnly ? 'audio' : 'video');
+      media.src = url;
+      media.crossOrigin = 'anonymous';
+      media.muted = false;
+      media.playsInline = true;
+
+      try {
+        await new Promise((resolve, reject) => {
+          media.onloadedmetadata = resolve;
+          media.onerror = () => reject(new Error('メディアファイルの読み込みに失敗しました'));
+        });
+
+        let stream;
+        if (isAudioOnly) {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const arrBuf = await file.arrayBuffer();
+          const decoded = await ac.decodeAudioData(arrBuf);
+          const dest = ac.createMediaStreamDestination();
+          const src = ac.createBufferSource();
+          src.buffer = decoded;
+          src.connect(dest);
+          const chunks = [];
+          const rec = new MediaRecorder(dest.stream, { mimeType });
+          rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          const done = new Promise(res => { rec.onstop = res; });
+          rec.start();
+          src.start();
+          await new Promise(res => { src.onended = res; });
+          rec.stop();
+          await done;
+          await ac.close();
+          return new Blob(chunks, { type: mimeType });
+        } else {
+          // Video stream via canvas + optional audio
+          const w = media.videoWidth || 480;
+          const h = media.videoHeight || 270;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          const canvasStream = canvas.captureStream(state.options.videoFps || 24);
+          const tracks = [...canvasStream.getVideoTracks()];
+
+          // Try capturing audio track if available
+          try {
+            const rawStream = media.captureStream ? media.captureStream() : (media.mozCaptureStream ? media.mozCaptureStream() : null);
+            if (rawStream) {
+              for (const at of rawStream.getAudioTracks()) tracks.push(at);
+            }
+          } catch (_) {}
+
+          stream = new MediaStream(tracks);
+          const chunks = [];
+          const rec = new MediaRecorder(stream, { mimeType });
+          rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          const done = new Promise(res => { rec.onstop = res; });
+
+          let rafId = 0;
+          const drawLoop = () => {
+            if (!media.paused && !media.ended) {
+              ctx.drawImage(media, 0, 0, w, h);
+              rafId = requestAnimationFrame(drawLoop);
+            }
+          };
+
+          media.muted = true;
+          rec.start(200);
+          await media.play();
+          drawLoop();
+          await new Promise(res => { media.onended = res; });
+          cancelAnimationFrame(rafId);
+          rec.stop();
+          await done;
+          return new Blob(chunks, { type: mimeType });
+        }
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function convertAudioFile(file, targetExt, opts) {
+      if (['wav', 'aiff', 'au'].includes(targetExt)) {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        try {
+          const arrBuf = await file.arrayBuffer();
+          const decoded = await ac.decodeAudioData(arrBuf);
+          const pcm = resampleAudioBuffer(decoded, opts.audioRate, opts.audioChannels);
+          if (targetExt === 'wav') return encodeWAV(pcm);
+          if (targetExt === 'aiff') return encodeAIFF(pcm);
+          return encodeAU(pcm);
+        } finally {
+          await ac.close();
+        }
+      }
+      if (['ogg', 'm4a', 'weba'].includes(targetExt)) {
+        return await transcodeMediaViaRecorder(file, targetExt, true);
+      }
+      throw new Error(`音声から .${targetExt} への変換は未対応です`);
+    }
+
+    async function convertSingleItem(item, targetExt, opts) {
+      const targetFmt = FORMATS.find(f => f.ext === targetExt);
+      const srcCat = item.cat;
+      const dstCat = targetFmt.cat;
+
+      // 1. IMAGE -> IMAGE or AVI
+      if (srcCat === 'image' && (dstCat === 'image' || targetExt === 'avi')) {
+        const img = await loadImageFromFile(item.file);
+        let w = img.naturalWidth || img.width || 512;
+        let h = img.naturalHeight || img.height || 512;
+        if (opts.maxWidth > 0 && w > opts.maxWidth) {
+          h = Math.round(h * (opts.maxWidth / w));
+          w = opts.maxWidth;
+        }
+        const canvas = drawToCanvas(img, w, h, null);
+        const blob = await convertImageCanvasToTarget(canvas, targetExt, opts);
+        return { blob };
+      }
+
+      // 2. VIDEO -> VIDEO
+      if (srcCat === 'video' && dstCat === 'video') {
+        if (targetExt === 'avi') {
+          const { frames, width, height } = await extractVideoFrames(item.file, opts.videoFps, Math.min(90, opts.gifMaxFrames * 2), opts.maxWidth || 480);
+          const tmpCanvas = document.createElement('canvas');
+          tmpCanvas.width = width;
+          tmpCanvas.height = height;
+          const tmpCtx = tmpCanvas.getContext('2d');
+          const jpegFrames = [];
+          for (const f of frames) {
+            tmpCtx.putImageData(f, 0, 0);
+            const jb = await new Promise(res => tmpCanvas.toBlob(res, 'image/jpeg', opts.quality));
+            jpegFrames.push(new Uint8Array(await jb.arrayBuffer()));
+          }
+          return { blob: encodeAVI(jpegFrames, width, height, opts.videoFps) };
+        }
+        const blob = await transcodeMediaViaRecorder(item.file, targetExt, false);
+        return { blob };
+      }
+
+      // 3. VIDEO -> GIF (Animated GIF) or Static Image (Frame capture)
+      if (srcCat === 'video' && dstCat === 'image') {
+        if (targetExt === 'gif') {
+          const { frames, width, height } = await extractVideoFrames(item.file, Math.min(12, opts.videoFps), opts.gifMaxFrames, opts.maxWidth || 360);
+          const delayCs = Math.max(4, Math.round(100 / Math.min(12, opts.videoFps)));
+          const blob = encodeGIF89a(frames.map(f => f.data), width, height, delayCs);
+          return { blob };
+        }
+        const { canvas } = await extractVideoFrames(item.file, 1, 1, opts.maxWidth || 0);
+        const blob = await convertImageCanvasToTarget(canvas, targetExt, opts);
+        return { blob };
+      }
+
+      // 4. VIDEO or AUDIO -> AUDIO
+      if ((srcCat === 'audio' || srcCat === 'video') && dstCat === 'audio') {
+        const blob = await convertAudioFile(item.file, targetExt, opts);
+        return { blob };
+      }
+
+      // 5. DATA/TEXT -> DATA/EXCEL
+      if (srcCat === 'data' && dstCat === 'data') {
+        const text = await item.file.text();
+        const rows = parseTextToRows(text, item.ext, opts.delimiter);
+        const { blob, preview } = serializeRows(rows, targetExt, opts);
+        return { blob, previewText: preview };
+      }
+
+      // 6. DATA/TEXT -> SVG (Text card)
+      if (srcCat === 'data' && targetExt === 'svg') {
+        const text = (await item.file.text()).slice(0, 2000);
+        const lines = text.split(/\r?\n/).slice(0, 35);
+        const h = Math.max(120, lines.length * 22 + 48);
+        const tspans = lines.map((l, i) => `<text x="24" y="${40 + i * 22}" fill="#e2e8f0" font-family="monospace" font-size="14">${escapeXml(l)}</text>`).join('\n');
+        const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${h}" viewBox="0 0 800 ${h}">\n<rect width="100%" height="100%" fill="#0f172a" rx="12"/>\n${tspans}\n</svg>`;
+        return { blob: new Blob([svg], { type: 'image/svg+xml' }) };
+      }
+
+      throw new Error(`.${item.ext} (${CAT_LABELS[srcCat].name}) から .${targetExt} (${CAT_LABELS[dstCat].name}) への変換には対応していません`);
+    }
+
+    // =========================================================================
+    // 9. BUILT-IN SAMPLE GENERATORS (FOR INSTANT TESTING)
+    // =========================================================================
+    async function addSampleImage() {
+      const c = document.createElement('canvas');
+      c.width = 480;
+      c.height = 300;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 480, 300);
+      grad.addColorStop(0, '#0ea5e9');
+      grad.addColorStop(0.5, '#6366f1');
+      grad.addColorStop(1, '#ec4899');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 480, 300);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.beginPath();
+      ctx.roundRect(36, 40, 408, 220, 20);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText('OmniConvert 30', 74, 130);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '18px sans-serif';
+      ctx.fillText('Sample PNG Image (480 × 300)', 74, 175);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '15px monospace';
+      ctx.fillText('JPG / WEBP / GIF / SVG / BMP / ICO / TGA / PPM', 54, 220);
+
+      const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+      const file = new File([blob], 'sample_graphic.png', { type: 'image/png' });
+      enqueueFiles([file]);
+      showToast('サンプル画像 (sample_graphic.png) を追加しました', 'success');
+    }
+
+    function addSampleText() {
+      const sample = [
+        '商品コード,商品名,カテゴリ,単価,在庫数',
+        'A-101,メカニカルキーボード,周辺機器,14800,12',
+        'A-102,ワイヤレスマウス,周辺機器,6800,28',
+        'B-201,27インチ4Kモニター,ディスプレイ,52000,7',
+        'C-301,USB-Cハブ 7in1,アクセサリ,4200,45',
+        'D-401,スタジオヘッドホン,オーディオ,19500,9'
+      ].join('\n');
+      const file = new File([sample], 'sales_list.txt', { type: 'text/plain' });
+      enqueueFiles([file]);
+      selectTargetFormat('xlsx');
+      showToast('表テキスト (sales_list.txt) を追加し、出力先を .xlsx に設定しました', 'success');
+    }
+
+    function addSampleAudio() {
+      const sr = 44100;
+      const dur = 1.5;
+      const len = Math.floor(sr * dur);
+      const chL = new Float32Array(len);
+      const chR = new Float32Array(len);
+      const freqs = [261.63, 329.63, 392.0, 523.25];
+      for (let i = 0; i < len; i++) {
+        const t = i / sr;
+        const env = Math.min(1, t * 15) * Math.exp(-t * 2.2);
+        let v = 0;
+        for (const f of freqs) v += Math.sin(2 * Math.PI * f * t) * 0.2;
+        chL[i] = v * env;
+        chR[i] = v * env * 0.9;
+      }
+      const wavBlob = encodeWAV({ channels: [chL, chR], sampleRate: sr, length: len, numberOfChannels: 2 });
+      const file = new File([wavBlob], 'sample_chord.wav', { type: 'audio/wav' });
+      enqueueFiles([file]);
+      selectTargetFormat('aiff');
+      showToast('サンプル音声 (sample_chord.wav) を追加しました', 'success');
+    }
+
+    async function addSampleVideo() {
+      // Generate a 1.5s animated canvas video (AVI or WebM)
+      const w = 320, h = 180, fps = 12, total = 18;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext('2d');
+
+      if (REC_CAPS.webm) {
+        const stream = c.captureStream(fps);
+        const rec = new MediaRecorder(stream, { mimeType: REC_CAPS.webm });
+        const chunks = [];
+        rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        const done = new Promise(res => { rec.onstop = res; });
+        rec.start();
+        for (let i = 0; i < total; i++) {
+          drawSampleVideoFrame(ctx, w, h, i, total);
+          await new Promise(r => setTimeout(r, 1000 / fps));
+        }
+        rec.stop();
+        await done;
+        const blob = new Blob(chunks, { type: REC_CAPS.webm });
+        const file = new File([blob], 'sample_motion.webm', { type: 'video/webm' });
+        enqueueFiles([file]);
+        selectTargetFormat('avi');
+        showToast('サンプル動画 (sample_motion.webm) を追加し、出力先を .avi に設定しました', 'success');
+      } else {
+        const frames = [];
+        for (let i = 0; i < total; i++) {
+          drawSampleVideoFrame(ctx, w, h, i, total);
+          const jb = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+          frames.push(new Uint8Array(await jb.arrayBuffer()));
+        }
+        const blob = encodeAVI(frames, w, h, fps);
+        const file = new File([blob], 'sample_motion.avi', { type: 'video/x-msvideo' });
+        enqueueFiles([file]);
+        showToast('サンプル動画 (sample_motion.avi) を追加しました', 'success');
+      }
+    }
+
+    function drawSampleVideoFrame(ctx, w, h, idx, total) {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+      const p = idx / total;
+      const x = 40 + (w - 80) * p;
+      const y = h / 2 + Math.sin(p * Math.PI * 2) * 35;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText(`FRAME ${String(idx + 1).padStart(2, '0')} / ${total}`, 18, 28);
+    }
+
+    // =========================================================================
+    // 10. UI RENDERING & EVENT HANDLERS
+    // =========================================================================
+    function enqueueFiles(fileList) {
+      for (const file of fileList) {
+        const ext = getExt(file.name);
+        const cat = detectInputCategory(file);
+        state.queue.push({
+          id: uidCounter++,
+          file,
+          name: file.name,
+          ext,
+          cat,
+          size: file.size
+        });
+      }
+      renderQueue();
+      updateConvertButton();
+    }
+
+    function removeQueueItem(id) {
+      state.queue = state.queue.filter(q => q.id !== id);
+      renderQueue();
+      updateConvertButton();
+    }
+
+    function renderQueue() {
+      const list = document.getElementById('queue-list');
+      const countEl = document.getElementById('queue-count');
+      const clearBtn = document.getElementById('btn-clear-queue');
+      countEl.textContent = `${state.queue.length}件`;
+      clearBtn.disabled = state.queue.length === 0;
+
+      if (state.queue.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">ファイルを追加するとここに表示されます</div>`;
+        return;
+      }
+
+      list.innerHTML = state.queue.map(item => {
+        const cInfo = CAT_LABELS[item.cat];
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800/90 hover:border-slate-700 transition">
+            <div class="min-w-0 flex items-center gap-2.5">
+              <span class="px-2 py-1 rounded-md text-[10px] font-mono font-bold uppercase bg-slate-800 text-sky-300 border border-slate-700 shrink-0">.${escapeHtml(item.ext)}</span>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-slate-200 truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] text-slate-500">${cInfo.name} ・ ${formatBytes(item.size)}</p>
+              </div>
+            </div>
+            <button type="button" data-remove-id="${item.id}" class="btn-remove-queue p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition shrink-0" title="削除">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectTargetFormat(ext) {
+      state.targetExt = ext;
+      renderFormatGrid();
+      renderFormatInfo();
+      renderOptions();
+    }
+
+    function renderFormatGrid() {
+      const grid = document.getElementById('format-grid');
+      const filtered = state.selectedCat === 'all'
+        ? FORMATS
+        : FORMATS.filter(f => f.cat === state.selectedCat);
+
+      grid.innerHTML = filtered.map(f => {
+        const active = f.ext === state.targetExt;
+        const dotColor = f.native ? 'bg-emerald-400' : 'bg-amber-400';
+        const baseCls = active
+          ? 'bg-sky-600/25 border-sky-400 text-white shadow-sm shadow-sky-500/20'
+          : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-600 hover:bg-slate-800/70';
+        return `
+          <button type="button" data-ext="${f.ext}" class="fmt-btn px-2.5 py-2 rounded-xl border text-left transition flex flex-col gap-0.5 ${baseCls}">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-mono text-xs font-bold">.${f.ext}</span>
+              <span class="w-1.5 h-1.5 rounded-full ${dotColor}" title="${f.native ? 'このブラウザで出力可能' : 'ブラウザのMediaRecorder非対応'}"></span>
+            </div>
+            <span class="text-[10px] text-slate-400 truncate">${CAT_LABELS[f.cat].name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderFormatInfo() {
+      const f = FORMATS.find(x => x.ext === state.targetExt);
+      document.getElementById('selected-format-badge').textContent = '.' + f.ext;
+      document.getElementById('format-info-text').textContent = f.desc;
+      const badge = document.getElementById('format-engine-badge');
+      badge.textContent = f.native ? `${f.engine} (利用可)` : `${f.engine} (現ブラウザ非対応)`;
+      badge.className = f.native
+        ? 'px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+        : 'px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+    }
+
+    function renderOptions() {
+      const panel = document.getElementById('options-panel');
+      const f = FORMATS.find(x => x.ext === state.targetExt);
+
+      if (f.cat === 'image') {
+        panel.innerHTML = `
+          <div>
+            <label class="block text-slate-400 mb-1">画質 (JPG/WebP): <span id="opt-q-val" class="text-slate-200 font-mono">${Math.round(state.options.quality * 100)}%</span></label>
+            <input id="opt-quality" type="range" min="0.1" max="1" step="0.05" value="${state.options.quality}" class="w-full accent-sky-500" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">最大幅 (px / 0=維持)</label>
+            <input id="opt-maxw" type="number" min="0" max="8000" step="10" value="${state.options.maxWidth}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200" />
+          </div>
+          <div>
+            ${f.ext === 'ico' ? `
+              <label class="block text-slate-400 mb-1">ICOサイズ</label>
+              <select id="opt-ico-size" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
+                <option value="32" ${state.options.icoSize === 32 ? 'selected' : ''}>32 × 32</option>
+                <option value="64" ${state.options.icoSize === 64 ? 'selected' : ''}>64 × 64</option>
+                <option value="128" ${state.options.icoSize === 128 ? 'selected' : ''}>128 × 128</option>
+                <option value="256" ${state.options.icoSize === 256 ? 'selected' : ''}>256 × 256</option>
+              </select>
+            ` : `
+              <label class="block text-slate-400 mb-1">透過背景色 (JPG時)</label>
+              <input id="opt-bg" type="color" value="${state.options.bgColor}" class="w-full h-8 bg-slate-950 border border-slate-700 rounded-lg p-0.5 cursor-pointer" />
+            `}
+          </div>
+        `;
+      } else if (f.cat === 'video') {
+        panel.innerHTML = `
+          <div>
+            <label class="block text-slate-400 mb-1">フレームレート (FPS)</label>
+            <select id="opt-fps" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
+              <option value="8" ${state.options.videoFps === 8 ? 'selected' : ''}>8 fps (軽量)</option>
+              <option value="12" ${state.options.videoFps === 12 ? 'selected' : ''}>12 fps (標準)</option>
+              <option value="24" ${state.options.videoFps === 24 ? 'selected' : ''}>24 fps (滑らか)</option>
+              <option value="30" ${state.options.videoFps === 30 ? 'selected' : ''}>30 fps</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">最大幅 (AVI/GIF用 px)</label>
+            <input id="opt-maxw" type="number" min="0" max="1920" step="16" value="${state.options.maxWidth}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200" placeholder="0=自動" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">フレーム品質: <span id="opt-q-val" class="text-slate-200 font-mono">${Math.round(state.options.quality * 100)}%</span></label>
+            <input id="opt-quality" type="range" min="0.3" max="1" step="0.05" value="${state.options.quality}" class="w-full accent-sky-500" />
+          </div>
+        `;
+      } else if (f.cat === 'audio') {
+        panel.innerHTML = `
+          <div>
+            <label class="block text-slate-400 mb-1">サンプルレート (PCM系)</label>
+            <select id="opt-sr" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
+              <option value="22050" ${state.options.audioRate === 22050 ? 'selected' : ''}>22,050 Hz</option>
+              <option value="44100" ${state.options.audioRate === 44100 ? 'selected' : ''}>44,100 Hz (CD品質)</option>
+              <option value="48000" ${state.options.audioRate === 48000 ? 'selected' : ''}>48,000 Hz</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">チャンネル</label>
+            <select id="opt-ch" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
+              <option value="1" ${state.options.audioChannels === 1 ? 'selected' : ''}>モノラル (1ch)</option>
+              <option value="2" ${state.options.audioChannels === 2 ? 'selected' : ''}>ステレオ (2ch)</option>
+            </select>
+          </div>
+          <div class="flex items-end text-[11px] text-slate-500">
+            動画ファイルを入力すると音声トラックを抽出して変換します
+          </div>
+        `;
+      } else {
+        panel.innerHTML = `
+          <div>
+            <label class="block text-slate-400 mb-1">入力テキスト区切り文字</label>
+            <select id="opt-delim" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
+              <option value="auto" ${state.options.delimiter === 'auto' ? 'selected' : ''}>自動判別 (推奨)</option>
+              <option value="comma" ${state.options.delimiter === 'comma' ? 'selected' : ''}>カンマ (,)</option>
+              <option value="tab" ${state.options.delimiter === 'tab' ? 'selected' : ''}>タブ (Tab)</option>
+              <option value="space" ${state.options.delimiter === 'space' ? 'selected' : ''}>スペース区切り</option>
+              <option value="line" ${state.options.delimiter === 'line' ? 'selected' : ''}>改行のみ (1列)</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 pt-5 cursor-pointer select-none">
+            <input id="opt-bom" type="checkbox" ${state.options.utf8Bom ? 'checked' : ''} class="rounded accent-sky-500" />
+            <span class="text-slate-300">UTF-8 BOM付与 (CSV Excel文字化け対策)</span>
+          </label>
+          <label class="flex items-center gap-2 pt-5 cursor-pointer select-none">
+            <input id="opt-header" type="checkbox" ${state.options.firstRowHeader ? 'checked' : ''} class="rounded accent-sky-500" />
+            <span class="text-slate-300">1行目をヘッダーとして扱う</span>
+          </label>
+        `;
+      }
+
+      // Bind dynamic option listeners
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('input', fn); };
+      bind('opt-quality', (e) => {
+        state.options.quality = parseFloat(e.target.value);
+        const v = document.getElementById('opt-q-val');
+        if (v) v.textContent = Math.round(state.options.quality * 100) + '%';
+      });
+      bind('opt-maxw', (e) => { state.options.maxWidth = Math.max(0, parseInt(e.target.value, 10) || 0); });
+      bind('opt-ico-size', (e) => { state.options.icoSize = parseInt(e.target.value, 10) || 128; });
+      bind('opt-bg', (e) => { state.options.bgColor = e.target.value; });
+      bind('opt-fps', (e) => { state.options.videoFps = parseInt(e.target.value, 10) || 12; });
+      bind('opt-sr', (e) => { state.options.audioRate = parseInt(e.target.value, 10) || 44100; });
+      bind('opt-ch', (e) => { state.options.audioChannels = parseInt(e.target.value, 10) || 2; });
+      bind('opt-delim', (e) => { state.options.delimiter = e.target.value; });
+      bind('opt-bom', (e) => { state.options.utf8Bom = e.target.checked; });
+      bind('opt-header', (e) => { state.options.firstRowHeader = e.target.checked; });
+    }
+
+    function updateConvertButton() {
+      const btn = document.getElementById('btn-convert');
+      const label = document.getElementById('btn-convert-label');
+      btn.disabled = state.isConverting || state.queue.length === 0;
+      label.textContent = state.isConverting
+        ? '変換処理中...'
+        : (state.queue.length > 0 ? `${state.queue.length}件を .${state.targetExt} に変換` : '変換を実行');
+    }
+
+    function renderResults() {
+      const list = document.getElementById('results-list');
+      const countEl = document.getElementById('result-count');
+      const dlAllBtn = document.getElementById('btn-download-all');
+      const clrBtn = document.getElementById('btn-clear-results');
+
+      countEl.textContent = `${state.results.length}件`;
+      dlAllBtn.classList.toggle('hidden', state.results.length < 2);
+      clrBtn.classList.toggle('hidden', state.results.length === 0);
+
+      if (state.results.length === 0) {
+        list.innerHTML = `<div class="text-center py-10 text-xs text-slate-500">変換を実行するとここにプレビューとダウンロードリンクが表示されます</div>`;
+        return;
+      }
+
+      list.innerHTML = state.results.map(r => {
+        const diffPct = r.srcSize > 0 ? Math.round(((r.outSize - r.srcSize) / r.srcSize) * 100) : 0;
+        const diffBadge = diffPct <= 0
+          ? `<span class="text-emerald-400">${diffPct}%</span>`
+          : `<span class="text-amber-400">+${diffPct}%</span>`;
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">.${escapeHtml(r.outExt)}</span>
+                <p class="text-xs font-semibold text-white truncate" title="${escapeHtml(r.outName)}">${escapeHtml(r.outName)}</p>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                元: ${escapeHtml(r.srcName)} (${formatBytes(r.srcSize)}) → 変換後: <span class="text-slate-200">${formatBytes(r.outSize)}</span> (${diffBadge})
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-preview-id="${r.id}" class="btn-preview-result px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 transition">
+                プレビュー
+              </button>
+              <a href="${r.url}" download="${escapeHtml(r.outName)}" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium transition">
+                保存
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function runBatchConvert() {
+      if (state.isConverting || state.queue.length === 0) return;
+      state.isConverting = true;
+      updateConvertButton();
+
+      const progressWrap = document.getElementById('progress-wrap');
+      const progressBar = document.getElementById('progress-bar');
+      const progressPct = document.getElementById('progress-pct');
+      const progressStatus = document.getElementById('progress-status');
+      progressWrap.classList.remove('hidden');
+
+      let successCount = 0;
+      let failCount = 0;
+      const total = state.queue.length;
+      const targetExt = state.targetExt;
+      const targetFmt = FORMATS.find(f => f.ext === targetExt);
+
+      for (let i = 0; i < total; i++) {
+        const item = state.queue[i];
+        progressStatus.textContent = `${i + 1}/${total}: ${item.name}`;
+        progressBar.style.width = `${Math.round((i / total) * 100)}%`;
+        progressPct.textContent = `${Math.round((i / total) * 100)}%`;
+
+        try {
+          const { blob, previewText } = await convertSingleItem(item, targetExt, state.options);
+          const outName = `${getBaseName(item.name)}.${targetExt}`;
+          const url = URL.createObjectURL(blob);
+          state.results.unshift({
+            id: uidCounter++,
+            srcName: item.name,
+            outName,
+            outExt: targetExt,
+            outCat: targetFmt.cat,
+            srcSize: item.size,
+            outSize: blob.size,
+            blob,
+            url,
+            previewText: previewText || ''
+          });
+          successCount++;
+        } catch (err) {
+          failCount++;
+          showToast(`${item.name}: ${err.message}`, 'error');
+        }
+      }
+
+      progressBar.style.width = '100%';
+      progressPct.textContent = '100%';
+      progressStatus.textContent = '完了';
+
+      state.isConverting = false;
+      updateConvertButton();
+      renderResults();
+
+      if (successCount > 0) {
+        showToast(`${successCount}件のファイルを .${targetExt} に変換しました`, 'success');
+      }
+      setTimeout(() => {
+        if (!state.isConverting) progressWrap.classList.add('hidden');
+      }, 1800);
+    }
+
+    function openPreviewModal(resultId) {
+      const r = state.results.find(x => x.id === resultId);
+      if (!r) return;
+      const modal = document.getElementById('preview-modal');
+      const title = document.getElementById('preview-modal-title');
+      const body = document.getElementById('preview-modal-body');
+      title.textContent = `${r.outName} (${formatBytes(r.outSize)})`;
+
+      if (['png','jpg','webp','gif','svg','bmp','ico'].includes(r.outExt)) {
+        body.innerHTML = `<img src="${r.url}" alt="${escapeHtml(r.outName)}" class="max-w-full max-h-[65vh] rounded-lg border border-slate-700 bg-slate-950" />`;
+      } else if (['tga','ppm','pgm'].includes(r.outExt)) {
+        body.innerHTML = `<div class="text-center text-xs text-slate-300 space-y-2"><p>ブラウザ標準では .${r.outExt} の直接描画に非対応ですが、バイナリは正常に生成されています。</p><p class="font-mono text-slate-400">サイズ: ${formatBytes(r.outSize)}</p></div>`;
+      } else if (r.outCat === 'video') {
+        body.innerHTML = `<video src="${r.url}" controls class="max-w-full max-h-[65vh] rounded-lg border border-slate-700 bg-black"></video>`;
+      } else if (r.outCat === 'audio') {
+        body.innerHTML = `<div class="w-full max-w-md text-center space-y-3"><audio src="${r.url}" controls class="w-full"></audio><p class="text-xs text-slate-400">一部の非圧縮形式 (.aiff / .au) はOS標準プレイヤーやVLCでの再生を推奨します。</p></div>`;
+      } else {
+        const text = r.previewText || '(バイナリデータ)';
+        body.innerHTML = `<pre class="w-full max-h-[60vh] overflow-auto bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 whitespace-pre-wrap">${escapeHtml(text.slice(0, 6000))}</pre>`;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openFormatsModal() {
+      const body = document.getElementById('formats-modal-body');
+      const groups = ['image', 'video', 'audio', 'data'];
+      body.innerHTML = groups.map(cat => {
+        const items = FORMATS.filter(f => f.cat === cat);
+        const rows = items.map(f => `
+          <tr class="border-t border-slate-800/80">
+            <td class="py-2 pr-3 font-mono font-bold text-sky-300">.${f.ext}</td>
+            <td class="py-2 pr-3 text-slate-300">${escapeHtml(f.engine)}</td>
+            <td class="py-2 pr-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-medium ${f.native ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                ${f.native ? '利用可能' : 'ブラウザ非対応'}
+              </span>
+            </td>
+            <td class="py-2 text-slate-400">${escapeHtml(f.desc)}</td>
+          </tr>
+        `).join('');
+        return `
+          <div>
+            <h4 class="text-xs font-bold text-white mb-2">${CAT_LABELS[cat].name} (${items.length}種類)</h4>
+            <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] text-slate-400 bg-slate-900/80">
+                    <th class="py-2 px-3">拡張子</th>
+                    <th class="py-2 px-3">変換エンジン</th>
+                    <th class="py-2 px-3">状態</th>
+                    <th class="py-2 px-3">説明</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/60 [&>tr>td]:px-3">${rows}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('formats-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION & LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderFormatGrid();
+      renderFormatInfo();
+      renderOptions();
+      updateConvertButton();
+
+      // Mode tabs
+      const tabFile = document.getElementById('tab-file-mode');
+      const tabText = document.getElementById('tab-text-mode');
+      const panelFile = document.getElementById('panel-file-input');
+      const panelText = document.getElementById('panel-text-input');
+
+      tabFile.addEventListener('click', () => {
+        tabFile.className = 'px-2.5 py-1 rounded-md font-medium bg-sky-600 text-white transition';
+        tabText.className = 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+        panelFile.classList.remove('hidden');
+        panelText.classList.add('hidden');
+      });
+      tabText.addEventListener('click', () => {
+        tabText.className = 'px-2.5 py-1 rounded-md font-medium bg-sky-600 text-white transition';
+        tabFile.className = 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+        panelText.classList.remove('hidden');
+        panelFile.classList.add('hidden');
+      });
+
+      // Drop zone
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+      dropZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) enqueueFiles(e.target.files);
+        fileInput.value = '';
+      });
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drop-active'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-active'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drop-active');
+        if (e.dataTransfer.files.length) enqueueFiles(e.dataTransfer.files);
+      });
+
+      // Sample buttons
+      document.getElementById('btn-sample-img').addEventListener('click', addSampleImage);
+      document.getElementById('btn-sample-txt').addEventListener('click', addSampleText);
+      document.getElementById('btn-sample-audio').addEventListener('click', addSampleAudio);
+      document.getElementById('btn-sample-video').addEventListener('click', addSampleVideo);
+
+      // Direct text input
+      document.getElementById('btn-fill-sample-text').addEventListener('click', () => {
+        document.getElementById('direct-textarea').value =
+          '日付\t項目\t金額\t備考\n2026-12-01\tサーバー費\t3500\t月額\n2026-12-05\tドメイン更新\t1800\t年額\n2026-12-12\t周辺機器\t8900\tケーブル類';
+      });
+      document.getElementById('btn-add-text-queue').addEventListener('click', () => {
+        const text = document.getElementById('direct-textarea').value;
+        if (!text.trim()) { showToast('テキストを入力してください', 'warn'); return; }
+        const name = document.getElementById('direct-filename').value.trim() || 'input.txt';
+        const file = new File([text], name, { type: 'text/plain' });
+        enqueueFiles([file]);
+        showToast(`${name} をキューに追加しました`, 'success');
+      });
+
+      // Queue clear & item removal (delegated)
+      document.getElementById('btn-clear-queue').addEventListener('click', () => {
+        state.queue = [];
+        renderQueue();
+        updateConvertButton();
+      });
+      document.getElementById('queue-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-remove-queue');
+        if (btn) removeQueueItem(parseInt(btn.dataset.removeId, 10));
+      });
+
+      // Category tabs
+      document.getElementById('category-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-tab');
+        if (!btn) return;
+        state.selectedCat = btn.dataset.cat;
+        document.querySelectorAll('.cat-tab').forEach(b => {
+          b.className = b === btn
+            ? 'cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-sky-600 text-white transition'
+            : 'cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+        renderFormatGrid();
+      });
+
+      // Format selection (delegated)
+      document.getElementById('format-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.fmt-btn');
+        if (btn) selectTargetFormat(btn.dataset.ext);
+      });
+
+      // Convert
+      document.getElementById('btn-convert').addEventListener('click', runBatchConvert);
+
+      // Results actions (delegated)
+      document.getElementById('results-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn-preview-result');
+        if (btn) openPreviewModal(parseInt(btn.dataset.previewId, 10));
+      });
+      document.getElementById('btn-download-all').addEventListener('click', () => {
+        state.results.forEach((r, idx) => {
+          setTimeout(() => {
+            const a = document.createElement('a');
+            a.href = r.url;
+            a.download = r.outName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          }, idx * 180);
+        });
+      });
+      document.getElementById('btn-clear-results').addEventListener('click', () => {
+        state.results.forEach(r => URL.revokeObjectURL(r.url));
+        state.results = [];
+        renderResults();
+      });
+
+      // Modals
+      document.getElementById('btn-show-formats').addEventListener('click', openFormatsModal);
+      const closeModal = (id) => {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      };
+      document.getElementById('btn-close-modal').addEventListener('click', () => closeModal('formats-modal'));
+      document.getElementById('formats-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'formats-modal') closeModal('formats-modal');
+      });
+      document.getElementById('btn-close-preview').addEventListener('click', () => closeModal('preview-modal'));
+      document.getElementById('preview-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'preview-modal') closeModal('preview-modal');
+      });
+    });
+  </script>
+</body>
+</html>
