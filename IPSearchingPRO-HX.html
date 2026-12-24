@@ -151,11 +151,21 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span id="active-modules-pill" class="hidden md:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
+      <div class="flex flex-wrap items-center gap-2">
+        <form id="header-quick-ip-form" class="hidden lg:flex items-center bg-slate-950/90 border border-slate-700 focus-within:border-amber-400 rounded-lg overflow-hidden transition">
+          <input id="header-quick-ip-input" type="text" autocomplete="off" spellcheck="false" placeholder="クイックIP / ドメイン検索..." class="w-44 px-2.5 py-1.5 bg-transparent text-xs font-mono text-white placeholder-slate-500 focus:outline-none">
+          <button type="submit" title="IPを即検索" class="px-2.5 py-1.5 bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 transition">
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+        <span id="active-modules-pill" class="hidden xl:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span>有効モジュール: 4/4</span>
         </span>
+        <button id="btn-open-screenshot" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium px-3 py-2 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 transition">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">スクショ</span>
+        </button>
         <button id="btn-rescan-all" type="button" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 transition shadow-md shadow-amber-500/20">
           <i data-lucide="radar" class="w-4 h-4"></i>
           <span>全スキャン実行</span>
@@ -177,6 +187,11 @@
         <button type="button" data-tab="ipgeo" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70">
           <i data-lucide="map-pin" class="w-4 h-4"></i>
           <span>IP位置情報マップ</span>
+          <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">ADV</span>
+        </button>
+        <button type="button" data-tab="status" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70">
+          <i data-lucide="server-crash" class="w-4 h-4"></i>
+          <span>サーバー稼働監視</span>
           <span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">ADV</span>
         </button>
         <button type="button" data-tab="vpn" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-transparent text-slate-300 hover:text-white hover:bg-slate-800/70">
@@ -247,6 +262,10 @@
               <button type="button" data-goto="crypto" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-200 border border-amber-500/40 font-semibold text-xs transition inline-flex items-center gap-1.5">
                 <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
                 <span>暗号・JWT・DNS</span>
+              </button>
+              <button type="button" data-goto="status" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-emerald-300 border border-emerald-500/40 font-semibold text-xs transition inline-flex items-center gap-1.5">
+                <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                <span>サーバー監視</span>
               </button>
             </div>
           </div>
@@ -398,6 +417,14 @@
                 <i data-lucide="locate-fixed" class="w-4 h-4 text-amber-400"></i>
                 <span class="whitespace-nowrap">自分のIP</span>
               </button>
+              <button id="geo-paste-search" type="button" title="クリップボードから貼り付けて即検索" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs sm:text-sm font-medium transition">
+                <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
+                <span class="hidden sm:inline whitespace-nowrap">貼付検索</span>
+              </button>
+              <button id="btn-geo-screenshot" type="button" title="IP位置情報をPNGスクショ保存" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 text-xs sm:text-sm font-medium transition">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span class="hidden md:inline whitespace-nowrap">IPスクショ</span>
+              </button>
             </div>
           </form>
 
@@ -408,6 +435,8 @@
               <button type="button" data-geo-sample="1.1.1.1" class="geo-sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-300">1.1.1.1 <span class="font-sans text-slate-500">Cloudflare</span></button>
               <button type="button" data-geo-sample="208.67.222.222" class="geo-sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-300">208.67.222.222 <span class="font-sans text-slate-500">OpenDNS</span></button>
               <button type="button" data-geo-sample="google.com" class="geo-sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-300">google.com <span class="font-sans text-slate-500">DoH解決</span></button>
+              <button type="button" data-geo-sample="9.9.9.9" class="geo-sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-300">9.9.9.9 <span class="font-sans text-slate-500">Quad9</span></button>
+              <button type="button" data-geo-sample="fastly.com" class="geo-sample-btn px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-300">fastly.com <span class="font-sans text-slate-500">Fastly CDN</span></button>
             </div>
             <div id="geo-api-badge" class="hidden items-center gap-2 text-xs text-slate-400">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">
@@ -568,6 +597,142 @@
             <button id="geo-copy-json" type="button" disabled class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 disabled:opacity-40">JSONコピー</button>
           </div>
           <pre id="geo-raw-json" class="max-h-52 overflow-auto rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs font-mono text-cyan-200/90">{}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB (NEW ADV): SERVER OUTAGE & UPTIME MONITOR ==================== -->
+    <section id="view-status" class="tab-view hidden space-y-5">
+      <!-- Header & Control Bar -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 pro-accent-border space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0">
+              <i data-lucide="activity" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">サーバー稼働監視 ＆ 障害（ダウン）チェッカー</h2>
+              <p class="text-xs text-slate-400">主要サービスの公式Statuspage障害情報と、任意HTTPSサーバーの到達性・DNS解決・応答時間（ms）をリアルタイム監視します</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="status-interval-select" aria-label="自動チェック間隔" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+              <option value="0">自動更新: オフ（手動）</option>
+              <option value="30">自動更新: 30秒毎</option>
+              <option value="60">自動更新: 60秒毎</option>
+              <option value="300">自動更新: 5分毎</option>
+            </select>
+            <select id="status-timeout-select" aria-label="タイムアウト秒数" class="px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-amber-400">
+              <option value="4000">タイムアウト: 4秒</option>
+              <option value="6000" selected>タイムアウト: 6秒</option>
+              <option value="10000">タイムアウト: 10秒</option>
+            </select>
+            <button id="btn-status-check-all" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition shadow-md shadow-amber-500/20">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>一括チェック実行</span>
+            </button>
+            <button id="btn-status-screenshot" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 font-semibold text-xs transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <span>CDN・稼働スクショ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">正常稼働（オンライン）</div>
+            <div id="status-kpi-up" class="text-xl font-bold text-emerald-400 mt-0.5">--</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">一部障害・遅延</div>
+            <div id="status-kpi-degraded" class="text-xl font-bold text-amber-400 mt-0.5">--</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">サーバー落ち・到達不能</div>
+            <div id="status-kpi-down" class="text-xl font-bold text-rose-400 mt-0.5">--</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] text-slate-400">平均応答時間 / 最終確認</div>
+            <div id="status-kpi-latency" class="text-base sm:text-lg font-bold font-mono text-cyan-300 mt-0.5">-- ms</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Major Cloud & Services Official Status Board -->
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="cloud-lightning" class="w-4 h-4 text-amber-400"></i>
+              <span>主要クラウド・Webサービス 公式障害ステータスボード</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">各サービスの公開Statuspage APIからリアルタイムの稼働状況と進行中インシデントを取得します</p>
+          </div>
+          <span id="status-last-updated" class="text-xs font-mono text-slate-400">未チェック</span>
+        </div>
+        <div id="status-official-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Custom URL Monitor & Latency Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Custom Monitor List -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="radar" class="w-4 h-4 text-cyan-400"></i>
+              <span>任意HTTPSサーバー 到達性・DNS死活監視</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">公開HTTPSサイトを登録し、DNS名前解決（DoH）とHTTP応答時間・到達不能を監視します（ローカル/社内サーバーは非対応）</p>
+          </div>
+
+          <form id="status-add-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="status-add-name" type="text" placeholder="表示名 (例: My Site)" class="sm:col-span-4 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400">
+            <input id="status-add-url" type="text" placeholder="https://example.com" class="sm:col-span-6 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-cyan-400">
+            <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">追加</button>
+          </form>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-slate-500">クイック追加:</span>
+            <button type="button" data-status-preset-name="Google" data-status-preset-url="https://www.google.com" class="status-preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Google</button>
+            <button type="button" data-status-preset-name="YouTube" data-status-preset-url="https://www.youtube.com" class="status-preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">YouTube</button>
+            <button type="button" data-status-preset-name="Wikipedia" data-status-preset-url="https://ja.wikipedia.org" class="status-preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Wikipedia</button>
+            <button type="button" data-status-preset-name="X (Twitter)" data-status-preset-url="https://x.com" class="status-preset-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">X</button>
+            <button type="button" data-status-preset-name="jsDelivr CDN" data-status-preset-url="https://cdn.jsdelivr.net" class="status-preset-btn px-2 py-1 rounded bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-200 border border-cyan-500/30">jsDelivr CDN</button>
+            <button type="button" data-status-preset-name="cdnjs (Cloudflare)" data-status-preset-url="https://cdnjs.cloudflare.com" class="status-preset-btn px-2 py-1 rounded bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-200 border border-cyan-500/30">cdnjs CDN</button>
+            <button type="button" data-status-preset-name="unpkg CDN" data-status-preset-url="https://unpkg.com" class="status-preset-btn px-2 py-1 rounded bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-200 border border-cyan-500/30">unpkg CDN</button>
+            <button type="button" data-status-preset-name="存在しないテスト" data-status-preset-url="https://nonexistent-domain-test-aegis.invalid" class="status-preset-btn px-2 py-1 rounded bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-500/30">ダウン検知テスト</button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400">
+                  <th class="py-2 pr-2 font-medium">監視対象</th>
+                  <th class="py-2 px-2 font-medium">状態</th>
+                  <th class="py-2 px-2 font-medium">DNS (DoH)</th>
+                  <th class="py-2 px-2 font-medium">応答 / 稼働率</th>
+                  <th class="py-2 pl-2 font-medium text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="status-custom-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Latency Trend Chart -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col space-y-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">応答時間（レイテンシ）推移グラフ</h3>
+            <p class="text-xs text-slate-400">直近チェック時の平均応答時間 (ms) の変動を可視化</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="statusLatencyChart"></canvas>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">判定の仕組み:</strong> 公開Statuspage APIでは公式インシデント情報を直接取得します。任意URL監視ではGoogle Public DNS (DoH) での名前解決とHTTPS到達プローブを組み合わせ、DNS障害・タイムアウト・応答遅延を切り分けます。
+          </div>
         </div>
       </div>
     </section>
@@ -1052,6 +1217,20 @@
             </select>
           </div>
 
+          <div class="sm:col-span-2 p-4 rounded-xl bg-slate-900/70 border border-amber-500/30 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+                  <i data-lucide="cookie" class="w-4 h-4 text-amber-400"></i>
+                  <span>Cookie（クッキー）保存ステータス</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">設定・IP検索履歴・サーバー監視リストをブラウザのCookie（有効期限365日・SameSite=Lax）およびlocalStorageへ同期保存します。</p>
+              </div>
+              <button id="btn-clear-cookies" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 transition">保存済みCookieを消去</button>
+            </div>
+            <div id="cookie-status-info" class="p-3 rounded-lg bg-slate-950/90 border border-slate-800 text-[11px] font-mono text-slate-300">Cookie状態を確認中...</div>
+          </div>
+
           <div class="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
             <div class="text-xs font-semibold text-white">非遮断ポリシー（固定）</div>
             <p class="text-[11px] text-slate-400 leading-relaxed">
@@ -1067,6 +1246,39 @@
     </section>
 
   </main>
+
+  <!-- Screenshot Preview & Export Modal -->
+  <div id="screenshot-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl border-amber-500/40 max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-900/90">
+        <div class="flex items-center gap-2">
+          <i data-lucide="camera" class="w-4 h-4 text-amber-400"></i>
+          <h3 class="text-sm sm:text-base font-bold text-white">スナップショット（スクショ）撮影 ＆ PNG保存</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-shot-mode="combined" class="shot-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">IP＋CDN統合</button>
+          <button type="button" data-shot-mode="ip" class="shot-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:text-white">IP位置情報</button>
+          <button type="button" data-shot-mode="cdn" class="shot-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:text-white">CDN・サーバー稼働</button>
+          <button id="btn-close-screenshot" type="button" aria-label="閉じる" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 ml-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-4 overflow-auto flex-1 bg-slate-950/90 flex items-center justify-center">
+        <canvas id="screenshot-canvas" width="1600" height="960" class="w-full h-auto max-h-[65vh] object-contain rounded-xl border border-slate-700/80 shadow-2xl"></canvas>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3">
+        <span id="screenshot-meta" class="text-xs text-slate-400 font-mono">解像度: 1600 × 960 px (PNG)</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-refresh-screenshot" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">最新データで再描画</button>
+          <button id="btn-download-screenshot" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition shadow-md shadow-amber-500/20">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>PNG画像を保存</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -1160,6 +1372,27 @@
 
       const STORAGE_KEY = 'aegiswatch_pro_hx_adv_settings_v2';
       const GEO_HISTORY_KEY = 'aegiswatch_pro_hx_adv_geo_history_v2';
+      const SERVER_TARGETS_KEY = 'aegiswatch_pro_hx_adv_server_targets_v1';
+      const OFFICIAL_STATUS_SERVICES = [
+        { id: 'github', name: 'GitHub', apiUrl: 'https://www.githubstatus.com/api/v2/summary.json', pageUrl: 'https://www.githubstatus.com/' },
+        { id: 'cloudflare', name: 'Cloudflare (CDN)', apiUrl: 'https://www.cloudflarestatus.com/api/v2/summary.json', pageUrl: 'https://www.cloudflarestatus.com/' },
+        { id: 'fastly', name: 'Fastly (CDN)', apiUrl: 'https://status.fastly.com/api/v2/summary.json', pageUrl: 'https://www.fastlystatus.com/' },
+        { id: 'discord', name: 'Discord', apiUrl: 'https://discordstatus.com/api/v2/summary.json', pageUrl: 'https://discordstatus.com/' },
+        { id: 'openai', name: 'OpenAI', apiUrl: 'https://status.openai.com/api/v2/summary.json', pageUrl: 'https://status.openai.com/' },
+        { id: 'reddit', name: 'Reddit', apiUrl: 'https://www.redditstatus.com/api/v2/summary.json', pageUrl: 'https://www.redditstatus.com/' },
+        { id: 'vercel', name: 'Vercel', apiUrl: 'https://www.vercel-status.com/api/v2/summary.json', pageUrl: 'https://www.vercel-status.com/' },
+        { id: 'atlassian', name: 'Atlassian', apiUrl: 'https://status.atlassian.com/api/v2/summary.json', pageUrl: 'https://status.atlassian.com/' },
+        { id: 'zoom', name: 'Zoom', apiUrl: 'https://status.zoom.us/api/v2/summary.json', pageUrl: 'https://status.zoom.us/' }
+      ];
+      const DEFAULT_CUSTOM_TARGETS = [
+        { id: 't_google', name: 'Google', url: 'https://www.google.com' },
+        { id: 't_cloudflare', name: 'Cloudflare DNS', url: 'https://1.1.1.1' },
+        { id: 't_github', name: 'GitHub Web', url: 'https://github.com' },
+        { id: 't_jsdelivr', name: 'jsDelivr CDN', url: 'https://cdn.jsdelivr.net' },
+        { id: 't_cdnjs', name: 'cdnjs (Cloudflare CDN)', url: 'https://cdnjs.cloudflare.com' },
+        { id: 't_wikipedia', name: 'Wikipedia JP', url: 'https://ja.wikipedia.org' }
+      ];
+
       const DEFAULT_SETTINGS = {
         enableVpnDetect: true,
         enableExternalIpApi: true,
@@ -1168,6 +1401,7 @@
         enableFingerprintCheck: true,
         showPassiveBanner: true,
         autoScanOnLoad: true,
+        useCookieStorage: true,
         sensitivity: 'medium'
       };
 
@@ -1178,7 +1412,8 @@
         { key: 'enableAdblockDetect', title: '広告ブロッカー検知モジュール', desc: 'DOMベイト要素と広告URL到達テストで広告ブロッカーの稼働を検知します（オフにすると一切検査しません）。' },
         { key: 'enableFingerprintCheck', title: 'フィンガープリント＆環境監査', desc: 'Canvas 2D・WebGL・ハードウェア特性からトラッキング一意性リスクをローカル算出します。' },
         { key: 'showPassiveBanner', title: '検知時のパッシブ通知バナー', desc: 'VPNまたは広告ブロッカーを検知した際、画面上部に非遮断型の情報バーを表示します。' },
-        { key: 'autoScanOnLoad', title: '起動時の自動スキャン実行', desc: 'ページを開いた直後に有効なすべてのモジュールで自動診断を開始します。' }
+        { key: 'autoScanOnLoad', title: '起動時の自動スキャン実行', desc: 'ページを開いた直後に有効なすべてのモジュールで自動診断を開始します。' },
+        { key: 'useCookieStorage', title: 'Cookie（クッキー）でのデータ保存', desc: '設定・IP検索履歴・サーバー監視リストをCookie（有効期限365日）にも自動保存します。' }
       ];
 
       // ==================== STATE ====================
@@ -1207,8 +1442,68 @@
       let geoMap = null;
       let geoTileLayers = [];
       let geoMarkersLayer = null;
+      let statusLatencyChart = null;
+      let statusPollTimer = null;
+      const statusState = {
+        initialized: false,
+        checking: false,
+        officialResults: {},
+        customTargets: [],
+        customResults: {},
+        latencyHistory: []
+      };
+
+
+      // ==================== COOKIE & PERSISTENT STORAGE ENGINE ====================
+      const COOKIE_KEYS = {
+        settings: 'aegis_cfg',
+        geoHistory: 'aegis_geo',
+        serverTargets: 'aegis_srv'
+      };
+
+      function setCookie(name, value, days) {
+        try {
+          const encoded = encodeURIComponent(value);
+          if (encoded.length > 3800) return false;
+          const d = new Date();
+          d.setTime(d.getTime() + (days || 365) * 86400000);
+          document.cookie = `${name}=${encoded}; expires=${d.toUTCString()}; path=/; SameSite=Lax`;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getCookie(name) {
+        try {
+          const prefix = name + '=';
+          const parts = (document.cookie || '').split(';');
+          for (let i = 0; i < parts.length; i++) {
+            const c = parts[i].trim();
+            if (c.indexOf(prefix) === 0) return decodeURIComponent(c.substring(prefix.length));
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function deleteCookie(name) {
+        try { document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`; } catch (e) {}
+      }
+
+      function updateCookieStatusUi() {
+        const box = document.getElementById('cookie-status-info');
+        if (!box) return;
+        const rawCookie = document.cookie || '';
+        const foundKeys = Object.values(COOKIE_KEYS).filter(k => getCookie(k) !== null);
+        const bytes = new Blob([rawCookie]).size;
+        box.textContent = `Cookie有効: ${navigator.cookieEnabled ? 'はい' : 'いいえ'} | Cookie保存設定: ${settings.useCookieStorage ? 'ON' : 'OFF'} | 保存中キー: ${foundKeys.length ? foundKeys.join(', ') : 'なし'} | 使用サイズ: ${bytes} bytes`;
+      }
 
       function loadSettings() {
+        try {
+          const cRaw = getCookie(COOKIE_KEYS.settings);
+          if (cRaw) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(cRaw));
+        } catch (e) {}
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) return Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
@@ -1217,7 +1512,11 @@
       }
 
       function saveSettings() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) {}
+        const json = JSON.stringify(settings);
+        if (settings.useCookieStorage) setCookie(COOKIE_KEYS.settings, json, 365);
+        else deleteCookie(COOKIE_KEYS.settings);
+        try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+        updateCookieStatusUi();
       }
 
       // ==================== UTILITIES ====================
@@ -1328,6 +1627,10 @@
           if (!geoState.currentResult && settings.enableExternalIpApi) {
             runGeoSingleLookup('');
           }
+        }
+        if (tabId === 'status' && !statusState.initialized) {
+          statusState.initialized = true;
+          runAllServerChecks();
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -1796,13 +2099,32 @@
       }
 
       function loadGeoHistory() {
+        let loaded = false;
         try {
           const raw = localStorage.getItem(GEO_HISTORY_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) geoState.history = parsed.slice(0, 15);
+            if (Array.isArray(parsed) && parsed.length) { geoState.history = parsed.slice(0, 15); loaded = true; }
           }
-        } catch (e) { geoState.history = []; }
+        } catch (e) {}
+        if (!loaded) {
+          try {
+            const cRaw = getCookie(COOKIE_KEYS.geoHistory);
+            if (cRaw) {
+              const compact = JSON.parse(cRaw);
+              if (Array.isArray(compact)) {
+                geoState.history = compact.map(c => ({
+                  ip: c.ip, type: isIPv6(c.ip) ? 'IPv6' : 'IPv4', resolvedFromDomain: c.d || null,
+                  country: c.co || '—', countryCode: c.cc || '', flagEmoji: countryCodeToEmoji(c.cc),
+                  region: c.rg || '—', city: c.ci || '—', postal: '—',
+                  latitude: Number(c.la || 0), longitude: Number(c.lo || 0), accuracyKm: null,
+                  timezoneId: c.tz || '', timezoneUtc: '', isp: c.isp || '—', org: c.isp || '—',
+                  asn: c.asn || '—', domain: '—', provider: 'Cookie復元', latencyMs: 0, raw: c
+                }));
+              }
+            }
+          } catch (e) { geoState.history = []; }
+        }
         renderGeoHistory();
       }
 
@@ -1812,6 +2134,15 @@
         geoState.history.unshift(item);
         if (geoState.history.length > 15) geoState.history.pop();
         try { localStorage.setItem(GEO_HISTORY_KEY, JSON.stringify(geoState.history)); } catch (e) {}
+        if (settings.useCookieStorage) {
+          const compact = geoState.history.slice(0, 8).map(h => ({
+            ip: h.ip, d: h.resolvedFromDomain || '', co: h.country, cc: h.countryCode,
+            rg: h.region, ci: h.city, la: Number(h.latitude.toFixed(3)), lo: Number(h.longitude.toFixed(3)),
+            tz: h.timezoneId, isp: (h.isp || '').slice(0, 28), asn: h.asn
+          }));
+          setCookie(COOKIE_KEYS.geoHistory, JSON.stringify(compact), 365);
+          updateCookieStatusUi();
+        }
         renderGeoHistory();
       }
 
@@ -2702,10 +3033,637 @@
           mode: 'Passive Non-Blocking Detection',
           exportedAt: new Date().toISOString(),
           settings,
-          results: { vpn: appState.vpn, adblock: appState.adblock, fingerprint: appState.fingerprint, lastGeoLookup: geoState.currentResult },
+          results: { vpn: appState.vpn, adblock: appState.adblock, fingerprint: appState.fingerprint, lastGeoLookup: geoState.currentResult, serverStatus: { official: statusState.officialResults, custom: statusState.customResults } },
           recentLogs: appState.logs.slice(0, 40)
         };
         downloadFile(`aegiswatch_pro_hx_adv_report_${Date.now()}.json`, JSON.stringify(report, null, 2), 'application/json');
+      }
+
+      // ==================== SERVER OUTAGE & UPTIME MONITOR (ADV) ====================
+      function loadCustomServerTargets() {
+        try {
+          const cRaw = getCookie(COOKIE_KEYS.serverTargets);
+          if (cRaw) {
+            const parsed = JSON.parse(cRaw);
+            if (Array.isArray(parsed) && parsed.length) { statusState.customTargets = parsed; return; }
+          }
+        } catch (e) {}
+        try {
+          const raw = localStorage.getItem(SERVER_TARGETS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) { statusState.customTargets = parsed; return; }
+          }
+        } catch (e) {}
+        statusState.customTargets = DEFAULT_CUSTOM_TARGETS.map(x => Object.assign({}, x));
+      }
+
+      function saveCustomServerTargets() {
+        const json = JSON.stringify(statusState.customTargets.slice(0, 12));
+        if (settings.useCookieStorage) setCookie(COOKIE_KEYS.serverTargets, json, 365);
+        try { localStorage.setItem(SERVER_TARGETS_KEY, json); } catch (e) {}
+        updateCookieStatusUi();
+      }
+
+      function getStatusTimeoutMs() {
+        const sel = document.getElementById('status-timeout-select');
+        return sel ? (parseInt(sel.value, 10) || 6000) : 6000;
+      }
+
+      async function checkOfficialService(svc) {
+        const timeoutMs = getStatusTimeoutMs();
+        const t0 = performance.now();
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+          const resp = await fetch(svc.apiUrl, { cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(timer);
+          const ms = Math.round(performance.now() - t0);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          const indicator = (data.status && data.status.indicator) ? data.status.indicator : 'none';
+          const desc = (data.status && data.status.description) ? data.status.description : '正常稼働';
+          const incidents = Array.isArray(data.incidents) ? data.incidents.filter(i => i.status !== 'resolved' && i.status !== 'postmortem') : [];
+          let stateKey = 'up';
+          let label = '正常稼働';
+          if (indicator === 'critical' || indicator === 'major') {
+            stateKey = 'down';
+            label = indicator === 'critical' ? '大規模障害' : '主要障害';
+          } else if (indicator === 'minor' || indicator === 'maintenance' || incidents.length > 0) {
+            stateKey = 'degraded';
+            label = indicator === 'maintenance' ? 'メンテナンス中' : '一部障害・劣化';
+          }
+          const res = {
+            state: stateKey,
+            label,
+            description: desc,
+            incidentName: incidents.length ? incidents[0].name : '',
+            latencyMs: ms,
+            checkedAt: new Date().toLocaleTimeString('ja-JP')
+          };
+          statusState.officialResults[svc.id] = res;
+          return res;
+        } catch (err) {
+          const ms = Math.round(performance.now() - t0);
+          const res = {
+            state: 'down',
+            label: '取得不可 / 障害',
+            description: err && err.name === 'AbortError' ? 'タイムアウト' : 'ステータスAPIへ到達不能',
+            incidentName: '',
+            latencyMs: ms,
+            checkedAt: new Date().toLocaleTimeString('ja-JP')
+          };
+          statusState.officialResults[svc.id] = res;
+          return res;
+        }
+      }
+
+      async function checkDnsStatusForHost(hostname) {
+        if (isIPv4(hostname) || isIPv6(hostname)) return { ok: true, code: 'IP直接指定' };
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 3500);
+          const r = await fetch('https://dns.google/resolve?name=' + encodeURIComponent(hostname) + '&type=A', { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!r.ok) return { ok: false, code: 'DoHエラー' };
+          const j = await r.json();
+          if (j.Status === 0) return { ok: true, code: 'NOERROR' };
+          if (j.Status === 3) return { ok: false, code: 'NXDOMAIN' };
+          if (j.Status === 2) return { ok: false, code: 'SERVFAIL' };
+          return { ok: false, code: 'RCODE:' + j.Status };
+        } catch (e) {
+          return { ok: null, code: 'DNS未確認' };
+        }
+      }
+
+      async function checkCustomTarget(target) {
+        const timeoutMs = getStatusTimeoutMs();
+        const prev = statusState.customResults[target.id] || { checks: 0, successes: 0 };
+        let hostname = '';
+        try { hostname = new URL(target.url).hostname; } catch (e) {}
+
+        const dnsPromise = hostname ? checkDnsStatusForHost(hostname) : Promise.resolve({ ok: false, code: '不正URL' });
+        const t0 = performance.now();
+        let httpOk = false;
+        let reason = '';
+        let ms = 0;
+
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+          await fetch(target.url, { method: 'GET', mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+          clearTimeout(timer);
+          ms = Math.round(performance.now() - t0);
+          httpOk = true;
+        } catch (err) {
+          ms = Math.round(performance.now() - t0);
+          httpOk = false;
+          reason = err && err.name === 'AbortError' ? 'タイムアウト' : '到達不能 / 接続拒否';
+        }
+
+        const dnsRes = await dnsPromise;
+        const checks = prev.checks + 1;
+        const successes = prev.successes + (httpOk ? 1 : 0);
+        const uptimePct = Math.round((successes / checks) * 100);
+
+        let stateKey = 'up';
+        let label = '稼働中';
+        if (!httpOk || dnsRes.code === 'NXDOMAIN' || dnsRes.code === 'SERVFAIL') {
+          stateKey = 'down';
+          label = dnsRes.code === 'NXDOMAIN' ? 'DNS不存在 (ダウン)' : (reason || '到達不能 (ダウン)');
+        } else if (ms >= 2200) {
+          stateKey = 'degraded';
+          label = '応答遅延';
+        }
+
+        const res = {
+          state: stateKey,
+          label,
+          dnsCode: dnsRes.code,
+          dnsOk: dnsRes.ok,
+          latencyMs: ms,
+          checks,
+          successes,
+          uptimePct,
+          checkedAt: new Date().toLocaleTimeString('ja-JP')
+        };
+        statusState.customResults[target.id] = res;
+        return res;
+      }
+
+      function renderOfficialStatusBoard() {
+        const grid = document.getElementById('status-official-grid');
+        if (!grid) return;
+        grid.innerHTML = OFFICIAL_STATUS_SERVICES.map(svc => {
+          const r = statusState.officialResults[svc.id];
+          let badgeCls = 'bg-slate-800 text-slate-400 border-slate-700';
+          let dotCls = 'bg-slate-500';
+          let label = '未チェック';
+          let detail = 'チェック実行で公式ステータスを取得';
+          let msText = '-- ms';
+          if (r) {
+            label = r.label;
+            detail = r.incidentName ? ('インシデント: ' + r.incidentName) : r.description;
+            msText = r.latencyMs + ' ms';
+            if (r.state === 'up') { badgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'; dotCls = 'bg-emerald-400'; }
+            else if (r.state === 'degraded') { badgeCls = 'bg-amber-500/20 text-amber-200 border-amber-500/40'; dotCls = 'bg-amber-400'; }
+            else { badgeCls = 'bg-rose-500/20 text-rose-200 border-rose-500/40'; dotCls = 'bg-rose-400'; }
+          }
+          return `
+            <div class="p-3.5 rounded-xl bg-slate-950/85 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <a href="${escapeHtml(svc.pageUrl)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-sm text-white hover:text-amber-300 transition truncate">${escapeHtml(svc.name)}</a>
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border shrink-0 ${badgeCls}">
+                  <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
+                  <span>${escapeHtml(label)}</span>
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">${escapeHtml(detail)}</p>
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 pt-1 border-t border-slate-800/80">
+                <span>${escapeHtml(msText)}</span>
+                <span>${r ? escapeHtml(r.checkedAt) : '--:--:--'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCustomStatusTable() {
+        const tbody = document.getElementById('status-custom-tbody');
+        if (!tbody) return;
+        if (!statusState.customTargets.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">監視対象が登録されていません。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = statusState.customTargets.map(t => {
+          const r = statusState.customResults[t.id];
+          let badge = '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400">待機中</span>';
+          if (r) {
+            if (r.state === 'up') badge = `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${escapeHtml(r.label)}</span>`;
+            else if (r.state === 'degraded') badge = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/40">${escapeHtml(r.label)}</span>`;
+            else badge = `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-200 border border-rose-500/40">${escapeHtml(r.label)}</span>`;
+          }
+          const dnsText = r ? `<span class="font-mono ${r.dnsOk === false ? 'text-rose-300' : 'text-cyan-300'}">${escapeHtml(r.dnsCode)}</span>` : '<span class="text-slate-500">—</span>';
+          const metricText = r ? `<span class="font-mono text-white">${r.latencyMs}ms</span> <span class="text-slate-400">(${r.uptimePct}%)</span>` : '<span class="text-slate-500">—</span>';
+          return `
+            <tr class="hover:bg-slate-800/40">
+              <td class="py-2.5 pr-2">
+                <div class="font-semibold text-white">${escapeHtml(t.name)}</div>
+                <div class="text-[11px] font-mono text-slate-400 truncate max-w-[200px]">${escapeHtml(t.url)}</div>
+              </td>
+              <td class="py-2.5 px-2 whitespace-nowrap">${badge}</td>
+              <td class="py-2.5 px-2 whitespace-nowrap">${dnsText}</td>
+              <td class="py-2.5 px-2 whitespace-nowrap">${metricText}</td>
+              <td class="py-2.5 pl-2 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-recheck-target="${escapeHtml(t.id)}" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[11px]">再確認</button>
+                <button type="button" data-delete-target="${escapeHtml(t.id)}" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-200 border border-slate-700 text-[11px]">削除</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function updateStatusSummaryAndChart() {
+        const allRes = [
+          ...Object.values(statusState.officialResults),
+          ...Object.values(statusState.customResults)
+        ];
+        const upCount = allRes.filter(r => r.state === 'up').length;
+        const degCount = allRes.filter(r => r.state === 'degraded').length;
+        const downCount = allRes.filter(r => r.state === 'down').length;
+        const validLat = allRes.filter(r => typeof r.latencyMs === 'number' && r.latencyMs > 0);
+        const avgMs = validLat.length ? Math.round(validLat.reduce((acc, r) => acc + r.latencyMs, 0) / validLat.length) : 0;
+
+        document.getElementById('status-kpi-up').textContent = `${upCount} 件`;
+        document.getElementById('status-kpi-degraded').textContent = `${degCount} 件`;
+        document.getElementById('status-kpi-down').textContent = `${downCount} 件`;
+        document.getElementById('status-kpi-latency').textContent = avgMs ? `${avgMs} ms` : '-- ms';
+        document.getElementById('status-last-updated').textContent = `最終確認: ${new Date().toLocaleTimeString('ja-JP')}`;
+
+        if (avgMs > 0) {
+          statusState.latencyHistory.push({ label: new Date().toTimeString().slice(0, 8), avgMs, downCount });
+          if (statusState.latencyHistory.length > 15) statusState.latencyHistory.shift();
+        }
+        renderStatusLatencyChart();
+      }
+
+      function renderStatusLatencyChart() {
+        const canvas = document.getElementById('statusLatencyChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        const labels = statusState.latencyHistory.map(p => p.label);
+        const data = statusState.latencyHistory.map(p => p.avgMs);
+        if (statusLatencyChart) {
+          statusLatencyChart.data.labels = labels;
+          statusLatencyChart.data.datasets[0].data = data;
+          statusLatencyChart.update();
+          return;
+        }
+        statusLatencyChart = new Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: '平均応答時間 (ms)',
+              data,
+              borderColor: '#22d3ee',
+              backgroundColor: 'rgba(34, 211, 238, 0.16)',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#f59e0b'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.35)' } },
+              y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51, 65, 85, 0.35)' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      async function runAllServerChecks() {
+        if (statusState.checking) return;
+        statusState.checking = true;
+        const btn = document.getElementById('btn-status-check-all');
+        if (btn) btn.disabled = true;
+        addLog('サーバー監視', '公式ステータスAPIと任意HTTPS監視対象の一括チェックを開始...', 'info');
+        try {
+          await Promise.all([
+            ...OFFICIAL_STATUS_SERVICES.map(svc => checkOfficialService(svc)),
+            ...statusState.customTargets.map(t => checkCustomTarget(t))
+          ]);
+          renderOfficialStatusBoard();
+          renderCustomStatusTable();
+          updateStatusSummaryAndChart();
+          const downItems = [
+            ...OFFICIAL_STATUS_SERVICES.filter(s => statusState.officialResults[s.id] && statusState.officialResults[s.id].state === 'down').map(s => s.name),
+            ...statusState.customTargets.filter(t => statusState.customResults[t.id] && statusState.customResults[t.id].state === 'down').map(t => t.name)
+          ];
+          if (downItems.length > 0) {
+            addLog('サーバー監視', `障害・到達不能を検知: ${downItems.join(', ')}`, 'warn');
+            showToast(`障害・到達不能を検知 (${downItems.length}件)`, 'warn');
+          } else {
+            addLog('サーバー監視', '全監視対象のチェックが完了しました（重大障害なし）', 'success');
+            showToast('サーバー稼働チェックが完了しました', 'success');
+          }
+        } finally {
+          statusState.checking = false;
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function addCustomServerTarget(name, rawUrl) {
+        const trimmedUrl = (rawUrl || '').trim();
+        let parsed = null;
+        try { parsed = new URL(trimmedUrl); } catch (e) {
+          showToast('https:// から始まる有効なURLを入力してください', 'warn');
+          return;
+        }
+        if (parsed.protocol !== 'https:') {
+          showToast('セキュリティ制約により公開 https:// URLのみ監視できます', 'warn');
+          return;
+        }
+        const host = parsed.hostname.toLowerCase();
+        if (host === 'localhost' || host.endsWith('.local') || isPrivateOrReservedIp(host)) {
+          showToast('localhostやプライベートIPはブラウザから監視できません', 'warn');
+          return;
+        }
+        const label = (name || '').trim() || host;
+        const newTarget = { id: 't_' + Date.now(), name: label, url: parsed.href };
+        statusState.customTargets.push(newTarget);
+        saveCustomServerTargets();
+        renderCustomStatusTable();
+        checkCustomTarget(newTarget).then(() => {
+          renderCustomStatusTable();
+          updateStatusSummaryAndChart();
+        });
+        showToast(`監視対象に「${label}」を追加しました`, 'success');
+      }
+
+      function updateStatusAutoPolling(seconds) {
+        if (statusPollTimer) {
+          clearInterval(statusPollTimer);
+          statusPollTimer = null;
+        }
+        if (seconds > 0) {
+          statusPollTimer = setInterval(() => {
+            runAllServerChecks();
+          }, seconds * 1000);
+          showToast(`自動監視を ${seconds}秒間隔に設定しました`, 'info');
+        } else {
+          showToast('自動監視をオフにしました', 'info');
+        }
+      }
+
+      // ==================== HIGH-RES SNAPSHOT (SCREENSHOT) ENGINE ====================
+      let currentShotMode = 'combined';
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function renderSnapshotCanvas(mode) {
+        currentShotMode = mode || currentShotMode || 'combined';
+        const canvas = document.getElementById('screenshot-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const W = 1600, H = 960;
+        canvas.width = W;
+        canvas.height = H;
+
+        // Background
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#070b14');
+        bg.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle grid
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.22)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 40) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+        for (let gy = 0; gy < H; gy += 40) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+        // Top Bar
+        drawRoundRect(ctx, 40, 32, W - 80, 96, 18);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.font = 'bold 30px Inter, sans-serif';
+        ctx.fillText('AegisWatch PRO-HX:ADV', 72, 82);
+        const modeTitle = currentShotMode === 'ip' ? 'IP位置情報スナップショット' : currentShotMode === 'cdn' ? 'CDN・サーバー稼働状況スナップショット' : 'IP・CDNサーバー稼働状況 統合スナップショット';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 20px Inter, sans-serif';
+        ctx.fillText(modeTitle, 72, 112);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '18px monospace';
+        ctx.fillText('Captured: ' + new Date().toLocaleString('ja-JP'), W - 72, 78);
+        ctx.fillStyle = '#34d399';
+        ctx.fillText('Passive Non-Blocking Mode', W - 72, 108);
+        ctx.textAlign = 'left';
+
+        const ipInfo = geoState.currentResult || (appState.vpn.ipData ? {
+          ip: appState.vpn.ipData.ip, type: isIPv6(appState.vpn.ipData.ip) ? 'IPv6' : 'IPv4',
+          country: appState.vpn.ipData.countryName, countryCode: appState.vpn.ipData.country,
+          region: '', city: appState.vpn.ipData.city, latitude: 35.6762, longitude: 139.6503,
+          timezoneId: appState.vpn.ipData.timezone, isp: appState.vpn.ipData.org, asn: appState.vpn.ipData.asn, provider: appState.vpn.ipData.source
+        } : null);
+
+        const drawIpPanel = (px, py, pw, ph) => {
+          drawRoundRect(ctx, px, py, pw, ph, 18);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#22d3ee';
+          ctx.font = 'bold 22px Inter, sans-serif';
+          ctx.fillText('IP GEOLOCATION & VPN RISK', px + 28, py + 44);
+
+          if (!ipInfo) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '18px Inter, sans-serif';
+            ctx.fillText('IP情報が未照会です（「IP位置情報マップ」タブで検索すると反映されます）', px + 28, py + 110);
+            return;
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 34px monospace';
+          ctx.fillText(String(ipInfo.ip || '—'), px + 28, py + 98);
+
+          const risk = classifyOrgRisk(`${ipInfo.isp || ''} ${ipInfo.org || ''} ${ipInfo.asn || ''}`);
+          drawRoundRect(ctx, px + 28, py + 118, 280, 34, 8);
+          ctx.fillStyle = risk ? 'rgba(245, 158, 11, 0.22)' : 'rgba(16, 185, 129, 0.2)';
+          ctx.fill();
+          ctx.fillStyle = risk ? '#fcd34d' : '#6ee7b7';
+          ctx.font = 'bold 16px Inter, sans-serif';
+          ctx.fillText(risk ? `検知: ${risk.label} (${risk.type})` : '一般ISP / 正常回線判定', px + 42, py + 141);
+
+          const rows = [
+            ['地域', [ipInfo.country, ipInfo.region, ipInfo.city].filter(v => v && v !== '—').join(' / ') || '—'],
+            ['ISP / 組織', ipInfo.isp || '—'],
+            ['ASN', ipInfo.asn || '—'],
+            ['座標', (typeof ipInfo.latitude === 'number' && typeof ipInfo.longitude === 'number') ? `${ipInfo.latitude.toFixed(4)}, ${ipInfo.longitude.toFixed(4)}` : '—'],
+            ['タイムゾーン', ipInfo.timezoneId || '—'],
+            ['参照ソース', ipInfo.provider || '—']
+          ];
+          let ry = py + 190;
+          rows.forEach(([k, v]) => {
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '16px Inter, sans-serif';
+            ctx.fillText(k, px + 28, ry);
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '17px monospace';
+            const valStr = String(v).length > 36 ? String(v).slice(0, 35) + '…' : String(v);
+            ctx.fillText(valStr, px + 170, ry);
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+            ctx.beginPath(); ctx.moveTo(px + 28, ry + 12); ctx.lineTo(px + pw - 28, ry + 12); ctx.stroke();
+            ry += 44;
+          });
+
+          // Stylized coordinate radar box
+          const mx = px + 28, my = ry + 14, mw = pw - 56, mh = Math.max(120, py + ph - my - 24);
+          drawRoundRect(ctx, mx, my, mw, mh, 14);
+          ctx.fillStyle = '#070c18';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.8)';
+          ctx.stroke();
+
+          // Lat/Lng grid lines
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+          for (let i = 1; i < 6; i++) {
+            ctx.beginPath(); ctx.moveTo(mx + (mw / 6) * i, my); ctx.lineTo(mx + (mw / 6) * i, my + mh); ctx.stroke();
+          }
+          for (let j = 1; j < 4; j++) {
+            ctx.beginPath(); ctx.moveTo(mx, my + (mh / 4) * j); ctx.lineTo(mx + mw, my + (mh / 4) * j); ctx.stroke();
+          }
+          const lat = typeof ipInfo.latitude === 'number' ? ipInfo.latitude : 35.67;
+          const lng = typeof ipInfo.longitude === 'number' ? ipInfo.longitude : 139.65;
+          const dotX = mx + ((lng + 180) / 360) * mw;
+          const dotY = my + ((90 - lat) / 180) * mh;
+          ctx.beginPath(); ctx.arc(dotX, dotY, 24, 0, Math.PI * 2); ctx.fillStyle = 'rgba(245, 158, 11, 0.18)'; ctx.fill();
+          ctx.beginPath(); ctx.arc(dotX, dotY, 8, 0, Math.PI * 2); ctx.fillStyle = '#f59e0b'; ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '14px monospace';
+          ctx.fillText(`PIN: ${lat.toFixed(3)}, ${lng.toFixed(3)}`, mx + 14, my + mh - 14);
+        };
+
+        const drawCdnPanel = (px, py, pw, ph) => {
+          drawRoundRect(ctx, px, py, pw, ph, 18);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 22px Inter, sans-serif';
+          ctx.fillText('CDN & SERVER OUTAGE STATUS', px + 28, py + 44);
+
+          const allEntries = [
+            ...OFFICIAL_STATUS_SERVICES.map(svc => {
+              const r = statusState.officialResults[svc.id];
+              return { name: svc.name, state: r ? r.state : 'idle', label: r ? r.label : '未チェック', ms: r ? `${r.latencyMs}ms` : '--', sub: r ? (r.incidentName || r.description) : '公式Statuspage' };
+            }),
+            ...statusState.customTargets.map(t => {
+              const r = statusState.customResults[t.id];
+              return { name: t.name, state: r ? r.state : 'idle', label: r ? r.label : '未チェック', ms: r ? `${r.latencyMs}ms (${r.uptimePct}%)` : '--', sub: r ? `DNS: ${r.dnsCode}` : t.url };
+            })
+          ];
+
+          const up = allEntries.filter(e => e.state === 'up').length;
+          const deg = allEntries.filter(e => e.state === 'degraded').length;
+          const down = allEntries.filter(e => e.state === 'down').length;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '16px monospace';
+          ctx.fillText(`UP: ${up}   DEGRADED: ${deg}   DOWN: ${down}   TOTAL: ${allEntries.length}`, px + 28, py + 76);
+
+          const cols = pw > 900 ? 3 : 2;
+          const cardW = (pw - 56 - (cols - 1) * 16) / cols;
+          const cardH = 82;
+          const maxItems = cols === 3 ? 15 : 12;
+
+          allEntries.slice(0, maxItems).forEach((item, idx) => {
+            const c = idx % cols;
+            const r = Math.floor(idx / cols);
+            const cx = px + 28 + c * (cardW + 16);
+            const cy = py + 98 + r * (cardH + 14);
+            if (cy + cardH > py + ph - 16) return;
+
+            drawRoundRect(ctx, cx, cy, cardW, cardH, 12);
+            ctx.fillStyle = 'rgba(7, 12, 24, 0.9)';
+            ctx.fill();
+            const borderCol = item.state === 'up' ? 'rgba(16, 185, 129, 0.45)' : item.state === 'degraded' ? 'rgba(245, 158, 11, 0.55)' : item.state === 'down' ? 'rgba(244, 63, 94, 0.65)' : 'rgba(51, 65, 85, 0.7)';
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px Inter, sans-serif';
+            const nm = item.name.length > 20 ? item.name.slice(0, 19) + '…' : item.name;
+            ctx.fillText(nm, cx + 14, cy + 28);
+
+            const stCol = item.state === 'up' ? '#34d399' : item.state === 'degraded' ? '#fbbf24' : item.state === 'down' ? '#fb7185' : '#94a3b8';
+            ctx.fillStyle = stCol;
+            ctx.font = 'bold 14px Inter, sans-serif';
+            ctx.fillText('● ' + item.label, cx + 14, cy + 52);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '13px monospace';
+            ctx.fillText(item.ms, cx + 14, cy + 72);
+          });
+        };
+
+        if (currentShotMode === 'ip') {
+          drawIpPanel(40, 152, W - 80, H - 208);
+        } else if (currentShotMode === 'cdn') {
+          drawCdnPanel(40, 152, W - 80, H - 208);
+        } else {
+          drawIpPanel(40, 152, 620, H - 208);
+          drawCdnPanel(684, 152, W - 724, H - 208);
+        }
+
+        // Footer watermark
+        ctx.fillStyle = '#64748b';
+        ctx.font = '14px monospace';
+        ctx.fillText('Generated locally by AegisWatch PRO-HX:ADV — Zero server upload', 44, H - 22);
+
+        document.querySelectorAll('.shot-mode-btn').forEach(btn => {
+          const active = btn.dataset.shotMode === currentShotMode;
+          btn.className = active
+            ? 'shot-mode-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40'
+            : 'shot-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:text-white';
+        });
+      }
+
+      async function openScreenshotModal(mode) {
+        const modal = document.getElementById('screenshot-modal');
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        if ((mode === 'cdn' || mode === 'combined') && Object.keys(statusState.officialResults).length === 0) {
+          renderSnapshotCanvas(mode);
+          showToast('CDN・サーバー稼働データを最新取得しています...', 'info');
+          await runAllServerChecks();
+        }
+        renderSnapshotCanvas(mode);
+      }
+
+      function downloadSnapshotPng() {
+        const canvas = document.getElementById('screenshot-canvas');
+        if (!canvas) return;
+        try {
+          const url = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `aegiswatch_${currentShotMode}_${Date.now()}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('スナップショット (PNG) を保存しました', 'success');
+        } catch (e) {
+          showToast('PNGの保存に失敗しました', 'warn');
+        }
       }
 
       // ==================== EVENT BINDING & INIT ====================
@@ -2832,6 +3790,92 @@
         document.getElementById('db-category-filter').addEventListener('change', renderDatabaseTable);
         document.getElementById('setting-sensitivity').addEventListener('change', (e) => { settings.sensitivity = e.target.value; saveSettings(); if (settings.enableVpnDetect) runVpnScan(); showToast('検知感度を更新しました', 'info'); });
         document.getElementById('btn-reset-settings').addEventListener('click', () => { settings = Object.assign({}, DEFAULT_SETTINGS); saveSettings(); bannerDismissed = false; renderSettingsAndQuickToggles(); runAllScans(); showToast('設定を初期状態に戻しました', 'success'); });
+
+        // Server Status Monitor init & bindings
+        loadCustomServerTargets();
+        renderOfficialStatusBoard();
+        renderCustomStatusTable();
+        document.getElementById('btn-status-check-all').addEventListener('click', runAllServerChecks);
+        document.getElementById('status-interval-select').addEventListener('change', (e) => {
+          updateStatusAutoPolling(parseInt(e.target.value, 10) || 0);
+        });
+        document.getElementById('status-add-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nameIn = document.getElementById('status-add-name');
+          const urlIn = document.getElementById('status-add-url');
+          addCustomServerTarget(nameIn.value, urlIn.value);
+          nameIn.value = '';
+          urlIn.value = '';
+        });
+        document.querySelectorAll('.status-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            addCustomServerTarget(btn.dataset.statusPresetName, btn.dataset.statusPresetUrl);
+          });
+        });
+        document.getElementById('status-custom-tbody').addEventListener('click', (e) => {
+          const recheckBtn = e.target.closest('[data-recheck-target]');
+          if (recheckBtn) {
+            const target = statusState.customTargets.find(t => t.id === recheckBtn.dataset.recheckTarget);
+            if (target) {
+              checkCustomTarget(target).then(() => {
+                renderCustomStatusTable();
+                updateStatusSummaryAndChart();
+                showToast(`${target.name} を再確認しました`, 'info');
+              });
+            }
+            return;
+          }
+          const delBtn = e.target.closest('[data-delete-target]');
+          if (delBtn) {
+            const id = delBtn.dataset.deleteTarget;
+            statusState.customTargets = statusState.customTargets.filter(t => t.id !== id);
+            delete statusState.customResults[id];
+            saveCustomServerTargets();
+            renderCustomStatusTable();
+            updateStatusSummaryAndChart();
+            showToast('監視対象を削除しました', 'info');
+          }
+        });
+
+        // Cookie status, Quick IP Search, Paste Search, & Screenshot Modal bindings
+        updateCookieStatusUi();
+        document.getElementById('btn-clear-cookies').addEventListener('click', () => {
+          Object.values(COOKIE_KEYS).forEach(k => deleteCookie(k));
+          updateCookieStatusUi();
+          showToast('保存済みCookieをすべて消去しました', 'info');
+        });
+        document.getElementById('header-quick-ip-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const q = (document.getElementById('header-quick-ip-input').value || '').trim();
+          switchTab('ipgeo');
+          switchGeoMode('single');
+          runGeoSingleLookup(q);
+        });
+        document.getElementById('geo-paste-search').addEventListener('click', async () => {
+          try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+              const txt = (await navigator.clipboard.readText()).trim();
+              if (txt) {
+                document.getElementById('geo-ip-input').value = txt;
+                document.getElementById('geo-clear-input').classList.remove('hidden');
+                runGeoSingleLookup(txt);
+                return;
+              }
+            }
+            showToast('クリップボードの読み取りが許可されていないため、入力欄へ直接貼り付けてください', 'warn');
+          } catch (err) {
+            showToast('クリップボードの読み取りに失敗しました（入力欄へ貼り付けて検索してください）', 'warn');
+          }
+        });
+        document.getElementById('btn-open-screenshot').addEventListener('click', () => openScreenshotModal('combined'));
+        document.getElementById('btn-geo-screenshot').addEventListener('click', () => openScreenshotModal('ip'));
+        document.getElementById('btn-status-screenshot').addEventListener('click', () => openScreenshotModal('cdn'));
+        document.getElementById('btn-close-screenshot').addEventListener('click', () => document.getElementById('screenshot-modal').classList.add('hidden'));
+        document.getElementById('btn-refresh-screenshot').addEventListener('click', () => { renderSnapshotCanvas(currentShotMode); showToast('最新データで再描画しました', 'info'); });
+        document.getElementById('btn-download-screenshot').addEventListener('click', downloadSnapshotPng);
+        document.querySelectorAll('.shot-mode-btn').forEach(btn => {
+          btn.addEventListener('click', () => openScreenshotModal(btn.dataset.shotMode));
+        });
 
         if (settings.autoScanOnLoad) runAllScans();
         else { renderVpnView(); renderAdblockView(); renderFingerprintView(); updateDashboard(); }
