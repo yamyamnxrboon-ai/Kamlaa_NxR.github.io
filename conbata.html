@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OmniConvert 30 — 30種類対応 マルチ拡張子変換器</title>
+  <title>OmniConvert 50 — 50種類対応 マルチ拡張子変換器</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     :root {
@@ -40,22 +40,22 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white font-bold text-sm">
-          30
+          50
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
-            OmniConvert 30
+            OmniConvert 50
             <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
-              30形式対応
+              50形式対応
             </span>
           </h1>
-          <p class="text-xs text-slate-400">ブラウザ内ローカル処理・画像 / 動画 / 音声 / Excel互換・データ変換</p>
+          <p class="text-xs text-slate-400">ブラウザ内ローカル処理・画像(Adobe互換含) / 動画 / 音声 / Word・スライド / Excel互換</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
         <button id="btn-show-formats" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
-          対応30形式一覧 &amp; 環境チェック
+          対応50形式一覧 &amp; 環境チェック
         </button>
       </div>
     </div>
@@ -87,7 +87,7 @@
             <p class="text-sm font-medium text-slate-200">ファイルをドラッグ＆ドロップ</p>
             <p class="text-xs text-slate-400 mt-1">またはクリックして複数ファイルを選択</p>
             <p class="text-[11px] text-slate-500 mt-2">
-              画像 (JPG/PNG/SVG/GIF/WebP/BMP) ・ 動画 (MP4/WebM/OGV/AVI/MOV) ・ 音声 (WAV/OGG/MP3/M4A/FLAC) ・ テキスト/表 (TXT/CSV/TSV/JSON/XML/HTML/MD)
+              画像 (JPG/PNG/SVG/GIF/WebP/BMP) ・ 動画 (MP4/WebM/OGV/AVI/MOV/MKV) ・ 音声 (WAV/OGG/MP3/M4A/FLAC) ・ 文書/表 (TXT/CSV/TSV/JSON/XML/HTML/MD)
             </p>
           </div>
 
@@ -97,19 +97,19 @@
             <div class="grid grid-cols-2 gap-2">
               <button id="btn-sample-img" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                <span class="truncate">サンプル画像 (PNG)</span>
+                <span class="truncate">サンプル画像 (PNG→PSD等)</span>
               </button>
               <button id="btn-sample-txt" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                <span class="truncate">表テキスト (TXT→Excel)</span>
+                <span class="truncate">表テキスト (TXT→Excel/PPTX)</span>
               </button>
               <button id="btn-sample-audio" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-violet-400 shrink-0"></span>
-                <span class="truncate">サンプル音声 (WAV)</span>
+                <span class="truncate">サンプル音声 (WAV→VOC等)</span>
               </button>
               <button id="btn-sample-video" type="button" class="px-2.5 py-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs text-left transition flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-rose-400 shrink-0"></span>
-                <span class="truncate">サンプル動画 (WebM)</span>
+                <span class="truncate">サンプル動画 (WebM→Y4M等)</span>
               </button>
             </div>
           </div>
@@ -118,10 +118,10 @@
         <!-- Text Direct Input Panel -->
         <div id="panel-text-input" class="hidden space-y-3">
           <div class="flex items-center gap-2">
-            <input id="direct-filename" type="text" value="table_data.txt" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500" placeholder="ファイル名 (例: data.txt)" />
+            <input id="direct-filename" type="text" value="document_data.txt" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500" placeholder="ファイル名 (例: report.txt)" />
             <button id="btn-fill-sample-text" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700 transition">例文入力</button>
           </div>
-          <textarea id="direct-textarea" rows="7" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500 custom-scroll" placeholder="ここにテキスト・CSV・TSV・JSONなどを貼り付けてください...&#10;例:&#10;商品名,カテゴリ,単価,在庫&#10;キーボード,周辺機器,12800,15&#10;マウス,周辺機器,6400,32"></textarea>
+          <textarea id="direct-textarea" rows="7" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-500 custom-scroll" placeholder="ここにテキスト・CSV・TSV・JSONなどを貼り付けてください...&#10;Word (.docx/.doc/.rtf)、PowerPoint (.pptx/.ppsx/.odp)、Excel (.xlsx/.xls) に直接変換できます。"></textarea>
           <button id="btn-add-text-queue" type="button" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">
             入力テキストを変換キューに追加
           </button>
@@ -153,7 +153,7 @@
       <!-- Target Format Selection -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm font-semibold text-white">2. 出力拡張子を選択（30種類）</h2>
+          <h2 class="text-sm font-semibold text-white">2. 出力拡張子を選択（50種類）</h2>
           <div class="flex items-center gap-1.5 text-xs">
             <span class="text-slate-400">選択中:</span>
             <span id="selected-format-badge" class="px-2.5 py-0.5 rounded-md font-mono font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40">.png</span>
@@ -162,15 +162,16 @@
 
         <!-- Category Filter Tabs -->
         <div id="category-tabs" class="flex flex-wrap gap-1.5 mb-3">
-          <button type="button" data-cat="all" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-sky-600 text-white transition">すべて (30)</button>
-          <button type="button" data-cat="image" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">画像 (10)</button>
-          <button type="button" data-cat="video" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">動画 (5)</button>
-          <button type="button" data-cat="audio" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">音声 (6)</button>
-          <button type="button" data-cat="data" class="cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Excel互換・データ (9)</button>
+          <button type="button" data-cat="all" class="cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-600 text-white transition">すべて (50)</button>
+          <button type="button" data-cat="image" class="cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">画像・Adobe (17)</button>
+          <button type="button" data-cat="video" class="cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">動画 (8)</button>
+          <button type="button" data-cat="audio" class="cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">音声 (10)</button>
+          <button type="button" data-cat="office" class="cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Word・スライド (6)</button>
+          <button type="button" data-cat="data" class="cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Excel互換・データ (9)</button>
         </div>
 
         <!-- Format Grid -->
-        <div id="format-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-56 overflow-y-auto custom-scroll pr-1"></div>
+        <div id="format-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-60 overflow-y-auto custom-scroll pr-1"></div>
 
         <!-- Selected Format Info Banner -->
         <div id="format-info-banner" class="mt-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-2">
@@ -237,7 +238,7 @@
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-white">対応30拡張子一覧と現在のブラウザ対応状況</h3>
+          <h3 class="text-base font-bold text-white">対応50拡張子一覧と現在のブラウザ対応状況</h3>
           <p class="text-xs text-slate-400 mt-0.5">すべての処理はクライアントサイドで実行されます。MediaRecorder系はブラウザのコーデック対応に依存します。</p>
         </div>
         <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
@@ -267,7 +268,7 @@
 
   <script>
     // =========================================================================
-    // 1. 30-FORMAT REGISTRY & BROWSER CAPABILITY DETECTION
+    // 1. 50-FORMAT REGISTRY & BROWSER CAPABILITY DETECTION
     // =========================================================================
     function probeRecorder(mimeList) {
       if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return null;
@@ -280,42 +281,65 @@
     }
 
     const REC_CAPS = {
-      mp4: probeRecorder(['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264', 'video/mp4']),
+      mp4:  probeRecorder(['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=h264', 'video/mp4']),
       webm: probeRecorder(['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']),
-      ogv: probeRecorder(['video/ogg;codecs=theora,vorbis', 'video/ogg']),
-      mov: probeRecorder(['video/quicktime', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4']),
-      ogg: probeRecorder(['audio/ogg;codecs=opus', 'audio/ogg']),
-      m4a: probeRecorder(['audio/mp4;codecs=mp4a.40.2', 'audio/mp4']),
+      ogv:  probeRecorder(['video/ogg;codecs=theora,vorbis', 'video/ogg']),
+      mov:  probeRecorder(['video/quicktime', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4']),
+      mkv:  probeRecorder(['video/x-matroska;codecs=avc1,opus', 'video/x-matroska;codecs=vp9,opus', 'video/x-matroska']),
+      ogg:  probeRecorder(['audio/ogg;codecs=opus', 'audio/ogg']),
+      m4a:  probeRecorder(['audio/mp4;codecs=mp4a.40.2', 'audio/mp4']),
       weba: probeRecorder(['audio/webm;codecs=opus', 'audio/webm'])
     };
 
     const FORMATS = [
-      // --- IMAGE (10) ---
+      // --- IMAGE & ADOBE (17) ---
       { ext: 'png',  cat: 'image', label: 'PNG',  mime: 'image/png', engine: 'Canvas API', native: true, desc: '可逆圧縮・透過対応の標準画像形式（動画フレーム抽出にも対応）' },
       { ext: 'jpg',  cat: 'image', label: 'JPG',  mime: 'image/jpeg', engine: 'Canvas API', native: true, desc: '写真向けJPEG形式（品質調整・透過背景塗りつぶし対応）' },
       { ext: 'webp', cat: 'image', label: 'WEBP', mime: 'image/webp', engine: 'Canvas API', native: true, desc: '高圧縮・Web向けモダン画像形式' },
       { ext: 'gif',  cat: 'image', label: 'GIF',  mime: 'image/gif', engine: '純JS GIF89a (LZW)', native: true, desc: '静止画および動画→アニメーションGIF89a変換に対応' },
       { ext: 'svg',  cat: 'image', label: 'SVG',  mime: 'image/svg+xml', engine: '純JS SVG生成', native: true, desc: '画像・テキストからSVGドキュメントを生成' },
+      { ext: 'psd',  cat: 'image', label: 'PSD',  mime: 'image/vnd.adobe.photoshop', engine: '純JS Adobe 8BPS', native: true, desc: 'Adobe Photoshop互換 8BPS RGBA画像（Photoshop/GIMP/Photopea対応）' },
+      { ext: 'eps',  cat: 'image', label: 'EPS',  mime: 'application/postscript', engine: '純JS EPSF-3.0', native: true, desc: 'Adobe Encapsulated PostScript 3.0（Illustrator/DTP互換）' },
+      { ext: 'ai',   cat: 'image', label: 'AI',   mime: 'application/postscript', engine: '純JS PS互換AI', native: true, desc: 'Adobe Illustrator互換 PostScriptベースAI出力' },
       { ext: 'bmp',  cat: 'image', label: 'BMP',  mime: 'image/bmp', engine: '純JS 24bit BMP', native: true, desc: 'Windows標準の非圧縮24bitビットマップ' },
       { ext: 'ico',  cat: 'image', label: 'ICO',  mime: 'image/x-icon', engine: '純JS PNG内包ICO', native: true, desc: 'ファビコン・Windowsアプリ用アイコン（サイズ指定可）' },
       { ext: 'tga',  cat: 'image', label: 'TGA',  mime: 'image/x-tga', engine: '純JS 32bit TGA', native: true, desc: 'CG・ゲーム制作用 Truevision Targa（透過対応）' },
+      { ext: 'qoi',  cat: 'image', label: 'QOI',  mime: 'image/qoi', engine: '純JS QOI可逆圧縮', native: true, desc: 'Quite OK Image — 高速・軽量なモダン可逆圧縮画像形式' },
+      { ext: 'pcx',  cat: 'image', label: 'PCX',  mime: 'image/x-pcx', engine: '純JS ZSoft PCX', native: true, desc: 'レトロPC/DOS時代の標準 24bit RLE圧縮画像形式' },
       { ext: 'ppm',  cat: 'image', label: 'PPM',  mime: 'image/x-portable-pixmap', engine: '純JS Netpbm P6', native: true, desc: 'カラー非圧縮 Portable Pixmap (P6)' },
       { ext: 'pgm',  cat: 'image', label: 'PGM',  mime: 'image/x-portable-graymap', engine: '純JS Netpbm P5', native: true, desc: 'グレースケール変換 Portable Graymap (P5)' },
+      { ext: 'pbm',  cat: 'image', label: 'PBM',  mime: 'image/x-portable-bitmap', engine: '純JS Netpbm P4', native: true, desc: '1bit モノクロ2値 Portable Bitmap (P4)' },
+      { ext: 'xbm',  cat: 'image', label: 'XBM',  mime: 'image/x-xbitmap', engine: '純JS X11 XBM', native: true, desc: 'UNIX/X11用 C配列形式の1bitモノクロ画像' },
 
-      // --- VIDEO (5) ---
-      { ext: 'avi',  cat: 'video', label: 'AVI',  mime: 'video/x-msvideo', engine: '純JS RIFF MJPEG', native: true, desc: 'ブラウザ非依存の純JS RIFF AVI (MJPEG) 生成（動画・静止画対応）' },
-      { ext: 'webm', cat: 'video', label: 'WEBM', mime: 'video/webm', engine: 'MediaRecorder', native: !!REC_CAPS.webm, desc: 'Web標準動画コンテナ (VP8/VP9)' },
-      { ext: 'mp4',  cat: 'video', label: 'MP4',  mime: 'video/mp4', engine: 'MediaRecorder', native: !!REC_CAPS.mp4, desc: '汎用MP4動画（ブラウザのMP4録画対応時に出力）' },
-      { ext: 'ogv',  cat: 'video', label: 'OGV',  mime: 'video/ogg', engine: 'MediaRecorder', native: !!REC_CAPS.ogv, desc: 'Ogg Video（ブラウザのOGV録画対応時に出力）' },
-      { ext: 'mov',  cat: 'video', label: 'MOV',  mime: 'video/quicktime', engine: 'MediaRecorder', native: !!REC_CAPS.mov, desc: 'QuickTimeコンテナ（対応ブラウザでISO BMFF出力）' },
+      // --- VIDEO (8) ---
+      { ext: 'avi',   cat: 'video', label: 'AVI',   mime: 'video/x-msvideo', engine: '純JS MJPEG+PCM音声', native: true, desc: 'ブラウザ非依存の純JS RIFF AVI（MJPEG映像＋16bit PCM音声同期出力）' },
+      { ext: 'y4m',   cat: 'video', label: 'Y4M',   mime: 'video/x-yuv4mpeg', engine: '純JS YUV4MPEG2', native: true, desc: '映像処理/FFmpeg向け非圧縮 YUV420p 動画ストリーム (.y4m)' },
+      { ext: 'mjpeg', cat: 'video', label: 'MJPEG', mime: 'video/x-motion-jpeg', engine: '純JS Motion JPEG', native: true, desc: 'JPEGフレーム連続ストリーム動画（VLC/監視カメラ系互換）' },
+      { ext: 'webm',  cat: 'video', label: 'WEBM',  mime: 'video/webm', engine: 'MediaRecorder', native: !!REC_CAPS.webm, desc: 'Web標準動画コンテナ (VP8/VP9)' },
+      { ext: 'mp4',   cat: 'video', label: 'MP4',   mime: 'video/mp4', engine: 'MediaRecorder', native: !!REC_CAPS.mp4, desc: '汎用MP4動画（ブラウザのMP4録画対応時に出力）' },
+      { ext: 'ogv',   cat: 'video', label: 'OGV',   mime: 'video/ogg', engine: 'MediaRecorder (Theora)', native: !!REC_CAPS.ogv, desc: 'Ogg Video（ブラウザのTheora録画対応時に出力・非対応時はFFmpegコマンド生成）' },
+      { ext: 'mov',   cat: 'video', label: 'MOV',   mime: 'video/quicktime', engine: 'MediaRecorder', native: !!REC_CAPS.mov, desc: 'QuickTimeコンテナ（対応ブラウザでISO BMFF出力）' },
+      { ext: 'mkv',   cat: 'video', label: 'MKV',   mime: 'video/x-matroska', engine: REC_CAPS.mkv ? 'MediaRecorder (MKV)' : '純JS EBML+PCM音声', native: true, desc: 'Matroska Video（全ブラウザ対応・MJPEG映像＋16bit PCM音声出力）' },
 
-      // --- AUDIO (6) ---
+      // --- AUDIO (10) ---
       { ext: 'wav',  cat: 'audio', label: 'WAV',  mime: 'audio/wav', engine: '純JS 16bit PCM', native: true, desc: '非圧縮リニアPCM WAV（動画からの音声抽出にも対応）' },
       { ext: 'aiff', cat: 'audio', label: 'AIFF', mime: 'audio/aiff', engine: '純JS FORM AIFF', native: true, desc: 'Apple標準の非圧縮16bit PCM AIFF' },
       { ext: 'au',   cat: 'audio', label: 'AU',   mime: 'audio/basic', engine: '純JS Sun/NeXT AU', native: true, desc: 'UNIX/Sun標準の16bit PCM .au 音声' },
+      { ext: 'caf',  cat: 'audio', label: 'CAF',  mime: 'audio/x-caf', engine: '純JS Apple CAF', native: true, desc: 'Apple Core Audio Format (16bit Big-Endian LPCM)' },
+      { ext: 'voc',  cat: 'audio', label: 'VOC',  mime: 'audio/x-voc', engine: '純JS Creative VOC', native: true, desc: 'Sound Blaster / DOS時代の名作音声形式 Creative Voice (.voc)' },
+      { ext: 'svx',  cat: 'audio', label: 'SVX',  mime: 'audio/x-8svx', engine: '純JS Amiga 8SVX', native: true, desc: 'Amiga IFF 8-bit Signed PCM 音声形式 (.svx / 8SVX)' },
+      { ext: 'pcm',  cat: 'audio', label: 'PCM',  mime: 'audio/L16', engine: '純JS Raw 16bit LE', native: true, desc: 'ヘッダなし生16bitリニアPCM（Audacityローデータ読込用）' },
       { ext: 'weba', cat: 'audio', label: 'WEBA', mime: 'audio/webm', engine: 'MediaRecorder', native: !!REC_CAPS.weba, desc: 'WebM Opus音声コンテナ' },
-      { ext: 'ogg',  cat: 'audio', label: 'OGG',  mime: 'audio/ogg', engine: 'MediaRecorder', native: !!REC_CAPS.ogg, desc: 'Ogg Opus音声（ブラウザのOgg録音対応時に出力）' },
+      { ext: 'ogg',  cat: 'audio', label: 'OGG',  mime: 'audio/ogg', engine: REC_CAPS.ogg ? 'MediaRecorder (Opus)' : '純JS Ogg FLAC', native: true, desc: 'Ogg音声（全ブラウザ対応・Opusまたは純JS Ogg FLAC可逆出力）' },
       { ext: 'm4a',  cat: 'audio', label: 'M4A',  mime: 'audio/mp4', engine: 'MediaRecorder', native: !!REC_CAPS.m4a, desc: 'MP4音声 / AACコンテナ（対応ブラウザで出力）' },
+
+      // --- WORD & SLIDES (6) ---
+      { ext: 'docx', cat: 'office', label: 'DOCX', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', engine: '純JS Word OOXML', native: true, desc: 'Microsoft Word標準文書 (.docx) — テキスト/CSV等から生成' },
+      { ext: 'doc',  cat: 'office', label: 'DOC',  mime: 'application/msword', engine: '純JS Word互換文書', native: true, desc: 'Word互換ドキュメント (.doc) — テキスト・表・画像埋込に対応' },
+      { ext: 'rtf',  cat: 'office', label: 'RTF',  mime: 'application/rtf', engine: '純JS RTF 1.x', native: true, desc: 'Rich Text Format（日本語Unicode対応・Word/LibreOffice互換）' },
+      { ext: 'pptx', cat: 'office', label: 'PPTX', mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', engine: '純JS PowerPoint OOXML', native: true, desc: 'Microsoft PowerPointプレゼンテーション (.pptx) — 自動スライド分割' },
+      { ext: 'ppsx', cat: 'office', label: 'PPSX', mime: 'application/vnd.openxmlformats-officedocument.presentationml.slideshow', engine: '純JS PPTスライドショー', native: true, desc: 'PowerPointスライドショー形式 (.ppsx) — 開くと即スライド再生' },
+      { ext: 'odp',  cat: 'office', label: 'ODP',  mime: 'application/vnd.oasis.opendocument.presentation', engine: '純JS OpenDocument', native: true, desc: 'OpenDocument プレゼンテーション（LibreOffice Impress/PowerPoint対応）' },
 
       // --- DATA / EXCEL / TEXT (9) ---
       { ext: 'xlsx', cat: 'data', label: 'XLSX', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', engine: '純JS OOXML+ZIP', native: true, desc: 'Microsoft Excel標準ブック (.xlsx) — TXT/CSV/JSON等から直接生成' },
@@ -330,10 +354,11 @@
     ];
 
     const CAT_LABELS = {
-      image: { name: '画像', color: 'emerald' },
-      video: { name: '動画', color: 'rose' },
-      audio: { name: '音声', color: 'violet' },
-      data:  { name: 'Excel互換・データ', color: 'amber' }
+      image:  { name: '画像・Adobe', color: 'emerald' },
+      video:  { name: '動画', color: 'rose' },
+      audio:  { name: '音声', color: 'violet' },
+      office: { name: 'Word・スライド', color: 'sky' },
+      data:   { name: 'Excel互換・データ', color: 'amber' }
     };
 
     // =========================================================================
@@ -356,7 +381,10 @@
         audioChannels: 2,
         delimiter: 'auto',
         utf8Bom: true,
-        firstRowHeader: true
+        firstRowHeader: true,
+        slideLinesPerPage: 8,
+        docTitle: '',
+        includeAudio: true
       }
     };
 
@@ -383,9 +411,9 @@
     function detectInputCategory(file) {
       const ext = getExt(file.name);
       const mime = (file.type || '').toLowerCase();
-      if (mime.startsWith('image/') || ['png','jpg','jpeg','webp','gif','svg','bmp','ico','tga','ppm','pgm','avif'].includes(ext)) return 'image';
-      if (mime.startsWith('video/') || ['mp4','webm','ogv','avi','mov','mkv','m4v'].includes(ext)) return 'video';
-      if (mime.startsWith('audio/') || ['wav','mp3','ogg','m4a','aac','flac','aiff','aif','au','weba','opus'].includes(ext)) return 'audio';
+      if (mime.startsWith('image/') || ['png','jpg','jpeg','webp','gif','svg','bmp','ico','tga','ppm','pgm','pbm','avif','qoi','pcx','psd'].includes(ext)) return 'image';
+      if (mime.startsWith('video/') || ['mp4','webm','ogv','avi','mov','mkv','m4v','y4m','mjpeg','mjpg'].includes(ext)) return 'video';
+      if (mime.startsWith('audio/') || ['wav','mp3','ogg','m4a','aac','flac','aiff','aif','au','weba','opus','caf','voc','svx'].includes(ext)) return 'audio';
       return 'data';
     }
 
@@ -425,7 +453,8 @@
     }
 
     // =========================================================================
-    // 4. PURE-JS BINARY ENCODERS — IMAGE (BMP, ICO, TGA, PPM, PGM, GIF89a, SVG)
+    // 4. PURE-JS BINARY ENCODERS — IMAGE & ADOBE
+    //    (BMP, ICO, TGA, PPM, PGM, PBM, XBM, GIF89a, PSD, EPS, AI, QOI, PCX)
     // =========================================================================
     function encodeBMP(imageData) {
       const { width, height, data } = imageData;
@@ -436,14 +465,12 @@
       const view = new DataView(buf);
       const bytes = new Uint8Array(buf);
 
-      // BITMAPFILEHEADER
-      view.setUint16(0, 0x4d42, true); // 'BM'
+      view.setUint16(0, 0x4d42, true);
       view.setUint32(2, fileSize, true);
       view.setUint32(10, 54, true);
-      // BITMAPINFOHEADER
       view.setUint32(14, 40, true);
       view.setInt32(18, width, true);
-      view.setInt32(22, height, true); // bottom-up
+      view.setInt32(22, height, true);
       view.setUint16(26, 1, true);
       view.setUint16(28, 24, true);
       view.setUint32(34, pixelDataSize, true);
@@ -452,12 +479,11 @@
       for (let y = height - 1; y >= 0; y--) {
         for (let x = 0; x < width; x++) {
           const i = (y * width + x) * 4;
-          bytes[offset++] = data[i + 2]; // B
-          bytes[offset++] = data[i + 1]; // G
-          bytes[offset++] = data[i];     // R
+          bytes[offset++] = data[i + 2];
+          bytes[offset++] = data[i + 1];
+          bytes[offset++] = data[i];
         }
-        const pad = rowStride - width * 3;
-        offset += pad;
+        offset += rowStride - width * 3;
       }
       return new Blob([buf], { type: 'image/bmp' });
     }
@@ -467,11 +493,11 @@
       const buf = new ArrayBuffer(18 + width * height * 4);
       const view = new DataView(buf);
       const bytes = new Uint8Array(buf);
-      view.setUint8(2, 2); // Uncompressed True-Color
+      view.setUint8(2, 2);
       view.setUint16(12, width, true);
       view.setUint16(14, height, true);
-      view.setUint8(16, 32); // 32-bit BGRA
-      view.setUint8(17, 0x28); // top-left origin + 8 alpha bits
+      view.setUint8(16, 32);
+      view.setUint8(17, 0x28);
 
       let p = 18;
       for (let i = 0; i < data.length; i += 4) {
@@ -509,6 +535,227 @@
       return new Blob([out], { type: 'image/x-portable-graymap' });
     }
 
+    function encodePBM(imageData) {
+      const { width, height, data } = imageData;
+      const rowBytes = Math.ceil(width / 8);
+      const header = new TextEncoder().encode(`P4\n${width} ${height}\n`);
+      const out = new Uint8Array(header.length + rowBytes * height);
+      out.set(header, 0);
+      let p = header.length;
+      for (let y = 0; y < height; y++) {
+        for (let bx = 0; bx < rowBytes; bx++) {
+          let byte = 0;
+          for (let bit = 0; bit < 8; bit++) {
+            const x = bx * 8 + bit;
+            if (x < width) {
+              const i = (y * width + x) * 4;
+              const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              if (lum < 128) byte |= (1 << (7 - bit));
+            }
+          }
+          out[p++] = byte;
+        }
+      }
+      return new Blob([out], { type: 'image/x-portable-bitmap' });
+    }
+
+    function encodeXBM(imageData) {
+      const { width, height, data } = imageData;
+      const rowBytes = Math.ceil(width / 8);
+      const hexList = [];
+      for (let y = 0; y < height; y++) {
+        for (let bx = 0; bx < rowBytes; bx++) {
+          let byte = 0;
+          for (let bit = 0; bit < 8; bit++) {
+            const x = bx * 8 + bit;
+            if (x < width) {
+              const i = (y * width + x) * 4;
+              const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              if (lum < 128) byte |= (1 << bit); // XBM is LSB-first
+            }
+          }
+          hexList.push('0x' + byte.toString(16).padStart(2, '0'));
+        }
+      }
+      const lines = [];
+      for (let i = 0; i < hexList.length; i += 12) {
+        lines.push('  ' + hexList.slice(i, i + 12).join(', '));
+      }
+      const xbm = `#define image_width ${width}\n#define image_height ${height}\nstatic unsigned char image_bits[] = {\n${lines.join(',\n')}\n};\n`;
+      return new Blob([xbm], { type: 'image/x-xbitmap' });
+    }
+
+    // Adobe Photoshop 8BPS (RGBA 8-bit Raw)
+    function encodePSD(imageData) {
+      const { width, height, data } = imageData;
+      const pixelCount = width * height;
+      const headerLen = 26 + 4 + 4 + 4 + 2; // 40 bytes
+      const buf = new ArrayBuffer(headerLen + pixelCount * 4);
+      const view = new DataView(buf);
+      const bytes = new Uint8Array(buf);
+
+      // '8BPS'
+      bytes[0] = 0x38; bytes[1] = 0x42; bytes[2] = 0x50; bytes[3] = 0x53;
+      view.setUint16(4, 1, false);       // Version 1
+      view.setUint16(12, 4, false);      // Channels: 4 (RGBA)
+      view.setUint32(14, height, false); // Height
+      view.setUint32(18, width, false);  // Width
+      view.setUint16(22, 8, false);      // Depth: 8-bit
+      view.setUint16(24, 3, false);      // Color Mode: RGB
+      // Color Mode Data (0), Image Resources (0), Layer & Mask (0) already zeroed
+      view.setUint16(38, 0, false);      // Compression: 0 (Raw)
+
+      // Planar R, G, B, A
+      let rOff = 40;
+      let gOff = rOff + pixelCount;
+      let bOff = gOff + pixelCount;
+      let aOff = bOff + pixelCount;
+      for (let i = 0, p = 0; p < pixelCount; i += 4, p++) {
+        bytes[rOff + p] = data[i];
+        bytes[gOff + p] = data[i + 1];
+        bytes[bOff + p] = data[i + 2];
+        bytes[aOff + p] = data[i + 3];
+      }
+      return new Blob([buf], { type: 'image/vnd.adobe.photoshop' });
+    }
+
+    // Adobe EPSF-3.0 & PostScript-based AI compatible
+    function encodePostScriptImage(imageData, isAI) {
+      const { width, height, data } = imageData;
+      const hexChars = '0123456789abcdef';
+      const chunks = [];
+      chunks.push(isAI
+        ? `%!PS-Adobe-3.0\n%%Creator: OmniConvert 50 (AI Compatible)\n%%Title: Exported Graphic\n%%BoundingBox: 0 0 ${width} ${height}\n%%EndComments\n`
+        : `%!PS-Adobe-3.0 EPSF-3.0\n%%Creator: OmniConvert 50\n%%BoundingBox: 0 0 ${width} ${height}\n%%EndComments\n`
+      );
+      chunks.push(`gsave\n${width} ${height} scale\n/picstr ${width * 3} string def\n${width} ${height} 8 [${width} 0 0 -${height} 0 ${height}]\n{ currentfile picstr readhexstring pop }\nfalse 3 colorimage\n`);
+
+      let line = '';
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        line += hexChars[r >> 4] + hexChars[r & 15]
+              + hexChars[g >> 4] + hexChars[g & 15]
+              + hexChars[b >> 4] + hexChars[b & 15];
+        if (line.length >= 78) {
+          chunks.push(line + '\n');
+          line = '';
+        }
+      }
+      if (line.length > 0) chunks.push(line + '\n');
+      chunks.push(`grestore\nshowpage\n%%EOF\n`);
+      return new Blob(chunks, { type: 'application/postscript' });
+    }
+
+    // Quite OK Image (QOI) Pure-JS Lossless Encoder
+    function encodeQOI(imageData) {
+      const { width, height, data } = imageData;
+      const maxSize = 14 + width * height * 5 + 8;
+      const out = new Uint8Array(maxSize);
+      const view = new DataView(out.buffer);
+      out[0] = 0x71; out[1] = 0x6f; out[2] = 0x69; out[3] = 0x66; // 'qoif'
+      view.setUint32(4, width, false);
+      view.setUint32(8, height, false);
+      out[12] = 4; // RGBA
+      out[13] = 0; // sRGB
+
+      const index = new Uint8Array(64 * 4);
+      let p = 14;
+      let run = 0;
+      let pr = 0, pg = 0, pb = 0, pa = 255;
+      const lastIdx = data.length - 4;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+        if (r === pr && g === pg && b === pb && a === pa) {
+          run++;
+          if (run === 62 || i === lastIdx) {
+            out[p++] = 0xc0 | (run - 1);
+            run = 0;
+          }
+        } else {
+          if (run > 0) {
+            out[p++] = 0xc0 | (run - 1);
+            run = 0;
+          }
+          const hash = ((r * 3 + g * 5 + b * 7 + a * 11) & 63) * 4;
+          if (index[hash] === r && index[hash + 1] === g && index[hash + 2] === b && index[hash + 3] === a) {
+            out[p++] = hash >> 2;
+          } else {
+            index[hash] = r; index[hash + 1] = g; index[hash + 2] = b; index[hash + 3] = a;
+            if (a === pa) {
+              const vr = ((r - pr) << 24) >> 24;
+              const vg = ((g - pg) << 24) >> 24;
+              const vb = ((b - pb) << 24) >> 24;
+              const vgr = ((vr - vg) << 24) >> 24;
+              const vgb = ((vb - vg) << 24) >> 24;
+              if (vr > -3 && vr < 2 && vg > -3 && vg < 2 && vb > -3 && vb < 2) {
+                out[p++] = 0x40 | ((vr + 2) << 4) | ((vg + 2) << 2) | (vb + 2);
+              } else if (vgr > -9 && vgr < 8 && vg > -33 && vg < 32 && vgb > -9 && vgb < 8) {
+                out[p++] = 0x80 | (vg + 32);
+                out[p++] = ((vgr + 8) << 4) | (vgb + 8);
+              } else {
+                out[p++] = 0xfe;
+                out[p++] = r; out[p++] = g; out[p++] = b;
+              }
+            } else {
+              out[p++] = 0xff;
+              out[p++] = r; out[p++] = g; out[p++] = b; out[p++] = a;
+            }
+          }
+        }
+        pr = r; pg = g; pb = b; pa = a;
+      }
+      // 8-byte end marker
+      for (let k = 0; k < 7; k++) out[p++] = 0;
+      out[p++] = 1;
+      return new Blob([out.subarray(0, p)], { type: 'image/qoi' });
+    }
+
+    // ZSoft PCX (24-bit 3-plane RLE)
+    function encodePCX(imageData) {
+      const { width, height, data } = imageData;
+      const bytesPerLine = width + (width % 2);
+      const header = new Uint8Array(128);
+      const hv = new DataView(header.buffer);
+      header[0] = 0x0a; // ZSoft
+      header[1] = 5;    // Version 5
+      header[2] = 1;    // RLE
+      header[3] = 8;    // 8 bits per pixel per plane
+      hv.setUint16(4, 0, true);
+      hv.setUint16(6, 0, true);
+      hv.setUint16(8, width - 1, true);
+      hv.setUint16(10, height - 1, true);
+      hv.setUint16(12, 72, true);
+      hv.setUint16(14, 72, true);
+      header[65] = 3;   // 3 color planes (RGB)
+      hv.setUint16(66, bytesPerLine, true);
+      hv.setUint16(68, 1, true);
+
+      const rle = [];
+      const lineBuf = new Uint8Array(bytesPerLine);
+      for (let y = 0; y < height; y++) {
+        for (let plane = 0; plane < 3; plane++) {
+          for (let x = 0; x < width; x++) {
+            lineBuf[x] = data[(y * width + x) * 4 + plane];
+          }
+          if (bytesPerLine > width) lineBuf[width] = 0;
+          let i = 0;
+          while (i < bytesPerLine) {
+            const val = lineBuf[i];
+            let count = 1;
+            while (i + count < bytesPerLine && lineBuf[i + count] === val && count < 63) count++;
+            if (count > 1 || (val & 0xc0) === 0xc0) {
+              rle.push(0xc0 | count, val);
+            } else {
+              rle.push(val);
+            }
+            i += count;
+          }
+        }
+      }
+      return new Blob([header, new Uint8Array(rle)], { type: 'image/x-pcx' });
+    }
+
     async function encodeICO(canvas, size) {
       const s = Math.min(256, Math.max(16, size || 128));
       const tmp = document.createElement('canvas');
@@ -524,13 +771,11 @@
 
       const buf = new ArrayBuffer(22 + pngBytes.length);
       const view = new DataView(buf);
-      view.setUint16(0, 0, true); // reserved
-      view.setUint16(2, 1, true); // ICO type
-      view.setUint16(4, 1, true); // 1 image
+      view.setUint16(0, 0, true);
+      view.setUint16(2, 1, true);
+      view.setUint16(4, 1, true);
       view.setUint8(6, s >= 256 ? 0 : s);
       view.setUint8(7, s >= 256 ? 0 : s);
-      view.setUint8(8, 0);
-      view.setUint8(9, 0);
       view.setUint16(10, 1, true);
       view.setUint16(12, 32, true);
       view.setUint32(14, pngBytes.length, true);
@@ -539,9 +784,7 @@
       return new Blob([buf], { type: 'image/x-icon' });
     }
 
-    // Pure-JS GIF89a Encoder (supports single frame & multi-frame animation)
     function encodeGIF89a(frames, width, height, delayCs = 8) {
-      // Build 256-color palette: 6x6x6 color cube (216) + 40 grayscale levels
       const palette = new Uint8Array(256 * 3);
       let pi = 0;
       for (let r = 0; r < 6; r++) {
@@ -555,23 +798,19 @@
       }
       for (let i = 0; i < 40; i++) {
         const v = Math.round((i / 39) * 255);
-        palette[pi++] = v;
-        palette[pi++] = v;
-        palette[pi++] = v;
+        palette[pi++] = v; palette[pi++] = v; palette[pi++] = v;
       }
 
       const out = [];
       const pushStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
       const pushU16 = (v) => { out.push(v & 0xff, (v >> 8) & 0xff); };
 
-      // Header
       pushStr('GIF89a');
       pushU16(width);
       pushU16(height);
-      out.push(0xf7, 0, 0); // GCT flag=1, colorRes=7, sort=0, size=7 (256 colors)
+      out.push(0xf7, 0, 0);
       for (let i = 0; i < palette.length; i++) out.push(palette[i]);
 
-      // Loop forever if animated
       if (frames.length > 1) {
         out.push(0x21, 0xff, 0x0b);
         pushStr('NETSCAPE2.0');
@@ -582,39 +821,25 @@
         const idx = new Uint8Array(width * height);
         for (let i = 0, p = 0; p < idx.length; i += 4, p++) {
           const r = rgba[i], g = rgba[i + 1], b = rgba[i + 2];
-          // Check near-grayscale
           if (Math.abs(r - g) < 8 && Math.abs(g - b) < 8) {
-            const lum = (r + g + b) / 3;
-            idx[p] = 216 + Math.min(39, Math.round((lum / 255) * 39));
+            idx[p] = 216 + Math.min(39, Math.round(((r + g + b) / 3 / 255) * 39));
           } else {
-            const ri = Math.round((r / 255) * 5);
-            const gi = Math.round((g / 255) * 5);
-            const bi = Math.round((b / 255) * 5);
-            idx[p] = ri * 36 + gi * 6 + bi;
+            idx[p] = Math.round((r / 255) * 5) * 36 + Math.round((g / 255) * 5) * 6 + Math.round((b / 255) * 5);
           }
         }
         return idx;
       }
 
       function lzwEncode(indices) {
-        const minCodeSize = 8;
-        const clearCode = 256;
-        const eoiCode = 257;
+        const minCodeSize = 8, clearCode = 256, eoiCode = 257;
         const bytes = [];
-        let bitBuf = 0;
-        let bitCount = 0;
-        let codeSize = 9;
-        let nextCode = 258;
+        let bitBuf = 0, bitCount = 0, codeSize = 9, nextCode = 258;
         let dict = new Map();
 
         function emit(code) {
           bitBuf |= code << bitCount;
           bitCount += codeSize;
-          while (bitCount >= 8) {
-            bytes.push(bitBuf & 0xff);
-            bitBuf >>= 8;
-            bitCount -= 8;
-          }
+          while (bitCount >= 8) { bytes.push(bitBuf & 0xff); bitBuf >>= 8; bitCount -= 8; }
         }
 
         emit(clearCode);
@@ -629,9 +854,7 @@
             emit(prefix);
             if (nextCode < 4096) {
               dict.set(key, nextCode++);
-              if (nextCode === (1 << codeSize) + 1 && codeSize < 12) {
-                codeSize++;
-              }
+              if (nextCode === (1 << codeSize) + 1 && codeSize < 12) codeSize++;
             } else {
               emit(clearCode);
               dict = new Map();
@@ -645,133 +868,498 @@
         emit(eoiCode);
         if (bitCount > 0) bytes.push(bitBuf & 0xff);
 
-        // Write minCodeSize + sub-blocks
         out.push(minCodeSize);
         for (let i = 0; i < bytes.length; i += 255) {
           const chunk = bytes.slice(i, i + 255);
           out.push(chunk.length);
           for (let j = 0; j < chunk.length; j++) out.push(chunk[j]);
         }
-        out.push(0); // block terminator
+        out.push(0);
       }
 
       for (const frameData of frames) {
-        // Graphic Control Extension
         out.push(0x21, 0xf9, 0x04, 0x04);
         pushU16(delayCs);
-        out.push(0x00, 0x00);
-
-        // Image Descriptor
-        out.push(0x2c);
-        pushU16(0);
-        pushU16(0);
-        pushU16(width);
-        pushU16(height);
+        out.push(0x00, 0x00, 0x2c);
+        pushU16(0); pushU16(0); pushU16(width); pushU16(height);
         out.push(0x00);
-
-        const indexed = quantizeFrame(frameData);
-        lzwEncode(indexed);
+        lzwEncode(quantizeFrame(frameData));
       }
 
-      out.push(0x3b); // Trailer
+      out.push(0x3b);
       return new Blob([new Uint8Array(out)], { type: 'image/gif' });
     }
 
     // =========================================================================
-    // 5. PURE-JS AVI (RIFF MJPEG) ENCODER
+    // 5. PURE-JS VIDEO ENCODERS (AVI MJPEG, Y4M YUV4MPEG2, MJPEG STREAM)
     // =========================================================================
-    function encodeAVI(jpegFrames, width, height, fps) {
-      const numFrames = jpegFrames.length;
-      const microSecPerFrame = Math.round(1000000 / Math.max(1, fps));
-      let maxFrameSize = 0;
-      let moviContentSize = 4; // 'movi'
-      for (const f of jpegFrames) {
-        if (f.length > maxFrameSize) maxFrameSize = f.length;
-        const padded = f.length + (f.length % 2);
-        moviContentSize += 8 + padded;
+    function pcmToInt16LEBytes(pcm, startSample, endSample) {
+      const ch = pcm.numberOfChannels;
+      const s0 = Math.max(0, startSample);
+      const s1 = Math.min(pcm.length, endSample);
+      const count = Math.max(0, s1 - s0);
+      const buf = new ArrayBuffer(count * ch * 2);
+      const view = new DataView(buf);
+      let off = 0;
+      for (let i = s0; i < s1; i++) {
+        for (let c = 0; c < ch; c++) {
+          const v = Math.max(-1, Math.min(1, pcm.channels[c][i]));
+          view.setInt16(off, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+          off += 2;
+        }
       }
+      return new Uint8Array(buf);
+    }
 
-      const chunks = [];
-      function u32(v) {
-        const b = new Uint8Array(4);
-        new DataView(b.buffer).setUint32(0, v >>> 0, true);
-        return b;
+    async function extractAudioFromMedia(file, targetRate, targetCh) {
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        try {
+          const arrBuf = await file.arrayBuffer();
+          const decoded = await ac.decodeAudioData(arrBuf);
+          return resampleAudioBuffer(decoded, targetRate || 44100, targetCh || 2);
+        } finally {
+          await ac.close();
+        }
+      } catch (_) {
+        return null; // Video has no audio track or audio codec unsupported
       }
-      function u16(v) {
-        const b = new Uint8Array(2);
-        new DataView(b.buffer).setUint16(0, v & 0xffff, true);
-        return b;
-      }
-      function fcc(s) {
-        return new Uint8Array([s.charCodeAt(0), s.charCodeAt(1), s.charCodeAt(2), s.charCodeAt(3)]);
-      }
-      function concat(...arrs) {
-        let len = 0;
-        for (const a of arrs) len += a.length;
-        const res = new Uint8Array(len);
-        let off = 0;
+    }
+
+    // Pure-JS RIFF AVI 1.0 Encoder (MJPEG Video + Optional Interleaved 16-bit PCM Audio)
+    function encodeAVI(jpegFrames, width, height, fps, audioPcm = null) {
+      const numFrames = jpegFrames.length;
+      const safeFps = Math.max(1, fps);
+      const microSecPerFrame = Math.round(1000000 / safeFps);
+      let maxFrameSize = 0;
+      for (const f of jpegFrames) if (f.length > maxFrameSize) maxFrameSize = f.length;
+
+      const hasAudio = !!(audioPcm && audioPcm.length > 0);
+      const u32 = (v) => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v >>> 0, true); return b; };
+      const u16 = (v) => { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v & 0xffff, true); return b; };
+      const fcc = (s) => new Uint8Array([s.charCodeAt(0), s.charCodeAt(1), s.charCodeAt(2), s.charCodeAt(3)]);
+      const concat = (...arrs) => {
+        let len = 0; for (const a of arrs) len += a.length;
+        const res = new Uint8Array(len); let off = 0;
         for (const a of arrs) { res.set(a, off); off += a.length; }
         return res;
-      }
+      };
 
-      // avih (56 bytes)
       const avihData = concat(
-        u32(microSecPerFrame), u32(maxFrameSize * fps), u32(0), u32(0x10), // AVIF_HASINDEX
-        u32(numFrames), u32(0), u32(1), u32(maxFrameSize),
+        u32(microSecPerFrame), u32(maxFrameSize * safeFps), u32(0), u32(0x10),
+        u32(numFrames), u32(0), u32(hasAudio ? 2 : 1), u32(maxFrameSize),
         u32(width), u32(height), u32(0), u32(0), u32(0), u32(0)
       );
       const avih = concat(fcc('avih'), u32(avihData.length), avihData);
 
-      // strh (56 bytes)
-      const strhData = concat(
+      // Stream 0: Video (MJPEG)
+      const strhVData = concat(
         fcc('vids'), fcc('MJPG'), u32(0), u16(0), u16(0), u32(0),
-        u32(1), u32(fps), u32(0), u32(numFrames), u32(maxFrameSize),
+        u32(1), u32(safeFps), u32(0), u32(numFrames), u32(maxFrameSize),
         u32(0xffffffff), u32(0), u16(0), u16(0), u16(width), u16(height)
       );
-      const strh = concat(fcc('strh'), u32(strhData.length), strhData);
-
-      // strf (BITMAPINFOHEADER 40 bytes)
-      const strfData = concat(
+      const strhV = concat(fcc('strh'), u32(strhVData.length), strhVData);
+      const strfVData = concat(
         u32(40), u32(width), u32(height), u16(1), u16(24),
         fcc('MJPG'), u32(width * height * 3), u32(0), u32(0), u32(0), u32(0)
       );
-      const strf = concat(fcc('strf'), u32(strfData.length), strfData);
+      const strfV = concat(fcc('strf'), u32(strfVData.length), strfVData);
+      const strlVBody = concat(fcc('strl'), strhV, strfV);
+      const strlV = concat(fcc('LIST'), u32(strlVBody.length), strlVBody);
 
-      const strlBody = concat(fcc('strl'), strh, strf);
-      const strl = concat(fcc('LIST'), u32(strlBody.length), strlBody);
+      let hdrlParts = [fcc('hdrl'), avih, strlV];
 
-      const hdrlBody = concat(fcc('hdrl'), avih, strl);
-      const hdrl = concat(fcc('LIST'), u32(hdrlBody.length), hdrlBody);
-
-      // movi + idx1
-      const moviHeader = concat(fcc('LIST'), u32(moviContentSize), fcc('movi'));
-      chunks.push(hdrl, moviHeader);
-
-      const idxEntries = [];
-      let relOffset = 4;
-      for (const f of jpegFrames) {
-        chunks.push(fcc('00dc'), u32(f.length), f);
-        if (f.length % 2 === 1) chunks.push(new Uint8Array([0]));
-        idxEntries.push(concat(fcc('00dc'), u32(0x10), u32(relOffset), u32(f.length)));
-        relOffset += 8 + f.length + (f.length % 2);
+      // Stream 1: Audio (16-bit PCM)
+      if (hasAudio) {
+        const ch = audioPcm.numberOfChannels;
+        const sr = audioPcm.sampleRate;
+        const blockAlign = ch * 2;
+        const avgBytesPerSec = sr * blockAlign;
+        const strhAData = concat(
+          fcc('auds'), u32(0), u32(0), u16(0), u16(0), u32(0),
+          u32(blockAlign), u32(avgBytesPerSec), u32(0), u32(audioPcm.length), u32(avgBytesPerSec),
+          u32(0xffffffff), u32(blockAlign), u16(0), u16(0), u16(0), u16(0)
+        );
+        const strhA = concat(fcc('strh'), u32(strhAData.length), strhAData);
+        const strfAData = concat(
+          u16(1), u16(ch), u32(sr), u32(avgBytesPerSec), u16(blockAlign), u16(16), u16(0)
+        );
+        const strfA = concat(fcc('strf'), u32(strfAData.length), strfAData);
+        const strlABody = concat(fcc('strl'), strhA, strfA);
+        hdrlParts.push(concat(fcc('LIST'), u32(strlABody.length), strlABody));
       }
 
+      const hdrlBody = concat(...hdrlParts);
+      const hdrl = concat(fcc('LIST'), u32(hdrlBody.length), hdrlBody);
+
+      // Build interleaved movi chunks + idx1
+      const moviItems = [];
+      const idxEntries = [];
+      let relOffset = 4; // starts after 'movi'
+      const samplesPerFrame = hasAudio ? (audioPcm.sampleRate / safeFps) : 0;
+      let audioCursor = 0;
+
+      for (let i = 0; i < numFrames; i++) {
+        const f = jpegFrames[i];
+        moviItems.push(fcc('00dc'), u32(f.length), f);
+        if (f.length % 2 === 1) moviItems.push(new Uint8Array([0]));
+        idxEntries.push(concat(fcc('00dc'), u32(0x10), u32(relOffset), u32(f.length)));
+        relOffset += 8 + f.length + (f.length % 2);
+
+        if (hasAudio && audioCursor < audioPcm.length) {
+          const nextCursor = i === numFrames - 1
+            ? audioPcm.length
+            : Math.min(audioPcm.length, Math.round((i + 1) * samplesPerFrame));
+          if (nextCursor > audioCursor) {
+            const aBytes = pcmToInt16LEBytes(audioPcm, audioCursor, nextCursor);
+            moviItems.push(fcc('01wb'), u32(aBytes.length), aBytes);
+            if (aBytes.length % 2 === 1) moviItems.push(new Uint8Array([0]));
+            idxEntries.push(concat(fcc('01wb'), u32(0x10), u32(relOffset), u32(aBytes.length)));
+            relOffset += 8 + aBytes.length + (aBytes.length % 2);
+            audioCursor = nextCursor;
+          }
+        }
+      }
+
+      const moviHeader = concat(fcc('LIST'), u32(relOffset), fcc('movi'));
       const idxBody = concat(...idxEntries);
       const idx1 = concat(fcc('idx1'), u32(idxBody.length), idxBody);
-      chunks.push(idx1);
 
-      let totalPayload = 4; // 'AVI '
-      for (const c of chunks) totalPayload += c.length;
-      const riffHeader = concat(fcc('RIFF'), u32(totalPayload), fcc('AVI '));
+      let totalPayload = 4 + hdrl.length + moviHeader.length + idx1.length;
+      for (const m of moviItems) totalPayload += m.length;
 
-      return new Blob([riffHeader, ...chunks], { type: 'video/x-msvideo' });
+      return new Blob([concat(fcc('RIFF'), u32(totalPayload), fcc('AVI ')), hdrl, moviHeader, ...moviItems, idx1], {
+        type: 'video/x-msvideo'
+      });
+    }
+
+    // Pure-JS EBML Matroska (.mkv) Encoder (V_MJPEG Video + Optional A_PCM/INT/LIT Audio)
+    function encodeMKV(jpegFrames, width, height, fps, audioPcm = null) {
+      const enc = new TextEncoder();
+      const safeFps = Math.max(1, fps);
+      const hasAudio = !!(audioPcm && audioPcm.length > 0);
+
+      function ebmlVint(val) {
+        let len = 1;
+        while (len < 8 && val >= Math.pow(2, 7 * len) - 1) len++;
+        const out = new Uint8Array(len);
+        let v = val;
+        for (let i = len - 1; i >= 0; i--) {
+          out[i] = v & 0xff;
+          v = Math.floor(v / 256);
+        }
+        out[0] |= (1 << (8 - len));
+        return out;
+      }
+
+      function ebmlUint(val) {
+        if (val === 0) return new Uint8Array([0]);
+        const bytes = [];
+        let v = val;
+        while (v > 0) { bytes.unshift(v & 0xff); v = Math.floor(v / 256); }
+        return new Uint8Array(bytes);
+      }
+
+      function ebmlFloat64(val) {
+        const b = new ArrayBuffer(8);
+        new DataView(b).setFloat64(0, val, false);
+        return new Uint8Array(b);
+      }
+
+      function concat(...arrs) {
+        let len = 0; for (const a of arrs) len += a.length;
+        const res = new Uint8Array(len); let off = 0;
+        for (const a of arrs) { res.set(a, off); off += a.length; }
+        return res;
+      }
+
+      function elem(idBytes, payload) {
+        const data = Array.isArray(payload) ? concat(...payload) : payload;
+        return concat(new Uint8Array(idBytes), ebmlVint(data.length), data);
+      }
+
+      const ebmlHeader = elem([0x1a, 0x45, 0xdf, 0xa3], [
+        elem([0x42, 0x86], ebmlUint(1)),
+        elem([0x42, 0xf7], ebmlUint(1)),
+        elem([0x42, 0xf2], ebmlUint(4)),
+        elem([0x42, 0xf3], ebmlUint(8)),
+        elem([0x42, 0x82], enc.encode('matroska')),
+        elem([0x42, 0x87], ebmlUint(4)),
+        elem([0x42, 0x85], ebmlUint(2))
+      ]);
+
+      const durationMs = Math.max(100, (jpegFrames.length / safeFps) * 1000);
+      const info = elem([0x15, 0x49, 0xa9, 0x66], [
+        elem([0x2a, 0xd7, 0xb1], ebmlUint(1000000)), // TimestampScale 1ms
+        elem([0x44, 0x89], ebmlFloat64(durationMs)),
+        elem([0x4d, 0x80], enc.encode('OmniConvert 50')),
+        elem([0x57, 0x41], enc.encode('OmniConvert 50'))
+      ]);
+
+      const trackEntries = [
+        elem([0xae], [
+          elem([0xd7], ebmlUint(1)),
+          elem([0x73, 0xc5], ebmlUint(1)),
+          elem([0x83], ebmlUint(1)), // Video
+          elem([0x86], enc.encode('V_MJPEG')),
+          elem([0x23, 0xe3, 0x83], ebmlUint(Math.round(1e9 / safeFps))),
+          elem([0xe0], [
+            elem([0xb0], ebmlUint(width)),
+            elem([0xba], ebmlUint(height))
+          ])
+        ])
+      ];
+
+      if (hasAudio) {
+        trackEntries.push(
+          elem([0xae], [
+            elem([0xd7], ebmlUint(2)),
+            elem([0x73, 0xc5], ebmlUint(2)),
+            elem([0x83], ebmlUint(2)), // Audio
+            elem([0x86], enc.encode('A_PCM/INT/LIT')),
+            elem([0xe1], [
+              elem([0xb5], ebmlFloat64(audioPcm.sampleRate)),
+              elem([0x9f], ebmlUint(audioPcm.numberOfChannels)),
+              elem([0x62, 0x64], ebmlUint(16))
+            ])
+          ])
+        );
+      }
+      const tracks = elem([0x16, 0x54, 0xae, 0x6b], trackEntries);
+
+      const clusters = [];
+      const samplesPerFrame = hasAudio ? (audioPcm.sampleRate / safeFps) : 0;
+      let audioCursor = 0;
+
+      for (let i = 0; i < jpegFrames.length; i++) {
+        const tsMs = Math.round((i * 1000) / safeFps);
+        const clusterParts = [elem([0xe7], ebmlUint(tsMs))];
+
+        // Video SimpleBlock (Track 1 = 0x81, relTs = 0x0000, flags = 0x80 keyframe)
+        const vBlock = concat(new Uint8Array([0x81, 0x00, 0x00, 0x80]), jpegFrames[i]);
+        clusterParts.push(elem([0xa3], vBlock));
+
+        if (hasAudio && audioCursor < audioPcm.length) {
+          const nextCursor = i === jpegFrames.length - 1
+            ? audioPcm.length
+            : Math.min(audioPcm.length, Math.round((i + 1) * samplesPerFrame));
+          if (nextCursor > audioCursor) {
+            const aBytes = pcmToInt16LEBytes(audioPcm, audioCursor, nextCursor);
+            const aBlock = concat(new Uint8Array([0x82, 0x00, 0x00, 0x80]), aBytes);
+            clusterParts.push(elem([0xa3], aBlock));
+            audioCursor = nextCursor;
+          }
+        }
+        clusters.push(elem([0x1f, 0x43, 0xb6, 0x75], clusterParts));
+      }
+
+      const segment = elem([0x18, 0x53, 0x80, 0x67], [info, tracks, ...clusters]);
+      return new Blob([ebmlHeader, segment], { type: 'video/x-matroska' });
+    }
+
+    // Pure-JS Ogg FLAC (.ogg) Encoder — Spec-compliant OggS + Ogg CRC32 + FLAC Verbatim Frames
+    const OGG_CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let r = i << 24;
+        for (let k = 0; k < 8; k++) r = (r & 0x80000000) ? ((r << 1) ^ 0x04c11db7) : (r << 1);
+        t[i] = r >>> 0;
+      }
+      return t;
+    })();
+
+    function oggCrc32(bytes) {
+      let crc = 0;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = ((crc << 8) ^ OGG_CRC_TABLE[((crc >>> 24) ^ bytes[i]) & 0xff]) >>> 0;
+      }
+      return crc >>> 0;
+    }
+
+    function flacCrc8(bytes) {
+      let crc = 0;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= bytes[i];
+        for (let k = 0; k < 8; k++) crc = (crc & 0x80) ? (((crc << 1) ^ 0x07) & 0xff) : ((crc << 1) & 0xff);
+      }
+      return crc & 0xff;
+    }
+
+    function flacCrc16(bytes) {
+      let crc = 0;
+      for (let i = 0; i < bytes.length; i++) {
+        crc ^= (bytes[i] << 8);
+        for (let k = 0; k < 8; k++) crc = (crc & 0x8000) ? (((crc << 1) ^ 0x8005) & 0xffff) : ((crc << 1) & 0xffff);
+      }
+      return crc & 0xffff;
+    }
+
+    function encodeFlacUtf8(n) {
+      if (n < 0x80) return [n];
+      if (n < 0x800) return [0xc0 | (n >> 6), 0x80 | (n & 0x3f)];
+      if (n < 0x10000) return [0xe0 | (n >> 12), 0x80 | ((n >> 6) & 0x3f), 0x80 | (n & 0x3f)];
+      return [0xf0 | (n >> 18), 0x80 | ((n >> 12) & 0x3f), 0x80 | ((n >> 6) & 0x3f), 0x80 | (n & 0x3f)];
+    }
+
+    function buildOggPage(payload, granulePos, serial, seqNo, headerType) {
+      const segs = [];
+      let rem = payload.length;
+      while (rem >= 255) { segs.push(255); rem -= 255; }
+      segs.push(rem);
+
+      const page = new Uint8Array(27 + segs.length + payload.length);
+      const view = new DataView(page.buffer);
+      page[0] = 0x4f; page[1] = 0x67; page[2] = 0x67; page[3] = 0x53; // 'OggS'
+      page[4] = 0; // version
+      page[5] = headerType;
+      const gLo = granulePos >>> 0;
+      const gHi = Math.floor(granulePos / 4294967296) >>> 0;
+      view.setUint32(6, gLo, true);
+      view.setUint32(10, gHi, true);
+      view.setUint32(14, serial >>> 0, true);
+      view.setUint32(18, seqNo >>> 0, true);
+      view.setUint32(22, 0, true); // checksum placeholder
+      page[26] = segs.length;
+      for (let i = 0; i < segs.length; i++) page[27 + i] = segs[i];
+      page.set(payload, 27 + segs.length);
+      view.setUint32(22, oggCrc32(page), true);
+      return page;
+    }
+
+    function encodeOggFLAC(pcm) {
+      const { channels, sampleRate, length, numberOfChannels } = pcm;
+      const serial = 0x4f433530; // 'OC50'
+      const blockSize = 4096;
+      const pages = [];
+      let seqNo = 0;
+
+      // Page 0 (BOS): Ogg FLAC 1.0 mapping header + fLaC + STREAMINFO
+      const p0 = new Uint8Array(51);
+      const v0 = new DataView(p0.buffer);
+      p0[0] = 0x7f;
+      p0[1] = 0x46; p0[2] = 0x4c; p0[3] = 0x41; p0[4] = 0x43; // 'FLAC'
+      p0[5] = 1; p0[6] = 0; // major 1, minor 0
+      v0.setUint16(7, 1, false); // 1 additional metadata header packet
+      p0[9] = 0x66; p0[10] = 0x4c; p0[11] = 0x61; p0[12] = 0x43; // 'fLaC'
+      p0[13] = 0x00; // STREAMINFO (not last)
+      p0[14] = 0x00; p0[15] = 0x00; p0[16] = 34; // length = 34
+      v0.setUint16(17, blockSize, false); // min block size
+      v0.setUint16(19, blockSize, false); // max block size
+      // min/max frame size = 0 (bytes 21..26)
+      const sr20 = sampleRate & 0xfffff;
+      const ch3 = (numberOfChannels - 1) & 0x7;
+      const bps5 = 15; // 16-bit - 1
+      const totHi4 = Math.floor(length / 4294967296) & 0xf;
+      const totLo32 = length >>> 0;
+      p0[27] = (sr20 >> 12) & 0xff;
+      p0[28] = (sr20 >> 4) & 0xff;
+      p0[29] = ((sr20 & 0xf) << 4) | (ch3 << 1) | ((bps5 >> 4) & 1);
+      p0[30] = ((bps5 & 0xf) << 4) | totHi4;
+      v0.setUint32(31, totLo32, false);
+      // MD5 signature (bytes 35..50) left as 0 (unset, valid per FLAC spec)
+      pages.push(buildOggPage(p0, 0, serial, seqNo++, 0x02));
+
+      // Page 1: VORBIS_COMMENT (last metadata block)
+      const vendor = new TextEncoder().encode('OmniConvert 50');
+      const p1 = new Uint8Array(4 + 4 + vendor.length + 4);
+      const v1 = new DataView(p1.buffer);
+      const bodyLen = 4 + vendor.length + 4;
+      p1[0] = 0x84; // last=1, type=4 (VORBIS_COMMENT)
+      p1[1] = (bodyLen >> 16) & 0xff;
+      p1[2] = (bodyLen >> 8) & 0xff;
+      p1[3] = bodyLen & 0xff;
+      v1.setUint32(4, vendor.length, true);
+      p1.set(vendor, 8);
+      v1.setUint32(8 + vendor.length, 0, true);
+      pages.push(buildOggPage(p1, 0, serial, seqNo++, 0x00));
+
+      // Audio frames (Verbatim 16-bit BE)
+      let frameNum = 0;
+      for (let pos = 0; pos < length; pos += blockSize) {
+        const bs = Math.min(blockSize, length - pos);
+        const isLast = (pos + bs >= length);
+        const utf8Num = encodeFlacUtf8(frameNum++);
+
+        // Frame header: sync(2) + bs/sr(1) + ch/bps(1) + utf8Num + customBS(2) + customSR(2) + crc8(1)
+        const hdr = [];
+        hdr.push(0xff, 0xf8); // sync + fixed blocksize
+        // bs code = 0x7 (16-bit custom bs-1), sr code = 0xd (16-bit custom sr in Hz)
+        hdr.push(0x7d);
+        const chAssign = numberOfChannels === 1 ? 0 : 1; // 0=mono, 1=stereo independent
+        hdr.push((chAssign << 4) | (4 << 1)); // sample size code 4 = 16-bit
+        for (const b of utf8Num) hdr.push(b);
+        hdr.push(((bs - 1) >> 8) & 0xff, (bs - 1) & 0xff);
+        hdr.push((sampleRate >> 8) & 0xff, sampleRate & 0xff);
+        const hdrBytes = new Uint8Array(hdr);
+        const c8 = flacCrc8(hdrBytes);
+
+        const subframesSize = numberOfChannels * (1 + bs * 2);
+        const frame = new Uint8Array(hdrBytes.length + 1 + subframesSize + 2);
+        frame.set(hdrBytes, 0);
+        let p = hdrBytes.length;
+        frame[p++] = c8;
+
+        const fv = new DataView(frame.buffer);
+        for (let c = 0; c < numberOfChannels; c++) {
+          frame[p++] = 0x02; // Verbatim subframe (0 + 000001 + 0)
+          const chData = channels[c];
+          for (let i = 0; i < bs; i++) {
+            const s = Math.max(-1, Math.min(1, chData[pos + i]));
+            fv.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7fff, false); // Big-endian
+            p += 2;
+          }
+        }
+        const c16 = flacCrc16(frame.subarray(0, p));
+        frame[p++] = (c16 >> 8) & 0xff;
+        frame[p++] = c16 & 0xff;
+
+        pages.push(buildOggPage(frame, pos + bs, serial, seqNo++, isLast ? 0x04 : 0x00));
+      }
+
+      return new Blob(pages, { type: 'audio/ogg' });
+    }
+
+    function encodeY4M(imageDataFrames, width, height, fps) {
+      const enc = new TextEncoder();
+      const parts = [enc.encode(`YUV4MPEG2 W${width} H${height} F${Math.max(1, fps)}:1 Ip A1:1 C420jpeg\n`)];
+      const frameHdr = enc.encode('FRAME\n');
+      const halfW = width >> 1;
+      const halfH = height >> 1;
+
+      for (const frame of imageDataFrames) {
+        const d = frame.data;
+        const yPlane = new Uint8Array(width * height);
+        const cbPlane = new Uint8Array(halfW * halfH);
+        const crPlane = new Uint8Array(halfW * halfH);
+
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            yPlane[y * width + x] = Math.max(0, Math.min(255, Math.round(0.299 * r + 0.587 * g + 0.114 * b)));
+          }
+        }
+        for (let y = 0; y < halfH; y++) {
+          for (let x = 0; x < halfW; x++) {
+            const i = ((y * 2) * width + (x * 2)) * 4;
+            const r = d[i], g = d[i + 1], b = d[i + 2];
+            cbPlane[y * halfW + x] = Math.max(0, Math.min(255, Math.round(128 - 0.168736 * r - 0.331264 * g + 0.5 * b)));
+            crPlane[y * halfW + x] = Math.max(0, Math.min(255, Math.round(128 + 0.5 * r - 0.418688 * g - 0.081312 * b)));
+          }
+        }
+        parts.push(frameHdr, yPlane, cbPlane, crPlane);
+      }
+      return new Blob(parts, { type: 'video/x-yuv4mpeg' });
+    }
+
+    function encodeMJPEG(jpegFrames) {
+      return new Blob(jpegFrames, { type: 'video/x-motion-jpeg' });
     }
 
     // =========================================================================
-    // 6. PURE-JS AUDIO ENCODERS (WAV, AIFF, AU)
+    // 6. PURE-JS AUDIO ENCODERS (WAV, AIFF, AU, CAF, VOC, SVX, PCM)
     // =========================================================================
     function resampleAudioBuffer(audioBuf, targetRate, targetCh) {
-      const ch = Math.min(targetCh, audioBuf.numberOfChannels);
       const srcRate = audioBuf.sampleRate;
       const ratio = srcRate / targetRate;
       const outLen = Math.max(1, Math.floor(audioBuf.length / ratio));
@@ -804,7 +1392,7 @@
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM
+      view.setUint16(20, 1, true);
       view.setUint16(22, numberOfChannels, true);
       view.setUint32(24, sampleRate, true);
       view.setUint32(28, sampleRate * numberOfChannels * 2, true);
@@ -825,14 +1413,11 @@
     }
 
     function writeFloat80BE(view, offset, value) {
-      if (value === 0) {
-        for (let i = 0; i < 10; i++) view.setUint8(offset + i, 0);
-        return;
-      }
+      if (value === 0) { for (let i = 0; i < 10; i++) view.setUint8(offset + i, 0); return; }
       const sign = value < 0 ? 0x8000 : 0;
-      let v = Math.abs(value);
-      let exp = Math.floor(Math.log2(v));
-      let mant = v / Math.pow(2, exp);
+      const v = Math.abs(value);
+      const exp = Math.floor(Math.log2(v));
+      const mant = v / Math.pow(2, exp);
       const hi = Math.floor(mant * Math.pow(2, 31));
       const lo = Math.floor((mant * Math.pow(2, 31) - hi) * Math.pow(2, 32));
       view.setUint16(offset, sign | ((exp + 16383) & 0x7fff), false);
@@ -859,8 +1444,8 @@
       writeFloat80BE(view, 28, sampleRate);
       writeStr(38, 'SSND');
       view.setUint32(42, soundDataSize + 8, false);
-      view.setUint32(46, 0, false); // offset
-      view.setUint32(50, 0, false); // blockSize
+      view.setUint32(46, 0, false);
+      view.setUint32(50, 0, false);
 
       let off = 54;
       for (let i = 0; i < length; i++) {
@@ -878,10 +1463,10 @@
       const dataSize = length * numberOfChannels * 2;
       const buf = new ArrayBuffer(24 + dataSize);
       const view = new DataView(buf);
-      view.setUint32(0, 0x2e736e64, false); // '.snd'
-      view.setUint32(4, 24, false);         // header size
+      view.setUint32(0, 0x2e736e64, false);
+      view.setUint32(4, 24, false);
       view.setUint32(8, dataSize, false);
-      view.setUint32(12, 3, false);         // 16-bit linear PCM
+      view.setUint32(12, 3, false);
       view.setUint32(16, sampleRate, false);
       view.setUint32(20, numberOfChannels, false);
 
@@ -896,8 +1481,138 @@
       return new Blob([buf], { type: 'audio/basic' });
     }
 
+    // Apple Core Audio Format (CAF) 16-bit Big-Endian LPCM
+    function encodeCAF(pcm) {
+      const { channels, sampleRate, length, numberOfChannels } = pcm;
+      const dataSize = length * numberOfChannels * 2;
+      const buf = new ArrayBuffer(8 + 44 + 16 + dataSize);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      // CAF File Header
+      writeStr(0, 'caff');
+      view.setUint16(4, 1, false);
+      view.setUint16(6, 0, false);
+
+      // 'desc' Chunk
+      writeStr(8, 'desc');
+      view.setUint32(12, 0, false);
+      view.setUint32(16, 32, false);
+      view.setFloat64(20, sampleRate, false);
+      writeStr(28, 'lpcm');
+      view.setUint32(32, 0, false); // Big-endian signed int
+      view.setUint32(36, numberOfChannels * 2, false);
+      view.setUint32(40, 1, false);
+      view.setUint32(44, numberOfChannels, false);
+      view.setUint32(48, 16, false);
+
+      // 'data' Chunk
+      writeStr(52, 'data');
+      view.setUint32(56, 0, false);
+      view.setUint32(60, 4 + dataSize, false);
+      view.setUint32(64, 0, false); // editCount
+
+      let off = 68;
+      for (let i = 0; i < length; i++) {
+        for (let c = 0; c < numberOfChannels; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, false);
+          off += 2;
+        }
+      }
+      return new Blob([buf], { type: 'audio/x-caf' });
+    }
+
+    // Creative Voice File (.voc v1.20 Block Type 9)
+    function encodeVOC(pcm) {
+      const { channels, sampleRate, length, numberOfChannels } = pcm;
+      const dataSize = length * numberOfChannels * 2;
+      const blockLen = 12 + dataSize;
+      const buf = new ArrayBuffer(26 + 4 + blockLen + 1);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      writeStr(0, 'Creative Voice File\x1a');
+      view.setUint16(20, 26, true);
+      view.setUint16(22, 0x0114, true); // v1.20
+      view.setUint16(24, (~0x0114 + 0x1234) & 0xffff, true);
+
+      // Block Type 9
+      view.setUint8(26, 9);
+      view.setUint8(27, blockLen & 0xff);
+      view.setUint8(28, (blockLen >> 8) & 0xff);
+      view.setUint8(29, (blockLen >> 16) & 0xff);
+      view.setUint32(30, sampleRate, true);
+      view.setUint8(34, 16); // bits
+      view.setUint8(35, numberOfChannels);
+      view.setUint16(36, 4, true); // 16-bit signed PCM
+      view.setUint32(38, 0, true);
+
+      let off = 42;
+      for (let i = 0; i < length; i++) {
+        for (let c = 0; c < numberOfChannels; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          off += 2;
+        }
+      }
+      view.setUint8(off, 0); // Terminator
+      return new Blob([buf], { type: 'audio/x-voc' });
+    }
+
+    // Amiga IFF 8SVX (8-bit Signed Mono PCM)
+    function encodeSVX(pcm) {
+      const { channels, sampleRate, length, numberOfChannels } = pcm;
+      const pad = length % 2;
+      const formSize = 4 + 28 + 8 + length + pad;
+      const buf = new ArrayBuffer(8 + formSize);
+      const view = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+
+      writeStr(0, 'FORM');
+      view.setUint32(4, formSize, false);
+      writeStr(8, '8SVX');
+      writeStr(12, 'VHDR');
+      view.setUint32(16, 20, false);
+      view.setUint32(20, length, false);
+      view.setUint32(24, 0, false);
+      view.setUint32(28, 0, false);
+      view.setUint16(32, Math.min(65535, sampleRate), false);
+      view.setUint8(34, 1); // octaves
+      view.setUint8(35, 0); // uncompressed
+      view.setUint32(36, 0x10000, false); // unity volume
+
+      writeStr(40, 'BODY');
+      view.setUint32(44, length, false);
+      let off = 48;
+      for (let i = 0; i < length; i++) {
+        let sum = 0;
+        for (let c = 0; c < numberOfChannels; c++) sum += channels[c][i];
+        const s = Math.max(-1, Math.min(1, sum / numberOfChannels));
+        view.setInt8(off++, Math.round(s * 127));
+      }
+      return new Blob([buf], { type: 'audio/x-8svx' });
+    }
+
+    // Raw 16-bit Signed LE PCM
+    function encodePCM(pcm) {
+      const { channels, length, numberOfChannels } = pcm;
+      const buf = new ArrayBuffer(length * numberOfChannels * 2);
+      const view = new DataView(buf);
+      let off = 0;
+      for (let i = 0; i < length; i++) {
+        for (let c = 0; c < numberOfChannels; c++) {
+          const s = Math.max(-1, Math.min(1, channels[c][i]));
+          view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          off += 2;
+        }
+      }
+      return new Blob([buf], { type: 'audio/L16' });
+    }
+
     // =========================================================================
-    // 7. PURE-JS DATA / EXCEL (.xlsx, .xls, .csv, .tsv, .json, .xml, .html, .md, .txt)
+    // 7. PURE-JS ZIP STORE & OFFICE / DATA ENCODERS
+    //    (DOCX, DOC, RTF, PPTX, PPSX, ODP, XLSX, XLS, CSV, TSV, JSON, XML, HTML, MD, TXT)
     // =========================================================================
     const CRC32_TABLE = (() => {
       const t = new Uint32Array(256);
@@ -915,7 +1630,7 @@
       return (c ^ 0xffffffff) >>> 0;
     }
 
-    function buildZipStore(files) {
+    function buildZipStore(files, mimeType) {
       const enc = new TextEncoder();
       const localParts = [];
       const centralParts = [];
@@ -926,47 +1641,32 @@
         const dataBytes = typeof f.content === 'string' ? enc.encode(f.content) : f.content;
         const crc = crc32(dataBytes);
 
-        // Local File Header (30 + name)
         const lh = new ArrayBuffer(30 + nameBytes.length);
         const lv = new DataView(lh);
         lv.setUint32(0, 0x04034b50, true);
         lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0, true);
-        lv.setUint16(8, 0, true); // Store (no compression)
-        lv.setUint16(10, 0, true);
         lv.setUint16(12, 0x5421, true);
         lv.setUint32(14, crc, true);
         lv.setUint32(18, dataBytes.length, true);
         lv.setUint32(22, dataBytes.length, true);
         lv.setUint16(26, nameBytes.length, true);
-        lv.setUint16(28, 0, true);
         new Uint8Array(lh, 30).set(nameBytes);
-
         localParts.push(new Uint8Array(lh), dataBytes);
 
-        // Central Directory Header (46 + name)
         const ch = new ArrayBuffer(46 + nameBytes.length);
         const cv = new DataView(ch);
         cv.setUint32(0, 0x02014b50, true);
         cv.setUint16(4, 20, true);
         cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0, true);
-        cv.setUint16(10, 0, true);
-        cv.setUint16(12, 0, true);
         cv.setUint16(14, 0x5421, true);
         cv.setUint32(16, crc, true);
         cv.setUint32(20, dataBytes.length, true);
         cv.setUint32(24, dataBytes.length, true);
         cv.setUint16(28, nameBytes.length, true);
-        cv.setUint16(30, 0, true);
-        cv.setUint16(32, 0, true);
-        cv.setUint16(34, 0, true);
-        cv.setUint16(36, 0, true);
-        cv.setUint32(38, 0, true);
         cv.setUint32(42, offset, true);
         new Uint8Array(ch, 46).set(nameBytes);
-
         centralParts.push(new Uint8Array(ch));
+
         offset += lh.byteLength + dataBytes.length;
       }
 
@@ -976,17 +1676,334 @@
       const eocd = new ArrayBuffer(22);
       const ev = new DataView(eocd);
       ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(4, 0, true);
-      ev.setUint16(6, 0, true);
       ev.setUint16(8, files.length, true);
       ev.setUint16(10, files.length, true);
       ev.setUint32(12, centralSize, true);
       ev.setUint32(16, offset, true);
-      ev.setUint16(20, 0, true);
 
       return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        type: mimeType || 'application/zip'
       });
+    }
+
+    // --- WORD (.docx, .doc, .rtf) ---
+    function encodeDOCX(rows, titleText) {
+      const title = titleText || 'Converted Document';
+      let bodyXml = `<w:p><w:r><w:rPr><w:b/><w:sz w:val="32"/></w:rPr><w:t>${escapeXml(title)}</w:t></w:r></w:p>`;
+
+      const isTable = rows.length > 0 && rows.some(r => r.length > 1);
+      if (isTable) {
+        bodyXml += `<w:tbl><w:tblPr><w:tblBorders>
+          <w:top w:val="single" w:sz="4" w:color="94A3B8"/>
+          <w:left w:val="single" w:sz="4" w:color="94A3B8"/>
+          <w:bottom w:val="single" w:sz="4" w:color="94A3B8"/>
+          <w:right w:val="single" w:sz="4" w:color="94A3B8"/>
+          <w:insideH w:val="single" w:sz="4" w:color="CBD5E1"/>
+          <w:insideV w:val="single" w:sz="4" w:color="CBD5E1"/>
+        </w:tblBorders></w:tblPr>`;
+        rows.forEach((row, rIdx) => {
+          bodyXml += '<w:tr>';
+          row.forEach(cell => {
+            const bold = rIdx === 0 ? '<w:b/>' : '';
+            bodyXml += `<w:tc><w:p><w:r><w:rPr>${bold}</w:rPr><w:t xml:space="preserve">${escapeXml(cell)}</w:t></w:r></w:p></w:tc>`;
+          });
+          bodyXml += '</w:tr>';
+        });
+        bodyXml += '</w:tbl>';
+      } else {
+        for (const r of rows) {
+          bodyXml += `<w:p><w:r><w:t xml:space="preserve">${escapeXml(r[0] || '')}</w:t></w:r></w:p>`;
+        }
+      }
+
+      const files = [
+        {
+          name: '[Content_Types].xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`
+        },
+        {
+          name: '_rels/.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`
+        },
+        {
+          name: 'word/document.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>${bodyXml}<w:sectPr/></w:body>
+</w:document>`
+        }
+      ];
+      return buildZipStore(files, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+
+    function encodeDOC(rows, titleText, embeddedImgDataUrl) {
+      const title = escapeHtml(titleText || 'Converted Document');
+      let body = `<h1>${title}</h1>`;
+      if (embeddedImgDataUrl) {
+        body += `<p><img src="${embeddedImgDataUrl}" style="max-width:100%;" /></p>`;
+      } else if (rows.length > 0 && rows.some(r => r.length > 1)) {
+        body += '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;">';
+        rows.forEach((row, idx) => {
+          const tag = idx === 0 ? 'th' : 'td';
+          body += `<tr>${row.map(c => `<${tag}>${escapeHtml(c)}</${tag}>`).join('')}</tr>`;
+        });
+        body += '</table>';
+      } else {
+        body += rows.map(r => `<p>${escapeHtml(r[0] || '')}</p>`).join('\n');
+      }
+      const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${title}</title>
+<style>body{font-family:'Yu Gothic','Meiryo',sans-serif;font-size:11pt;}table{border-color:#94a3b8;}th{background:#f1f5f9;}</style>
+</head><body>${body}</body></html>`;
+      return new Blob(['\uFEFF' + docHtml], { type: 'application/msword' });
+    }
+
+    function escapeRtf(str) {
+      let out = '';
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code === 0x5c || code === 0x7b || code === 0x7d) {
+          out += '\\' + str[i];
+        } else if (code >= 0x20 && code <= 0x7e) {
+          out += str[i];
+        } else if (code === 0x09) {
+          out += '\\tab ';
+        } else {
+          const signed = code > 32767 ? code - 65536 : code;
+          out += `\\u${signed}?`;
+        }
+      }
+      return out;
+    }
+
+    function encodeRTF(rows, titleText) {
+      const lines = [
+        '{\\rtf1\\ansi\\deff0',
+        '{\\fonttbl{\\f0\\fnil\\fcharset128 Yu Gothic;}}',
+        '\\viewkind4\\uc1\\pard\\f0\\fs28\\b ' + escapeRtf(titleText || 'Converted Document') + '\\b0\\fs22\\par\\par'
+      ];
+      for (const r of rows) {
+        lines.push(escapeRtf(r.join('   |   ')) + '\\par');
+      }
+      lines.push('}');
+      return new Blob([lines.join('\n')], { type: 'application/rtf' });
+    }
+
+    // --- POWERPOINT (.pptx, .ppsx) & ODP (.odp) ---
+    function chunkRowsToSlides(rows, titleText, linesPerSlide) {
+      const per = Math.max(2, Math.min(20, linesPerSlide || 8));
+      const slides = [];
+      const lines = rows.map(r => r.join('  |  '));
+      if (lines.length === 0) lines.push('(空のスライド)');
+      for (let i = 0; i < lines.length; i += per) {
+        slides.push({
+          title: slides.length === 0 ? (titleText || 'Presentation') : `${titleText || 'Presentation'} (${slides.length + 1})`,
+          bullets: lines.slice(i, i + per)
+        });
+      }
+      return slides;
+    }
+
+    function encodePPTX(rows, titleText, opts, isSlideshow) {
+      const slides = chunkRowsToSlides(rows, titleText, opts.slideLinesPerPage);
+      const mainType = isSlideshow
+        ? 'application/vnd.openxmlformats-officedocument.presentationml.slideshow.main+xml'
+        : 'application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml';
+
+      const slideOverrides = slides.map((_, idx) =>
+        `  <Override PartName="/ppt/slides/slide${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`
+      ).join('\n');
+
+      const slideRels = slides.map((_, idx) =>
+        `  <Relationship Id="rId${idx + 2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${idx + 1}.xml"/>`
+      ).join('\n');
+
+      const slideIds = slides.map((_, idx) =>
+        `    <p:sldId id="${256 + idx}" r:id="rId${idx + 2}"/>`
+      ).join('\n');
+
+      const files = [
+        {
+          name: '[Content_Types].xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/ppt/presentation.xml" ContentType="${mainType}"/>
+  <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
+  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+  <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>
+${slideOverrides}
+</Types>`
+        },
+        {
+          name: '_rels/.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
+</Relationships>`
+        },
+        {
+          name: 'ppt/presentation.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>
+  <p:sldIdLst>
+${slideIds}
+  </p:sldIdLst>
+  <p:sldSz cx="9144000" cy="6858000" type="screen4x3"/>
+  <p:notesSz cx="6858000" cy="9144000"/>
+</p:presentation>`
+        },
+        {
+          name: 'ppt/_rels/presentation.xml.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
+${slideRels}
+</Relationships>`
+        },
+        {
+          name: 'ppt/slideMasters/slideMaster1.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>
+  <p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
+  <p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>
+</p:sldMaster>`
+        },
+        {
+          name: 'ppt/slideMasters/_rels/slideMaster1.xml.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
+</Relationships>`
+        },
+        {
+          name: 'ppt/slideLayouts/slideLayout1.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank">
+  <p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>
+</p:sldLayout>`
+        },
+        {
+          name: 'ppt/slideLayouts/_rels/slideLayout1.xml.rels',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
+</Relationships>`
+        },
+        {
+          name: 'ppt/theme/theme1.xml',
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="OmniTheme">
+  <a:themeElements>
+    <a:clrScheme name="Omni"><a:dk1><a:srgbClr val="0F172A"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1E293B"/></a:dk2><a:lt2><a:srgbClr val="F8FAFC"/></a:lt2><a:accent1><a:srgbClr val="0EA5E9"/></a:accent1><a:accent2><a:srgbClr val="6366F1"/></a:accent2><a:accent3><a:srgbClr val="10B981"/></a:accent3><a:accent4><a:srgbClr val="F59E0B"/></a:accent4><a:accent5><a:srgbClr val="EC4899"/></a:accent5><a:accent6><a:srgbClr val="8B5CF6"/></a:accent6><a:hlink><a:srgbClr val="0284C7"/></a:hlink><a:folHlink><a:srgbClr val="7C3AED"/></a:folHlink></a:clrScheme>
+    <a:fontScheme name="Omni"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface="Yu Gothic"/><a:cs typeface=""/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/><a:ea typeface="Yu Gothic"/><a:cs typeface=""/></a:minorFont></a:fontScheme>
+    <a:fmtScheme name="Omni"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>
+  </a:themeElements>
+</a:theme>`
+        }
+      ];
+
+      slides.forEach((s, idx) => {
+        const bulletParas = s.bullets.map(b =>
+          `<a:p><a:r><a:rPr lang="ja-JP" sz="2000"/><a:t>• ${escapeXml(b)}</a:t></a:r></a:p>`
+        ).join('');
+        files.push({
+          name: `ppt/slides/slide${idx + 1}.xml`,
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
+      <p:grpSpPr/>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="2" name="Title"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="457200" y="365760"/><a:ext cx="8229600" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="ja-JP" sz="3200" b="1"/><a:t>${escapeXml(s.title)}</a:t></a:r></a:p></p:txBody>
+      </p:sp>
+      <p:sp>
+        <p:nvSpPr><p:cNvPr id="3" name="Content"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+        <p:spPr><a:xfrm><a:off x="457200" y="1371600"/><a:ext cx="8229600" cy="4937760"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
+        <p:txBody><a:bodyPr wrap="square"/><a:lstStyle/>${bulletParas}</p:txBody>
+      </p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sld>`
+        });
+        files.push({
+          name: `ppt/slides/_rels/slide${idx + 1}.xml.rels`,
+          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+</Relationships>`
+        });
+      });
+
+      return buildZipStore(files, isSlideshow
+        ? 'application/vnd.openxmlformats-officedocument.presentationml.slideshow'
+        : 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+      );
+    }
+
+    function encodeODP(rows, titleText, opts) {
+      const slides = chunkRowsToSlides(rows, titleText, opts.slideLinesPerPage);
+      const pagesXml = slides.map((s, idx) => {
+        const bodyParas = s.bullets.map(b => `<text:p>• ${escapeXml(b)}</text:p>`).join('');
+        return `
+      <draw:page draw:name="page${idx + 1}" draw:master-page-name="Default">
+        <draw:frame svg:width="24cm" svg:height="2.5cm" svg:x="2cm" svg:y="1.5cm">
+          <draw:text-box><text:p text:style-name="TitleStyle">${escapeXml(s.title)}</text:p></draw:text-box>
+        </draw:frame>
+        <draw:frame svg:width="24cm" svg:height="14cm" svg:x="2cm" svg:y="4.5cm">
+          <draw:text-box>${bodyParas}</draw:text-box>
+        </draw:frame>
+      </draw:page>`;
+      }).join('\n');
+
+      const files = [
+        { name: 'mimetype', content: 'application/vnd.oasis.opendocument.presentation' },
+        {
+          name: 'META-INF/manifest.xml',
+          content: `<?xml version="1.0" encoding="UTF-8"?>
+<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">
+  <manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.presentation"/>
+  <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>
+  <manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>
+</manifest:manifest>`
+        },
+        {
+          name: 'styles.xml',
+          content: `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-styles xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+  <office:automatic-styles>
+    <style:page-layout style:name="PM1"><style:page-layout-properties fo:page-width="28cm" fo:page-height="21cm" style:print-orientation="landscape"/></style:page-layout>
+  </office:automatic-styles>
+  <office:master-styles><style:master-page style:name="Default" style:page-layout-name="PM1"/></office:master-styles>
+</office:document-styles>`
+        },
+        {
+          name: 'content.xml',
+          content: `<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.2">
+  <office:automatic-styles>
+    <style:style style:name="TitleStyle" style:family="paragraph"><style:text-properties fo:font-size="24pt" fo:font-weight="bold"/></style:style>
+  </office:automatic-styles>
+  <office:body><office:presentation>${pagesXml}</office:presentation></office:body>
+</office:document-content>`
+        }
+      ];
+      return buildZipStore(files, 'application/vnd.oasis.opendocument.presentation');
     }
 
     function colIndexToLetter(idx) {
@@ -1010,11 +2027,9 @@
           const raw = row[c] === undefined || row[c] === null ? '' : String(row[c]);
           const trimmed = raw.trim();
           const isNum = trimmed !== '' && !isNaN(Number(trimmed)) && !/^0\d+/.test(trimmed);
-          if (isNum) {
-            sheetRowsXml += `<c r="${ref}"><v>${Number(trimmed)}</v></c>`;
-          } else {
-            sheetRowsXml += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(raw)}</t></is></c>`;
-          }
+          sheetRowsXml += isNum
+            ? `<c r="${ref}"><v>${Number(trimmed)}</v></c>`
+            : `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(raw)}</t></is></c>`;
         }
         sheetRowsXml += `</row>`;
       }
@@ -1059,7 +2074,7 @@
 </worksheet>`
         }
       ];
-      return buildZipStore(files);
+      return buildZipStore(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     function encodeXLS(rows) {
@@ -1090,9 +2105,7 @@ ${body}  </Table>
 
     function parseDelimited(text, delim) {
       const rows = [];
-      let cur = [];
-      let field = '';
-      let inQuote = false;
+      let cur = [], field = '', inQuote = false;
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         if (inQuote) {
@@ -1107,10 +2120,7 @@ ${body}  </Table>
           else field += ch;
         }
       }
-      if (field.length > 0 || cur.length > 0) {
-        cur.push(field);
-        rows.push(cur);
-      }
+      if (field.length > 0 || cur.length > 0) { cur.push(field); rows.push(cur); }
       return rows.filter(r => r.some(c => c.trim() !== ''));
     }
 
@@ -1118,8 +2128,7 @@ ${body}  </Table>
       const clean = text.replace(/^\uFEFF/, '').trim();
       if (!clean) return [['']];
 
-      // JSON input
-      if (srcExt === 'json' || (clean.startsWith('[') || clean.startsWith('{'))) {
+      if (srcExt === 'json' || clean.startsWith('[') || clean.startsWith('{')) {
         try {
           const parsed = JSON.parse(clean);
           const arr = Array.isArray(parsed) ? parsed : [parsed];
@@ -1138,7 +2147,6 @@ ${body}  </Table>
         } catch (_) {}
       }
 
-      // XML input
       if (srcExt === 'xml' || clean.startsWith('<?xml') || (clean.startsWith('<') && !clean.toLowerCase().includes('<html'))) {
         try {
           const doc = new DOMParser().parseFromString(clean, 'application/xml');
@@ -1148,9 +2156,7 @@ ${body}  </Table>
               const keys = Array.from(new Set(children.flatMap(el => Array.from(el.children).map(c => c.tagName))));
               if (keys.length > 0) {
                 const rows = [keys];
-                for (const el of children) {
-                  rows.push(keys.map(k => el.querySelector(k)?.textContent || ''));
-                }
+                for (const el of children) rows.push(keys.map(k => el.querySelector(k)?.textContent || ''));
                 return rows;
               }
             }
@@ -1158,7 +2164,6 @@ ${body}  </Table>
         } catch (_) {}
       }
 
-      // HTML table input
       if (srcExt === 'html' || srcExt === 'htm' || clean.toLowerCase().includes('<table')) {
         const doc = new DOMParser().parseFromString(clean, 'text/html');
         const trs = Array.from(doc.querySelectorAll('tr'));
@@ -1167,19 +2172,17 @@ ${body}  </Table>
         }
       }
 
-      // Markdown table input
       const lines = clean.split(/\r?\n/);
       if (srcExt === 'md' && lines.length >= 2 && lines[0].includes('|') && /^\s*\|?[\s:-]+\|/.test(lines[1])) {
         const mdRows = [];
         for (let i = 0; i < lines.length; i++) {
-          if (i === 1) continue; // separator
+          if (i === 1) continue;
           const row = lines[i].trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
           if (row.some(c => c !== '')) mdRows.push(row);
         }
         if (mdRows.length > 0) return mdRows;
       }
 
-      // Delimiter detection
       let delim = delimiterOpt;
       if (delim === 'auto') {
         const sample = lines.slice(0, 5).join('\n');
@@ -1193,16 +2196,12 @@ ${body}  </Table>
       else if (delim === 'space') delim = ' ';
       else if (delim === 'line') delim = '\n';
 
-      if (delim === '\n') {
-        return lines.map(l => [l]);
-      }
-      if (delim === ' ') {
-        return lines.map(l => l.trim().split(/\s+/));
-      }
+      if (delim === '\n') return lines.map(l => [l]);
+      if (delim === ' ') return lines.map(l => l.trim().split(/\s+/));
       return parseDelimited(clean, delim);
     }
 
-    function serializeRows(rows, targetExt, opts) {
+    function serializeRows(rows, targetExt, opts, srcTitle) {
       const normalized = rows.length ? rows : [['']];
       const maxCols = Math.max(...normalized.map(r => r.length));
       const padded = normalized.map(r => {
@@ -1210,20 +2209,26 @@ ${body}  </Table>
         while (copy.length < maxCols) copy.push('');
         return copy;
       });
+      const title = opts.docTitle.trim() || srcTitle || 'Converted Document';
+      const summaryPreview = padded.slice(0, 12).map(r => r.join(' | ')).join('\n');
 
-      if (targetExt === 'xlsx') {
-        return { blob: encodeXLSX(padded), preview: padded.slice(0, 8).map(r => r.join(' | ')).join('\n') };
-      }
-      if (targetExt === 'xls') {
-        return { blob: encodeXLS(padded), preview: padded.slice(0, 8).map(r => r.join(' | ')).join('\n') };
-      }
+      // Office (Word & Slides)
+      if (targetExt === 'docx') return { blob: encodeDOCX(padded, title), preview: `[Word .docx] ${title}\n\n` + summaryPreview };
+      if (targetExt === 'doc')  return { blob: encodeDOC(padded, title, null), preview: `[Word互換 .doc] ${title}\n\n` + summaryPreview };
+      if (targetExt === 'rtf')  return { blob: encodeRTF(padded, title), preview: `[RTF .rtf] ${title}\n\n` + summaryPreview };
+      if (targetExt === 'pptx') return { blob: encodePPTX(padded, title, opts, false), preview: `[PowerPoint .pptx] ${title}\n\n` + summaryPreview };
+      if (targetExt === 'ppsx') return { blob: encodePPTX(padded, title, opts, true), preview: `[PowerPointスライドショー .ppsx] ${title}\n\n` + summaryPreview };
+      if (targetExt === 'odp')  return { blob: encodeODP(padded, title, opts), preview: `[OpenDocument .odp] ${title}\n\n` + summaryPreview };
+
+      // Excel & Data
+      if (targetExt === 'xlsx') return { blob: encodeXLSX(padded), preview: summaryPreview };
+      if (targetExt === 'xls')  return { blob: encodeXLS(padded), preview: summaryPreview };
       if (targetExt === 'csv') {
         const csv = padded.map(r => r.map(v => {
           const s = String(v);
           return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
         }).join(',')).join('\r\n');
-        const content = (opts.utf8Bom ? '\uFEFF' : '') + csv;
-        return { blob: new Blob([content], { type: 'text/csv;charset=utf-8' }), preview: csv };
+        return { blob: new Blob([(opts.utf8Bom ? '\uFEFF' : '') + csv], { type: 'text/csv;charset=utf-8' }), preview: csv };
       }
       if (targetExt === 'tsv') {
         const tsv = padded.map(r => r.map(v => String(v).replace(/\t/g, ' ')).join('\t')).join('\r\n');
@@ -1256,9 +2261,7 @@ ${body}  </Table>
         let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<records>\n';
         for (const r of dataRows) {
           xml += '  <record>\n';
-          for (let i = 0; i < headers.length; i++) {
-            xml += `    <${headers[i]}>${escapeXml(r[i])}</${headers[i]}>\n`;
-          }
+          for (let i = 0; i < headers.length; i++) xml += `    <${headers[i]}>${escapeXml(r[i])}</${headers[i]}>\n`;
           xml += '  </record>\n';
         }
         xml += '</records>';
@@ -1269,19 +2272,14 @@ ${body}  </Table>
         const bodyRows = headRow ? padded.slice(1) : padded;
         const thead = headRow ? `<thead><tr>${headRow.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>` : '';
         const tbody = `<tbody>${bodyRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-        const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>Exported Table</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:left}th{background:#f1f5f9}</style></head><body><table>${thead}${tbody}</table></body></html>`;
+        const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:left}th{background:#f1f5f9}</style></head><body><table>${thead}${tbody}</table></body></html>`;
         return { blob: new Blob([html], { type: 'text/html;charset=utf-8' }), preview: html };
       }
       if (targetExt === 'md') {
         const header = padded[0].map(c => String(c).replace(/\|/g, '\\|'));
         const sep = header.map(() => '---');
         const body = padded.slice(1).map(r => r.map(c => String(c).replace(/\|/g, '\\|')));
-        const lines = [
-          `| ${header.join(' | ')} |`,
-          `| ${sep.join(' | ')} |`,
-          ...body.map(r => `| ${r.join(' | ')} |`)
-        ];
-        const md = lines.join('\n');
+        const md = [`| ${header.join(' | ')} |`, `| ${sep.join(' | ')} |`, ...body.map(r => `| ${r.join(' | ')} |`)].join('\n');
         return { blob: new Blob([md], { type: 'text/markdown;charset=utf-8' }), preview: md };
       }
       throw new Error(`未対応のデータ形式: .${targetExt}`);
@@ -1319,50 +2317,60 @@ ${body}  </Table>
       return canvas;
     }
 
-    async function convertImageCanvasToTarget(canvas, targetExt, opts) {
+    async function convertImageCanvasToTarget(canvas, targetExt, opts, srcTitle) {
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (targetExt === 'png') {
-        return await new Promise(res => canvas.toBlob(res, 'image/png'));
-      }
+      if (targetExt === 'png') return await new Promise(res => canvas.toBlob(res, 'image/png'));
       if (targetExt === 'jpg') {
         const filled = drawToCanvas(canvas, canvas.width, canvas.height, opts.bgColor || '#ffffff');
         return await new Promise(res => filled.toBlob(res, 'image/jpeg', opts.quality));
       }
-      if (targetExt === 'webp') {
-        return await new Promise(res => canvas.toBlob(res, 'image/webp', opts.quality));
+      if (targetExt === 'webp') return await new Promise(res => canvas.toBlob(res, 'image/webp', opts.quality));
+      if (targetExt === 'bmp') return encodeBMP(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'tga') return encodeTGA(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'ppm') return encodePPM(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'pgm') return encodePGM(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'pbm') return encodePBM(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'xbm') return encodeXBM(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'psd') return encodePSD(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'qoi') return encodeQOI(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'pcx') return encodePCX(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      if (targetExt === 'eps' || targetExt === 'ai') {
+        // Keep PostScript hex payload fast and practical
+        let psCanvas = canvas;
+        if (opts.maxWidth === 0 && Math.max(canvas.width, canvas.height) > 640) {
+          const scale = 640 / Math.max(canvas.width, canvas.height);
+          psCanvas = drawToCanvas(canvas, Math.round(canvas.width * scale), Math.round(canvas.height * scale), opts.bgColor || '#ffffff');
+        } else {
+          psCanvas = drawToCanvas(canvas, canvas.width, canvas.height, opts.bgColor || '#ffffff');
+        }
+        const psCtx = psCanvas.getContext('2d', { willReadFrequently: true });
+        return encodePostScriptImage(psCtx.getImageData(0, 0, psCanvas.width, psCanvas.height), targetExt === 'ai');
       }
-      if (targetExt === 'bmp') {
-        return encodeBMP(ctx.getImageData(0, 0, canvas.width, canvas.height));
-      }
-      if (targetExt === 'tga') {
-        return encodeTGA(ctx.getImageData(0, 0, canvas.width, canvas.height));
-      }
-      if (targetExt === 'ppm') {
-        return encodePPM(ctx.getImageData(0, 0, canvas.width, canvas.height));
-      }
-      if (targetExt === 'pgm') {
-        return encodePGM(ctx.getImageData(0, 0, canvas.width, canvas.height));
-      }
-      if (targetExt === 'ico') {
-        return await encodeICO(canvas, opts.icoSize);
-      }
-      if (targetExt === 'gif') {
-        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        return encodeGIF89a([imgData.data], canvas.width, canvas.height, 10);
-      }
+      if (targetExt === 'ico') return await encodeICO(canvas, opts.icoSize);
+      if (targetExt === 'gif') return encodeGIF89a([ctx.getImageData(0, 0, canvas.width, canvas.height).data], canvas.width, canvas.height, 10);
       if (targetExt === 'svg') {
         const dataUrl = canvas.toDataURL('image/png');
         const svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${canvas.width} ${canvas.height}">\n  <image width="${canvas.width}" height="${canvas.height}" href="${dataUrl}" />\n</svg>`;
         return new Blob([svg], { type: 'image/svg+xml' });
       }
-      // Static image -> AVI (1-second slideshow)
-      if (targetExt === 'avi') {
+      if (targetExt === 'doc') {
+        return encodeDOC([], opts.docTitle.trim() || srcTitle || 'Image Document', canvas.toDataURL('image/png'));
+      }
+      if (targetExt === 'avi' || targetExt === 'mjpeg') {
         const filled = drawToCanvas(canvas, canvas.width, canvas.height, opts.bgColor || '#000000');
         const jpgBlob = await new Promise(res => filled.toBlob(res, 'image/jpeg', opts.quality));
         const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
         const fps = Math.max(1, Math.min(30, opts.videoFps || 12));
         const frames = Array.from({ length: fps }, () => jpgBytes);
-        return encodeAVI(frames, filled.width, filled.height, fps);
+        return targetExt === 'avi' ? encodeAVI(frames, filled.width, filled.height, fps) : encodeMJPEG(frames);
+      }
+      if (targetExt === 'y4m') {
+        const w = Math.max(2, canvas.width - (canvas.width % 2));
+        const h = Math.max(2, canvas.height - (canvas.height % 2));
+        const evenCanvas = drawToCanvas(canvas, w, h, opts.bgColor || '#000000');
+        const frame = evenCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h);
+        const fps = Math.max(1, Math.min(30, opts.videoFps || 12));
+        return encodeY4M(Array.from({ length: fps }, () => frame), w, h, fps);
       }
       throw new Error(`画像から .${targetExt} への変換は未対応です`);
     }
@@ -1387,7 +2395,6 @@ ${body}  </Table>
           h = Math.round(h * (maxW / w));
           w = maxW;
         }
-        // Keep even dimensions
         w = Math.max(2, w - (w % 2));
         h = Math.max(2, h - (h % 2));
 
@@ -1420,7 +2427,7 @@ ${body}  </Table>
     async function transcodeMediaViaRecorder(file, targetExt, isAudioOnly) {
       const mimeType = REC_CAPS[targetExt];
       if (!mimeType) {
-        throw new Error(`このブラウザは .${targetExt} (${isAudioOnly ? '音声' : '動画'}) のMediaRecorder出力に対応していません。代わりに ${isAudioOnly ? '.wav / .aiff / .au / .weba' : '.avi / .webm / .gif'} を選択してください。`);
+        throw new Error(`このブラウザは .${targetExt} (${isAudioOnly ? '音声' : '動画'}) のMediaRecorder出力に対応していません。代わりに ${isAudioOnly ? '.wav / .aiff / .au / .caf / .voc / .svx / .pcm / .weba' : '.avi / .y4m / .mjpeg / .webm / .gif'} を選択してください。`);
       }
 
       const url = URL.createObjectURL(file);
@@ -1436,7 +2443,6 @@ ${body}  </Table>
           media.onerror = () => reject(new Error('メディアファイルの読み込みに失敗しました'));
         });
 
-        let stream;
         if (isAudioOnly) {
           const ac = new (window.AudioContext || window.webkitAudioContext)();
           const arrBuf = await file.arrayBuffer();
@@ -1457,7 +2463,6 @@ ${body}  </Table>
           await ac.close();
           return new Blob(chunks, { type: mimeType });
         } else {
-          // Video stream via canvas + optional audio
           const w = media.videoWidth || 480;
           const h = media.videoHeight || 270;
           const canvas = document.createElement('canvas');
@@ -1467,7 +2472,6 @@ ${body}  </Table>
           const canvasStream = canvas.captureStream(state.options.videoFps || 24);
           const tracks = [...canvasStream.getVideoTracks()];
 
-          // Try capturing audio track if available
           try {
             const rawStream = media.captureStream ? media.captureStream() : (media.mozCaptureStream ? media.mozCaptureStream() : null);
             if (rawStream) {
@@ -1475,7 +2479,24 @@ ${body}  </Table>
             }
           } catch (_) {}
 
-          stream = new MediaStream(tracks);
+          let audioCtx = null;
+          let audioSrc = null;
+          if (state.options.includeAudio) {
+            try {
+              audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              const arrBuf = await file.arrayBuffer();
+              const decoded = await audioCtx.decodeAudioData(arrBuf);
+              const dest = audioCtx.createMediaStreamDestination();
+              audioSrc = audioCtx.createBufferSource();
+              audioSrc.buffer = decoded;
+              audioSrc.connect(dest);
+              for (const at of dest.stream.getAudioTracks()) tracks.push(at);
+            } catch (_) {
+              if (audioCtx) { try { await audioCtx.close(); } catch (__) {} audioCtx = null; }
+            }
+          }
+
+          const stream = new MediaStream(tracks);
           const chunks = [];
           const rec = new MediaRecorder(stream, { mimeType });
           rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
@@ -1492,11 +2513,14 @@ ${body}  </Table>
           media.muted = true;
           rec.start(200);
           await media.play();
+          if (audioSrc) audioSrc.start(0);
           drawLoop();
           await new Promise(res => { media.onended = res; });
           cancelAnimationFrame(rafId);
+          if (audioSrc) { try { audioSrc.stop(); } catch (_) {} }
           rec.stop();
           await done;
+          if (audioCtx) { try { await audioCtx.close(); } catch (_) {} }
           return new Blob(chunks, { type: mimeType });
         }
       } finally {
@@ -1505,15 +2529,29 @@ ${body}  </Table>
     }
 
     async function convertAudioFile(file, targetExt, opts) {
-      if (['wav', 'aiff', 'au'].includes(targetExt)) {
+      if (['wav', 'aiff', 'au', 'caf', 'voc', 'svx', 'pcm'].includes(targetExt)) {
         const ac = new (window.AudioContext || window.webkitAudioContext)();
         try {
           const arrBuf = await file.arrayBuffer();
           const decoded = await ac.decodeAudioData(arrBuf);
           const pcm = resampleAudioBuffer(decoded, opts.audioRate, opts.audioChannels);
-          if (targetExt === 'wav') return encodeWAV(pcm);
+          if (targetExt === 'wav')  return encodeWAV(pcm);
           if (targetExt === 'aiff') return encodeAIFF(pcm);
-          return encodeAU(pcm);
+          if (targetExt === 'au')   return encodeAU(pcm);
+          if (targetExt === 'caf')  return encodeCAF(pcm);
+          if (targetExt === 'voc')  return encodeVOC(pcm);
+          if (targetExt === 'svx')  return encodeSVX(pcm);
+          return encodePCM(pcm);
+        } finally {
+          await ac.close();
+        }
+      }
+      if (targetExt === 'ogg' && !REC_CAPS.ogg) {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        try {
+          const decoded = await ac.decodeAudioData(await file.arrayBuffer());
+          const pcm = resampleAudioBuffer(decoded, opts.audioRate, opts.audioChannels);
+          return encodeOggFLAC(pcm);
         } finally {
           await ac.close();
         }
@@ -1528,9 +2566,10 @@ ${body}  </Table>
       const targetFmt = FORMATS.find(f => f.ext === targetExt);
       const srcCat = item.cat;
       const dstCat = targetFmt.cat;
+      const baseTitle = getBaseName(item.name);
 
-      // 1. IMAGE -> IMAGE or AVI
-      if (srcCat === 'image' && (dstCat === 'image' || targetExt === 'avi')) {
+      // 1. IMAGE -> IMAGE / AVI / MJPEG / Y4M / DOC
+      if (srcCat === 'image' && (dstCat === 'image' || ['avi', 'mjpeg', 'y4m', 'doc'].includes(targetExt))) {
         const img = await loadImageFromFile(item.file);
         let w = img.naturalWidth || img.width || 512;
         let h = img.naturalHeight || img.height || 512;
@@ -1539,13 +2578,13 @@ ${body}  </Table>
           w = opts.maxWidth;
         }
         const canvas = drawToCanvas(img, w, h, null);
-        const blob = await convertImageCanvasToTarget(canvas, targetExt, opts);
+        const blob = await convertImageCanvasToTarget(canvas, targetExt, opts, baseTitle);
         return { blob };
       }
 
       // 2. VIDEO -> VIDEO
       if (srcCat === 'video' && dstCat === 'video') {
-        if (targetExt === 'avi') {
+        if (targetExt === 'avi' || targetExt === 'mjpeg' || (targetExt === 'mkv' && !REC_CAPS.mkv)) {
           const { frames, width, height } = await extractVideoFrames(item.file, opts.videoFps, Math.min(90, opts.gifMaxFrames * 2), opts.maxWidth || 480);
           const tmpCanvas = document.createElement('canvas');
           tmpCanvas.width = width;
@@ -1557,7 +2596,16 @@ ${body}  </Table>
             const jb = await new Promise(res => tmpCanvas.toBlob(res, 'image/jpeg', opts.quality));
             jpegFrames.push(new Uint8Array(await jb.arrayBuffer()));
           }
-          return { blob: encodeAVI(jpegFrames, width, height, opts.videoFps) };
+          const audioPcm = (opts.includeAudio && targetExt !== 'mjpeg')
+            ? await extractAudioFromMedia(item.file, opts.audioRate, opts.audioChannels)
+            : null;
+          if (targetExt === 'avi') return { blob: encodeAVI(jpegFrames, width, height, opts.videoFps, audioPcm) };
+          if (targetExt === 'mkv') return { blob: encodeMKV(jpegFrames, width, height, opts.videoFps, audioPcm) };
+          return { blob: encodeMJPEG(jpegFrames) };
+        }
+        if (targetExt === 'y4m') {
+          const { frames, width, height } = await extractVideoFrames(item.file, Math.min(15, opts.videoFps), 45, opts.maxWidth || 320);
+          return { blob: encodeY4M(frames, width, height, Math.min(15, opts.videoFps)) };
         }
         const blob = await transcodeMediaViaRecorder(item.file, targetExt, false);
         return { blob };
@@ -1568,11 +2616,10 @@ ${body}  </Table>
         if (targetExt === 'gif') {
           const { frames, width, height } = await extractVideoFrames(item.file, Math.min(12, opts.videoFps), opts.gifMaxFrames, opts.maxWidth || 360);
           const delayCs = Math.max(4, Math.round(100 / Math.min(12, opts.videoFps)));
-          const blob = encodeGIF89a(frames.map(f => f.data), width, height, delayCs);
-          return { blob };
+          return { blob: encodeGIF89a(frames.map(f => f.data), width, height, delayCs) };
         }
         const { canvas } = await extractVideoFrames(item.file, 1, 1, opts.maxWidth || 0);
-        const blob = await convertImageCanvasToTarget(canvas, targetExt, opts);
+        const blob = await convertImageCanvasToTarget(canvas, targetExt, opts, baseTitle);
         return { blob };
       }
 
@@ -1582,11 +2629,11 @@ ${body}  </Table>
         return { blob };
       }
 
-      // 5. DATA/TEXT -> DATA/EXCEL
-      if (srcCat === 'data' && dstCat === 'data') {
+      // 5. DATA/TEXT -> OFFICE (Word/Slides) or DATA/EXCEL
+      if (srcCat === 'data' && (dstCat === 'data' || dstCat === 'office')) {
         const text = await item.file.text();
         const rows = parseTextToRows(text, item.ext, opts.delimiter);
-        const { blob, preview } = serializeRows(rows, targetExt, opts);
+        const { blob, preview } = serializeRows(rows, targetExt, opts, baseTitle);
         return { blob, previewText: preview };
       }
 
@@ -1604,7 +2651,7 @@ ${body}  </Table>
     }
 
     // =========================================================================
-    // 9. BUILT-IN SAMPLE GENERATORS (FOR INSTANT TESTING)
+    // 9. BUILT-IN SAMPLE GENERATORS
     // =========================================================================
     async function addSampleImage() {
       const c = document.createElement('canvas');
@@ -1625,18 +2672,19 @@ ${body}  </Table>
 
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 34px sans-serif';
-      ctx.fillText('OmniConvert 30', 74, 130);
+      ctx.fillText('OmniConvert 50', 74, 130);
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '18px sans-serif';
       ctx.fillText('Sample PNG Image (480 × 300)', 74, 175);
       ctx.fillStyle = '#38bdf8';
-      ctx.font = '15px monospace';
-      ctx.fillText('JPG / WEBP / GIF / SVG / BMP / ICO / TGA / PPM', 54, 220);
+      ctx.font = '14px monospace';
+      ctx.fillText('PSD / EPS / AI / QOI / PCX / GIF / SVG / XBM', 52, 220);
 
       const blob = await new Promise(res => c.toBlob(res, 'image/png'));
       const file = new File([blob], 'sample_graphic.png', { type: 'image/png' });
       enqueueFiles([file]);
-      showToast('サンプル画像 (sample_graphic.png) を追加しました', 'success');
+      selectTargetFormat('psd');
+      showToast('サンプル画像 (sample_graphic.png) を追加し、出力先を .psd に設定しました', 'success');
     }
 
     function addSampleText() {
@@ -1650,8 +2698,8 @@ ${body}  </Table>
       ].join('\n');
       const file = new File([sample], 'sales_list.txt', { type: 'text/plain' });
       enqueueFiles([file]);
-      selectTargetFormat('xlsx');
-      showToast('表テキスト (sales_list.txt) を追加し、出力先を .xlsx に設定しました', 'success');
+      selectTargetFormat('pptx');
+      showToast('表テキスト (sales_list.txt) を追加し、出力先を .pptx に設定しました（.docx/.xlsx等へも変更可）', 'success');
     }
 
     function addSampleAudio() {
@@ -1672,12 +2720,11 @@ ${body}  </Table>
       const wavBlob = encodeWAV({ channels: [chL, chR], sampleRate: sr, length: len, numberOfChannels: 2 });
       const file = new File([wavBlob], 'sample_chord.wav', { type: 'audio/wav' });
       enqueueFiles([file]);
-      selectTargetFormat('aiff');
-      showToast('サンプル音声 (sample_chord.wav) を追加しました', 'success');
+      selectTargetFormat('voc');
+      showToast('サンプル音声 (sample_chord.wav) を追加し、出力先を .voc に設定しました', 'success');
     }
 
     async function addSampleVideo() {
-      // Generate a 1.5s animated canvas video (AVI or WebM)
       const w = 320, h = 180, fps = 12, total = 18;
       const c = document.createElement('canvas');
       c.width = w;
@@ -1685,8 +2732,26 @@ ${body}  </Table>
       const ctx = c.getContext('2d');
 
       if (REC_CAPS.webm) {
-        const stream = c.captureStream(fps);
-        const rec = new MediaRecorder(stream, { mimeType: REC_CAPS.webm });
+        const vStream = c.captureStream(fps);
+        const tracks = [...vStream.getVideoTracks()];
+        let ac = null;
+        try {
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          const dest = ac.createMediaStreamDestination();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(330, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(523.25, ac.currentTime + 1.4);
+          gain.gain.setValueAtTime(0.18, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.5);
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start();
+          osc.stop(ac.currentTime + 1.55);
+          for (const at of dest.stream.getAudioTracks()) tracks.push(at);
+        } catch (_) {}
+        const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: REC_CAPS.webm });
         const chunks = [];
         rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
         const done = new Promise(res => { rec.onstop = res; });
@@ -1697,11 +2762,12 @@ ${body}  </Table>
         }
         rec.stop();
         await done;
+        if (ac) { try { await ac.close(); } catch (_) {} }
         const blob = new Blob(chunks, { type: REC_CAPS.webm });
-        const file = new File([blob], 'sample_motion.webm', { type: 'video/webm' });
+        const file = new File([blob], 'sample_motion_audio.webm', { type: 'video/webm' });
         enqueueFiles([file]);
         selectTargetFormat('avi');
-        showToast('サンプル動画 (sample_motion.webm) を追加し、出力先を .avi に設定しました', 'success');
+        showToast('音声付きサンプル動画 (sample_motion_audio.webm) を追加し、出力先を音声付き .avi に設定しました', 'success');
       } else {
         const frames = [];
         for (let i = 0; i < total; i++) {
@@ -1736,14 +2802,12 @@ ${body}  </Table>
     // =========================================================================
     function enqueueFiles(fileList) {
       for (const file of fileList) {
-        const ext = getExt(file.name);
-        const cat = detectInputCategory(file);
         state.queue.push({
           id: uidCounter++,
           file,
           name: file.name,
-          ext,
-          cat,
+          ext: getExt(file.name),
+          cat: detectInputCategory(file),
           size: file.size
         });
       }
@@ -1795,6 +2859,7 @@ ${body}  </Table>
       renderFormatGrid();
       renderFormatInfo();
       renderOptions();
+      updateConvertButton();
     }
 
     function renderFormatGrid() {
@@ -1830,6 +2895,44 @@ ${body}  </Table>
       badge.className = f.native
         ? 'px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
         : 'px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+
+      const banner = document.getElementById('format-info-banner');
+      let helper = document.getElementById('ffmpeg-fallback-helper');
+      if (!f.native) {
+        const sampleCmd = f.ext === 'ogv'
+          ? 'ffmpeg -i input.mp4 -c:v libtheora -q:v 7 -c:a libvorbis -q:a 5 output.ogv'
+          : `ffmpeg -i input.mp4 output.${f.ext}`;
+        if (!helper) {
+          helper = document.createElement('div');
+          helper.id = 'ffmpeg-fallback-helper';
+          helper.className = 'w-full mt-2 pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]';
+          banner.appendChild(helper);
+        }
+        helper.innerHTML = `
+          <span class="text-amber-300">現ブラウザの標準APIは .${f.ext} エンコード非対応です（音声付きなら <b>.avi / .mkv / .webm</b> またはローカルFFmpeg推奨）</span>
+          <button id="btn-copy-ffmpeg" type="button" data-cmd="${escapeHtml(sampleCmd)}" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-mono transition">FFmpegコマンドをコピー</button>
+        `;
+        const copyBtn = document.getElementById('btn-copy-ffmpeg');
+        copyBtn.addEventListener('click', () => {
+          const cmd = copyBtn.dataset.cmd;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cmd).then(() => showToast('FFmpegコマンドをコピーしました', 'success')).catch(() => fallbackCopy(cmd));
+          } else {
+            fallbackCopy(cmd);
+          }
+        });
+      } else if (helper) {
+        helper.remove();
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('FFmpegコマンドをコピーしました', 'success'); } catch (_) {}
+      ta.remove();
     }
 
     function renderOptions() {
@@ -1856,7 +2959,7 @@ ${body}  </Table>
                 <option value="256" ${state.options.icoSize === 256 ? 'selected' : ''}>256 × 256</option>
               </select>
             ` : `
-              <label class="block text-slate-400 mb-1">透過背景色 (JPG時)</label>
+              <label class="block text-slate-400 mb-1">透過背景色 (JPG/EPS/AI時)</label>
               <input id="opt-bg" type="color" value="${state.options.bgColor}" class="w-full h-8 bg-slate-950 border border-slate-700 rounded-lg p-0.5 cursor-pointer" />
             `}
           </div>
@@ -1873,13 +2976,17 @@ ${body}  </Table>
             </select>
           </div>
           <div>
-            <label class="block text-slate-400 mb-1">最大幅 (AVI/GIF用 px)</label>
+            <label class="block text-slate-400 mb-1">最大幅 (AVI/Y4M/MJPEG px)</label>
             <input id="opt-maxw" type="number" min="0" max="1920" step="16" value="${state.options.maxWidth}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200" placeholder="0=自動" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">フレーム品質: <span id="opt-q-val" class="text-slate-200 font-mono">${Math.round(state.options.quality * 100)}%</span></label>
             <input id="opt-quality" type="range" min="0.3" max="1" step="0.05" value="${state.options.quality}" class="w-full accent-sky-500" />
           </div>
+          <label class="sm:col-span-3 flex items-center gap-2 pt-1 cursor-pointer select-none">
+            <input id="opt-inc-audio" type="checkbox" ${state.options.includeAudio ? 'checked' : ''} class="rounded accent-sky-500" />
+            <span class="text-slate-300">音声トラックを含める（AVI / MKV / MP4 / WebM / MOV 出力時に音声を同期結合）</span>
+          </label>
         `;
       } else if (f.cat === 'audio') {
         panel.innerHTML = `
@@ -1899,7 +3006,27 @@ ${body}  </Table>
             </select>
           </div>
           <div class="flex items-end text-[11px] text-slate-500">
-            動画ファイルを入力すると音声トラックを抽出して変換します
+            動画ファイルを入力すると音声トラックを抽出して変換します（8SVXはモノラル出力）
+          </div>
+        `;
+      } else if (f.cat === 'office') {
+        panel.innerHTML = `
+          <div>
+            <label class="block text-slate-400 mb-1">文書 / スライドタイトル (任意)</label>
+            <input id="opt-title" type="text" value="${escapeHtml(state.options.docTitle)}" placeholder="空欄ならファイル名を使用" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">入力テキスト区切り文字</label>
+            <select id="opt-delim" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200">
+              <option value="auto" ${state.options.delimiter === 'auto' ? 'selected' : ''}>自動判別 (推奨)</option>
+              <option value="comma" ${state.options.delimiter === 'comma' ? 'selected' : ''}>カンマ (,)</option>
+              <option value="tab" ${state.options.delimiter === 'tab' ? 'selected' : ''}>タブ (Tab)</option>
+              <option value="line" ${state.options.delimiter === 'line' ? 'selected' : ''}>改行のみ (段落)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">1スライドあたりの行数 (PPTX/ODP)</label>
+            <input id="opt-slide-lines" type="number" min="2" max="20" value="${state.options.slideLinesPerPage}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200" />
           </div>
         `;
       } else {
@@ -1925,7 +3052,6 @@ ${body}  </Table>
         `;
       }
 
-      // Bind dynamic option listeners
       const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('input', fn); };
       bind('opt-quality', (e) => {
         state.options.quality = parseFloat(e.target.value);
@@ -1941,6 +3067,9 @@ ${body}  </Table>
       bind('opt-delim', (e) => { state.options.delimiter = e.target.value; });
       bind('opt-bom', (e) => { state.options.utf8Bom = e.target.checked; });
       bind('opt-header', (e) => { state.options.firstRowHeader = e.target.checked; });
+      bind('opt-title', (e) => { state.options.docTitle = e.target.value; });
+      bind('opt-slide-lines', (e) => { state.options.slideLinesPerPage = Math.max(2, Math.min(20, parseInt(e.target.value, 10) || 8)); });
+      bind('opt-inc-audio', (e) => { state.options.includeAudio = e.target.checked; });
     }
 
     function updateConvertButton() {
@@ -2009,7 +3138,6 @@ ${body}  </Table>
       progressWrap.classList.remove('hidden');
 
       let successCount = 0;
-      let failCount = 0;
       const total = state.queue.length;
       const targetExt = state.targetExt;
       const targetFmt = FORMATS.find(f => f.ext === targetExt);
@@ -2038,7 +3166,6 @@ ${body}  </Table>
           });
           successCount++;
         } catch (err) {
-          failCount++;
           showToast(`${item.name}: ${err.message}`, 'error');
         }
       }
@@ -2069,12 +3196,16 @@ ${body}  </Table>
 
       if (['png','jpg','webp','gif','svg','bmp','ico'].includes(r.outExt)) {
         body.innerHTML = `<img src="${r.url}" alt="${escapeHtml(r.outName)}" class="max-w-full max-h-[65vh] rounded-lg border border-slate-700 bg-slate-950" />`;
-      } else if (['tga','ppm','pgm'].includes(r.outExt)) {
-        body.innerHTML = `<div class="text-center text-xs text-slate-300 space-y-2"><p>ブラウザ標準では .${r.outExt} の直接描画に非対応ですが、バイナリは正常に生成されています。</p><p class="font-mono text-slate-400">サイズ: ${formatBytes(r.outSize)}</p></div>`;
+      } else if (['psd','eps','ai','qoi','pcx','tga','ppm','pgm','pbm','xbm'].includes(r.outExt)) {
+        body.innerHTML = `<div class="text-center text-xs text-slate-300 space-y-2"><p>ブラウザ標準では .${r.outExt} の直接描画に非対応ですが、仕様準拠のデータが正常に生成されています。</p><p class="font-mono text-slate-400">サイズ: ${formatBytes(r.outSize)}</p></div>`;
       } else if (r.outCat === 'video') {
-        body.innerHTML = `<video src="${r.url}" controls class="max-w-full max-h-[65vh] rounded-lg border border-slate-700 bg-black"></video>`;
+        if (['y4m','mjpeg'].includes(r.outExt)) {
+          body.innerHTML = `<div class="text-center text-xs text-slate-300 space-y-2"><p>.${r.outExt} はブラウザ標準プレイヤー非対応の専門動画形式です。保存後、VLC・mpv・FFmpeg等で再生・処理してください。</p><p class="font-mono text-slate-400">サイズ: ${formatBytes(r.outSize)}</p></div>`;
+        } else {
+          body.innerHTML = `<video src="${r.url}" controls class="max-w-full max-h-[65vh] rounded-lg border border-slate-700 bg-black"></video>`;
+        }
       } else if (r.outCat === 'audio') {
-        body.innerHTML = `<div class="w-full max-w-md text-center space-y-3"><audio src="${r.url}" controls class="w-full"></audio><p class="text-xs text-slate-400">一部の非圧縮形式 (.aiff / .au) はOS標準プレイヤーやVLCでの再生を推奨します。</p></div>`;
+        body.innerHTML = `<div class="w-full max-w-md text-center space-y-3"><audio src="${r.url}" controls class="w-full"></audio><p class="text-xs text-slate-400">非標準・レトロ音声形式 (.aiff / .au / .caf / .voc / .svx / .pcm) はVLCやAudacityでの再生・取込を推奨します。</p></div>`;
       } else {
         const text = r.previewText || '(バイナリデータ)';
         body.innerHTML = `<pre class="w-full max-h-[60vh] overflow-auto bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-200 whitespace-pre-wrap">${escapeHtml(text.slice(0, 6000))}</pre>`;
@@ -2086,7 +3217,7 @@ ${body}  </Table>
 
     function openFormatsModal() {
       const body = document.getElementById('formats-modal-body');
-      const groups = ['image', 'video', 'audio', 'data'];
+      const groups = ['image', 'video', 'audio', 'office', 'data'];
       body.innerHTML = groups.map(cat => {
         const items = FORMATS.filter(f => f.cat === cat);
         const rows = items.map(f => `
@@ -2135,7 +3266,6 @@ ${body}  </Table>
       renderOptions();
       updateConvertButton();
 
-      // Mode tabs
       const tabFile = document.getElementById('tab-file-mode');
       const tabText = document.getElementById('tab-text-mode');
       const panelFile = document.getElementById('panel-file-input');
@@ -2154,7 +3284,6 @@ ${body}  </Table>
         panelFile.classList.add('hidden');
       });
 
-      // Drop zone
       const dropZone = document.getElementById('drop-zone');
       const fileInput = document.getElementById('file-input');
       dropZone.addEventListener('click', () => fileInput.click());
@@ -2170,13 +3299,11 @@ ${body}  </Table>
         if (e.dataTransfer.files.length) enqueueFiles(e.dataTransfer.files);
       });
 
-      // Sample buttons
       document.getElementById('btn-sample-img').addEventListener('click', addSampleImage);
       document.getElementById('btn-sample-txt').addEventListener('click', addSampleText);
       document.getElementById('btn-sample-audio').addEventListener('click', addSampleAudio);
       document.getElementById('btn-sample-video').addEventListener('click', addSampleVideo);
 
-      // Direct text input
       document.getElementById('btn-fill-sample-text').addEventListener('click', () => {
         document.getElementById('direct-textarea').value =
           '日付\t項目\t金額\t備考\n2026-12-01\tサーバー費\t3500\t月額\n2026-12-05\tドメイン更新\t1800\t年額\n2026-12-12\t周辺機器\t8900\tケーブル類';
@@ -2190,7 +3317,6 @@ ${body}  </Table>
         showToast(`${name} をキューに追加しました`, 'success');
       });
 
-      // Queue clear & item removal (delegated)
       document.getElementById('btn-clear-queue').addEventListener('click', () => {
         state.queue = [];
         renderQueue();
@@ -2201,29 +3327,25 @@ ${body}  </Table>
         if (btn) removeQueueItem(parseInt(btn.dataset.removeId, 10));
       });
 
-      // Category tabs
       document.getElementById('category-tabs').addEventListener('click', (e) => {
         const btn = e.target.closest('.cat-tab');
         if (!btn) return;
         state.selectedCat = btn.dataset.cat;
         document.querySelectorAll('.cat-tab').forEach(b => {
           b.className = b === btn
-            ? 'cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-sky-600 text-white transition'
-            : 'cat-tab px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+            ? 'cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-600 text-white transition'
+            : 'cat-tab px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
         });
         renderFormatGrid();
       });
 
-      // Format selection (delegated)
       document.getElementById('format-grid').addEventListener('click', (e) => {
         const btn = e.target.closest('.fmt-btn');
         if (btn) selectTargetFormat(btn.dataset.ext);
       });
 
-      // Convert
       document.getElementById('btn-convert').addEventListener('click', runBatchConvert);
 
-      // Results actions (delegated)
       document.getElementById('results-list').addEventListener('click', (e) => {
         const btn = e.target.closest('.btn-preview-result');
         if (btn) openPreviewModal(parseInt(btn.dataset.previewId, 10));
@@ -2246,7 +3368,6 @@ ${body}  </Table>
         renderResults();
       });
 
-      // Modals
       document.getElementById('btn-show-formats').addEventListener('click', openFormatsModal);
       const closeModal = (id) => {
         const m = document.getElementById(id);
