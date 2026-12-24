@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>reCAPTCHA画像メーカー（テンプレート直接対応・16言語）</title>
+  <!-- Google Fonts: 16言語をCanvas上で文字化けなく描画するためのフォント群 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+Thai:wght@400;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #1673e6;
+      --primary-hover: #125ec0;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-sub: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --danger: #dc2626;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Noto Sans', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(22, 115, 230, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* メイン2カラムレイアウト */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+      .preview-column {
+        order: -1;
+        position: static !important;
+      }
+    }
+
+    /* パネルカード */
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel.highlight {
+      border-color: #93c5fd;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 36%);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .badge-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-tag.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* フォーム要素 */
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 115, 230, 0.15);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* ボタン */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(22, 115, 230, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: #334155;
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-soft {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .btn-soft:hover {
+      background: #dbeafe;
+    }
+
+    .btn-danger-soft {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger-soft:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* セグメントコントロール */
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ドロップゾーン */
+    .dropzone {
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      background: var(--surface-sub);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .dropzone-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 4px 0 2px;
+    }
+
+    .dropzone-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* スライダー */
+    .slider-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .slider-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-row span {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    .slider-row .val {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #334155;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* 折りたたみ */
+    details.accordion {
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      padding-top: 10px;
+    }
+
+    details.accordion summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.accordion summary::after {
+      content: '▾';
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: transform 0.15s;
+    }
+
+    details.accordion[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      padding-top: 12px;
+    }
+
+    /* 個別タイルスロットグリッド */
+    .tile-slots {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tile-slot {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-sub);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: border-color 0.15s;
+    }
+
+    .tile-slot:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tile-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tile-slot-clear {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* プレビューカラム */
+    .preview-column {
+      position: sticky;
+      top: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .preview-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .canvas-stage {
+      width: 100%;
+      max-width: 480px;
+      background: repeating-conic-gradient(#e2e8f0 0% 25%, #f8fafc 0% 50%) 50% / 18px 18px;
+      border-radius: 18px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    #preview-canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .export-bar {
+      width: 100%;
+      max-width: 480px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .export-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* トグルスイッチ風チェックボックス */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* カラーピッカー行 */
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="color"] {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 2px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .swatches {
+      display: flex;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* トースト通知 */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      transition: all 0.22s ease;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .sub-box {
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 上部ナビゲーション -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>reCAPTCHA画像メーカー</h1>
+          <p>テンプレート画像そのまま使用対応・全16言語・高解像度PNG出力</p>
+        </div>
+      </div>
+      <button id="btn-apply-demo" type="button" class="btn btn-secondary btn-sm">サンプル画像を適用</button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="main-container">
+    <!-- 左カラム：操作パネル -->
+    <div class="panel-stack">
+
+      <!-- 1. ベーステンプレート画像ローダー（最優先セクション） -->
+      <section class="panel highlight">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="step-badge">1</span>
+            ベーステンプレート画像を使う
+          </h2>
+          <span id="template-status-badge" class="badge-tag">標準レプリカ使用中</span>
+        </div>
+
+        <div id="template-dropzone" class="dropzone">
+          <input id="template-file-input" type="file" accept="image/*" class="hidden" />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1673e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <div class="dropzone-title">お持ちのテンプレート画像をアップロード</div>
+          <p class="dropzone-sub">クリックまたはドラッグ＆ドロップでそのままベース画像に設定</p>
+        </div>
+
+        <div id="template-loaded-controls" class="hidden" style="margin-top: 12px;">
+          <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+            <span id="template-info-text" style="font-size: 12px; color: #334155; font-weight: 600;">読込済み</span>
+            <button id="btn-clear-template" type="button" class="btn btn-danger-soft btn-sm">テンプレートを解除</button>
+          </div>
+
+          <div class="field">
+            <label>テンプレート上のヘッダー文字モード</label>
+            <div class="segmented">
+              <button type="button" data-header-mode="fill-blanks" class="header-mode-btn active">空欄差し込み (日本語)</button>
+              <button type="button" data-header-mode="overwrite" class="header-mode-btn">多言語上書き</button>
+            </div>
+          </div>
+
+          <!-- 空欄差し込みモード用の微調整 -->
+          <div id="blank-adjust-box" class="sub-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:12px; font-weight:700; color:#1e293b;">空欄差し込み位置・サイズ調整</span>
+              <button id="btn-reset-blanks" type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:11px;">リセット</button>
+            </div>
+            <div class="slider-row">
+              <span>見出し X</span>
+              <input id="blank-h-x" type="range" min="10" max="45" step="0.5" value="27" />
+              <span id="blank-h-x-val" class="val">27%</span>
+            </div>
+            <div class="slider-row">
+              <span>見出し Y</span>
+              <input id="blank-h-y" type="range" min="6" max="15" step="0.2" value="10.2" />
+              <span id="blank-h-y-val" class="val">10.2%</span>
+            </div>
+            <div class="slider-row">
+              <span>見出しサイズ</span>
+              <input id="blank-h-size" type="range" min="20" max="60" step="1" value="40" />
+              <span id="blank-h-size-val" class="val">40px</span>
+            </div>
+            <div class="slider-row">
+              <span>説明文 X</span>
+              <input id="blank-s-x" type="range" min="8" max="30" step="0.5" value="20" />
+              <span id="blank-s-x-val" class="val">20%</span>
+            </div>
+            <div class="slider-row">
+              <span>説明文 Y</span>
+              <input id="blank-s-y" type="range" min="11" max="19" step="0.2" value="14.3" />
+              <span id="blank-s-y-val" class="val">14.3%</span>
+            </div>
+            <div class="slider-row">
+              <span>説明サイズ</span>
+              <input id="blank-s-size" type="range" min="14" max="36" step="1" value="22" />
+              <span id="blank-s-size-val" class="val">22px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- テンプレート領域の微調整（折りたたみ） -->
+        <details class="accordion">
+          <summary>テンプレート領域の微調整（グリッド位置）</summary>
+          <div class="accordion-body">
+            <div class="slider-row">
+              <span>グリッド上端</span>
+              <input id="region-top" type="range" min="15" max="35" step="0.2" value="22.0" />
+              <span id="region-top-val" class="val">22.0%</span>
+            </div>
+            <div class="slider-row">
+              <span>グリッド下端</span>
+              <input id="region-bottom" type="range" min="70" max="90" step="0.2" value="83.2" />
+              <span id="region-bottom-val" class="val">83.2%</span>
+            </div>
+            <div class="slider-row">
+              <span>グリッド左端</span>
+              <input id="region-left" type="range" min="2" max="15" step="0.2" value="8.5" />
+              <span id="region-left-val" class="val">8.5%</span>
+            </div>
+            <div class="slider-row">
+              <span>グリッド右端</span>
+              <input id="region-right" type="range" min="85" max="98" step="0.2" value="91.5" />
+              <span id="region-right-val" class="val">91.5%</span>
+            </div>
+            <div style="text-align:right; margin-top:6px;">
+              <button id="btn-reset-regions" type="button" class="btn btn-secondary btn-sm">標準座標に戻す</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 2. 言語・テキスト設定 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="step-badge">2</span>
+            言語・テキスト設定（全16言語）
+          </h2>
+          <span id="rtl-badge" class="badge-tag warn hidden">RTL（右から左）</span>
+        </div>
+
+        <div class="field">
+          <label for="lang-select">表示言語</label>
+          <select id="lang-select" class="select"></select>
+        </div>
+
+        <div class="field">
+          <label for="target-input">お題（選択対象キーワード）</label>
+          <div class="row">
+            <input id="target-input" type="text" class="input" placeholder="例：信号機、猫、横断歩道..." />
+            <button id="btn-sample-target" type="button" class="btn btn-secondary btn-sm">例を入れる</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 10px;">
+          <label class="check-row">
+            <input id="auto-switch-btn" type="checkbox" checked />
+            <span>選択枚数に応じてボタン文字を自動切替（スキップ ⇔ 確認）</span>
+          </label>
+        </div>
+
+        <details class="accordion">
+          <summary>見出し・説明文・ボタン・フッターを手動編集</summary>
+          <div class="accordion-body">
+            <div class="field">
+              <label for="custom-heading">メイン見出し（空欄で自動生成）</label>
+              <input id="custom-heading" type="text" class="input" placeholder="自動テンプレートを使用" />
+            </div>
+            <div class="field">
+              <label for="custom-subtitle">説明文（空欄で自動生成）</label>
+              <textarea id="custom-subtitle" class="textarea" placeholder="自動テンプレートを使用"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="custom-button">ボタン文字（空欄で自動）</label>
+                <input id="custom-button" type="text" class="input" placeholder="自動" />
+              </div>
+              <div class="field">
+                <label for="custom-privacy">フッター文字（空欄で自動）</label>
+                <input id="custom-privacy" type="text" class="input" placeholder="自動" />
+              </div>
+            </div>
+            <div style="text-align:right; margin-top:8px;">
+              <button id="btn-reset-text" type="button" class="btn btn-secondary btn-sm">手動編集をリセット</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3. グリッド・タイル画像設定 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="step-badge">3</span>
+            グリッドと画像の設定
+          </h2>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="field" style="margin-bottom:0;">
+            <label>グリッド分割</label>
+            <div class="segmented">
+              <button type="button" data-grid="3" class="grid-size-btn active">3 × 3</button>
+              <button type="button" data-grid="4" class="grid-size-btn">4 × 4</button>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>画像モード</label>
+            <div class="segmented">
+              <button type="button" data-img-mode="single" class="img-mode-btn active">1枚分割</button>
+              <button type="button" data-img-mode="individual" class="img-mode-btn">個別タイル</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1枚分割モード -->
+        <div id="single-mode-panel">
+          <div id="single-dropzone" class="dropzone">
+            <input id="single-file-input" type="file" accept="image/*" class="hidden" />
+            <div class="dropzone-title">グリッドに配置する画像を選択</div>
+            <p class="dropzone-sub">1枚の画像をグリッド全体に分割して配置します</p>
+          </div>
+
+          <div class="sub-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-size:12px; font-weight:700; color:#334155;">ズーム・位置調整</span>
+              <button id="btn-reset-transform" type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:11px;">リセット</button>
+            </div>
+            <div class="slider-row">
+              <span>拡大</span>
+              <input id="zoom-slider" type="range" min="100" max="260" value="100" />
+              <span id="zoom-val" class="val">100%</span>
+            </div>
+            <div class="slider-row">
+              <span>横位置</span>
+              <input id="pan-x-slider" type="range" min="-50" max="50" value="0" />
+              <span id="pan-x-val" class="val">0%</span>
+            </div>
+            <div class="slider-row">
+              <span>縦位置</span>
+              <input id="pan-y-slider" type="range" min="-50" max="50" value="0" />
+              <span id="pan-y-val" class="val">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 個別タイルモード -->
+        <div id="individual-mode-panel" class="hidden">
+          <div class="row">
+            <label class="btn btn-soft btn-sm" style="flex:1; cursor:pointer;">
+              複数画像を一括アップロード
+              <input id="bulk-file-input" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+            <button id="btn-clear-all-tiles" type="button" class="btn btn-danger-soft btn-sm">全クリア</button>
+          </div>
+          <p style="font-size:11px; color:var(--text-muted); margin:8px 0 4px;">
+            下の各スロットをクリックすると、そのタイルに個別の画像を設定できます。
+          </p>
+          <div id="tile-slots" class="tile-slots"></div>
+          <input id="single-slot-file-input" type="file" accept="image/*" class="hidden" />
+        </div>
+      </section>
+
+      <!-- 4. カラー設定 -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span class="step-badge">4</span>
+            ヘッダー・ボタン色設定
+          </h2>
+        </div>
+        <div class="color-row">
+          <div class="color-input-wrap">
+            <input id="theme-color" type="color" value="#1673e6" />
+            <span id="theme-color-hex" style="font-family:monospace; font-size:12px; color:#475569;">#1673E6</span>
+          </div>
+          <div class="swatches">
+            <button type="button" class="swatch" data-color="#1673e6" style="background:#1673e6;" title="標準ブルー"></button>
+            <button type="button" class="swatch" data-color="#0f9d58" style="background:#0f9d58;" title="グリーン"></button>
+            <button type="button" class="swatch" data-color="#d93025" style="background:#d93025;" title="レッド"></button>
+            <button type="button" class="swatch" data-color="#7c3aed" style="background:#7c3aed;" title="パープル"></button>
+            <button type="button" class="swatch" data-color="#1e293b" style="background:#1e293b;" title="ダーク"></button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 右カラム：ライブCanvasプレビュー＆書き出し -->
+    <section class="preview-column">
+      <div class="preview-toolbar">
+        <span class="preview-status">
+          <span class="status-dot"></span>
+          ライブプレビュー（タイルをクリックで選択）
+        </span>
+        <button id="btn-clear-selection" type="button" class="btn btn-secondary btn-sm">選択を全解除</button>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="preview-canvas" width="900" height="1200"></canvas>
+      </div>
+
+      <div class="export-bar">
+        <button id="btn-download-png" type="button" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          PNGをダウンロード
+        </button>
+        <button id="btn-copy-png" type="button" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          画像をクリップボードにコピー
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- トースト通知 -->
+  <div id="toast">完了しました</div>
+
+  <script>
+    /**
+     * 全16言語のreCAPTCHA風テキストテンプレート定義
+     */
+    const LANGUAGES = [
+      {
+        code: 'ja',
+        name: '日本語 (Japanese)',
+        rtl: false,
+        samples: ['信号機', '横断歩道', 'バス', '猫', '自転車'],
+        heading: (t) => `${t || '　'} を選択してください`,
+        subtitle: (t) => `${t || '　'} が写っているタイルをすべて選択してください。一致する画像がない場合は、[スキップ] をクリックしてください。`,
+        verify: '確認',
+        skip: 'スキップ',
+        privacy: 'プライバシー - 利用規約'
+      },
+      {
+        code: 'en',
+        name: '英語 (English)',
+        rtl: false,
+        samples: ['traffic lights', 'crosswalks', 'buses', 'bicycles', 'cats'],
+        heading: (t) => `Select all images with ${t || '...'}`,
+        subtitle: (t) => `Select all squares with ${t || '...'}. If there are none, click skip.`,
+        verify: 'VERIFY',
+        skip: 'SKIP',
+        privacy: 'Privacy - Terms'
+      },
+      {
+        code: 'ru',
+        name: 'ロシア語 (Русский)',
+        rtl: false,
+        samples: ['светофоры', 'пешеходные переходы', 'автобусы', 'велосипеды', 'кошки'],
+        heading: (t) => `Выберите все изображения, где есть ${t || '...'}`,
+        subtitle: (t) => `Выберите все квадраты, на которых изображены ${t || '...'}. Если их нет, нажмите «Пропустить».`,
+        verify: 'ПОДТВЕРДИТЬ',
+        skip: 'ПРОПУСТИТЬ',
+        privacy: 'Конфиденциальность - Условия'
+      },
+      {
+        code: 'zh-CN',
+        name: '中国語・簡体字 (简体中文)',
+        rtl: false,
+        samples: ['红绿灯', '斑马线', '公交车', '自行车', '猫'],
+        heading: (t) => `请选择包含${t || '…'}的所有图片`,
+        subtitle: (t) => `请选择所有包含${t || '…'}的图块。如果没有符合条件的图片，请点击“跳过”。`,
+        verify: '验证',
+        skip: '跳过',
+        privacy: '隐私权 - 条款'
+      },
+      {
+        code: 'zh-TW',
+        name: '中国語・繁体字 (繁體中文)',
+        rtl: false,
+        samples: ['紅綠燈', '斑馬線', '公車', '腳踏車', '貓'],
+        heading: (t) => `請選取所有包含「${t || '…'}」的圖片`,
+        subtitle: (t) => `請選取所有包含「${t || '…'}」的方塊。如果沒有符合的圖片，請按一下「略過」。`,
+        verify: '驗證',
+        skip: '略過',
+        privacy: '隱私權 - 條款'
+      },
+      {
+        code: 'hi',
+        name: 'ヒンディー語 (हिन्दी)',
+        rtl: false,
+        samples: ['ट्रैफ़िक लाइट', 'ज़ेबरा क्रॉसिंग', 'बसें', 'साइकिल', 'बिल्लियाँ'],
+        heading: (t) => `${t || '...'} वाली सभी छवियाँ चुनें`,
+        subtitle: (t) => `${t || '...'} वाले सभी वर्ग चुनें। यदि कोई नहीं है, तो छोड़ें पर क्लिक करें।`,
+        verify: 'सत्यापित करें',
+        skip: 'छोड़ें',
+        privacy: 'गोपनीयता - शर्तें'
+      },
+      {
+        code: 'th',
+        name: 'タイ語 (ไทย)',
+        rtl: false,
+        samples: ['สัญญาณไฟจราจร', 'ทางม้าลาย', 'รถประจำทาง', 'จักรยาน', 'แมว'],
+        heading: (t) => `เลือกรูปภาพทั้งหมดที่มี ${t || '...'}`,
+        subtitle: (t) => `เลือกสี่เหลี่ยมทั้งหมดที่มี ${t || '...'} หากไม่มี ให้คลิกข้าม`,
+        verify: 'ยืนยัน',
+        skip: 'ข้าม',
+        privacy: 'ความเป็นส่วนตัว - ข้อกำหนด'
+      },
+      {
+        code: 'vi',
+        name: 'ベトナム語 (Tiếng Việt)',
+        rtl: false,
+        samples: ['đèn giao thông', 'vạch qua đường', 'xe buýt', 'xe đạp', 'mèo'],
+        heading: (t) => `Chọn tất cả hình ảnh có ${t || '...'}`,
+        subtitle: (t) => `Chọn tất cả các ô có ${t || '...'}. Nếu không có hình nào, hãy nhấp vào bỏ qua.`,
+        verify: 'XÁC MINH',
+        skip: 'BỎ QUA',
+        privacy: 'Bảo mật - Điều khoản'
+      },
+      {
+        code: 'ko',
+        name: '韓国語 (한국어)',
+        rtl: false,
+        samples: ['신호등', '횡단보도', '버스', '자전거', '고양이'],
+        heading: (t) => `${t || '...'}이(가) 있는 이미지를 모두 선택하세요`,
+        subtitle: (t) => `${t || '...'}이(가) 포함된 타일을 모두 선택하세요. 일치하는 이미지가 없으면 [건너뛰기]를 클릭하세요.`,
+        verify: '확인',
+        skip: '건너뛰기',
+        privacy: '개인정보 보호 - 약관'
+      },
+      {
+        code: 'es',
+        name: 'スペイン語 (Español)',
+        rtl: false,
+        samples: ['semáforos', 'pasos de peatones', 'autobuses', 'bicicletas', 'gatos'],
+        heading: (t) => `Selecciona todas las imágenes con ${t || '...'}`,
+        subtitle: (t) => `Selecciona todos los cuadros con ${t || '...'}. Si no hay ninguno, haz clic en omitir.`,
+        verify: 'VERIFICAR',
+        skip: 'OMITIR',
+        privacy: 'Privacidad - Condiciones'
+      },
+      {
+        code: 'fr',
+        name: 'フランス語 (Français)',
+        rtl: false,
+        samples: ['des feux de circulation', 'des passages piétons', 'des bus', 'des vélos', 'des chats'],
+        heading: (t) => `Sélectionnez toutes les images montrant ${t || '...'}`,
+        subtitle: (t) => `Sélectionnez tous les carrés contenant ${t || '...'}. S'il n'y en a aucun, cliquez sur Ignorer.`,
+        verify: 'VALIDER',
+        skip: 'IGNORER',
+        privacy: 'Confidentialité - Conditions'
+      },
+      {
+        code: 'de',
+        name: 'ドイツ語 (Deutsch)',
+        rtl: false,
+        samples: ['Ampeln', 'Fußgängerüberwegen', 'Bussen', 'Fahrrädern', 'Katzen'],
+        heading: (t) => `Wählen Sie alle Bilder mit ${t || '...'} aus`,
+        subtitle: (t) => `Wählen Sie alle Quadrate mit ${t || '...'} aus. Falls keine vorhanden sind, klicken Sie auf Überspringen.`,
+        verify: 'BESTÄTIGEN',
+        skip: 'ÜBERSPRINGEN',
+        privacy: 'Datenschutzerklärung - Nutzungsbedingungen'
+      },
+      {
+        code: 'pt',
+        name: 'ポルトガル語 (Português)',
+        rtl: false,
+        samples: ['semáforos', 'faixas de pedestres', 'ônibus', 'bicicletas', 'gatos'],
+        heading: (t) => `Selecione todas as imagens com ${t || '...'}`,
+        subtitle: (t) => `Selecione todos os quadrados com ${t || '...'}. Se não houver nenhum, clique em pular.`,
+        verify: 'VERIFICAR',
+        skip: 'PULAR',
+        privacy: 'Privacidade - Termos'
+      },
+      {
+        code: 'it',
+        name: 'イタリア語 (Italiano)',
+        rtl: false,
+        samples: ['semafori', 'strisce pedonali', 'autobus', 'biciclette', 'gatti'],
+        heading: (t) => `Seleziona tutte le immagini con ${t || '...'}`,
+        subtitle: (t) => `Seleziona tutti i riquadri con ${t || '...'}. Se non ce ne sono, fai clic su Salta.`,
+        verify: 'VERIFICA',
+        skip: 'SALTA',
+        privacy: 'Privacy - Termini'
+      },
+      {
+        code: 'id',
+        name: 'インドネシア語 (Bahasa Indonesia)',
+        rtl: false,
+        samples: ['lampu lalu lintas', 'zebra cross', 'bus', 'sepeda', 'kucing'],
+        heading: (t) => `Pilih semua gambar yang memuat ${t || '...'}`,
+        subtitle: (t) => `Pilih semua kotak yang memuat ${t || '...'}. Jika tidak ada, klik lewati.`,
+        verify: 'VERIFIKASI',
+        skip: 'LEWATI',
+        privacy: 'Privasi - Persyaratan'
+      },
+      {
+        code: 'ar',
+        name: 'アラビア語 (العربية)',
+        rtl: true,
+        samples: ['إشارات مرور', 'ممرات مشاة', 'حافلات', 'دراجات', 'قطط'],
+        heading: (t) => `اختر جميع الصور التي تحتوي على ${t || '...'}`,
+        subtitle: (t) => `اختر جميع المربعات التي تحتوي على ${t || '...'}. إذا لم يكن هناك أي منها، انقر فوق تخطي.`,
+        verify: 'تحقق',
+        skip: 'تخطي',
+        privacy: 'الخصوصية - البنود'
+      }
+    ];
+
+    const FONT_STACK = "'Noto Sans', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans TC', 'Noto Sans KR', 'Noto Sans Devanagari', 'Noto Sans Thai', 'Noto Sans Arabic', sans-serif";
+
+    /**
+     * アプリケーション状態
+     */
+    const state = {
+      // ベーステンプレート画像
+      templateImage: null,
+      templateHeaderMode: 'fill-blanks', // 'fill-blanks' | 'overwrite'
+      // テンプレート座標（キャンバス幅・高さに対する割合 0〜1）
+      regions: {
+        header: { top: 0.042, bottom: 0.213, left: 0.085, right: 0.915 },
+        grid: { top: 0.220, bottom: 0.832, left: 0.085, right: 0.915 },
+        button: { top: 0.856, bottom: 0.915, left: 0.725, right: 0.911 },
+        privacy: { top: 0.941, bottom: 0.964, left: 0.65, right: 0.915 }
+      },
+      // 空欄差し込みモードの座標・サイズ（900x1200基準）
+      blanks: {
+        hx: 27.0, // % (右揃え終点)
+        hy: 10.2, // %
+        hSize: 40,
+        sx: 20.0, // % (右揃え終点)
+        sy: 14.3, // %
+        sSize: 22
+      },
+      // 言語・テキスト
+      langCode: 'ja',
+      target: '信号機',
+      autoSwitchBtn: true,
+      customHeading: '',
+      customSubtitle: '',
+      customButton: '',
+      customPrivacy: '',
+      // デザイン
+      themeColor: '#1673e6',
+      // グリッド・画像
+      gridSize: 3, // 3 or 4
+      imageMode: 'single', // 'single' | 'individual'
+      singleImage: null,
+      zoom: 100,
+      panX: 0,
+      panY: 0,
+      tileImages: Array(16).fill(null),
+      activeSlotIndex: 0,
+      selectedTiles: new Set()
+    };
+
+    const canvas = document.getElementById('preview-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const el = {
+      templateDropzone: document.getElementById('template-dropzone'),
+      templateFileInput: document.getElementById('template-file-input'),
+      templateStatusBadge: document.getElementById('template-status-badge'),
+      templateLoadedControls: document.getElementById('template-loaded-controls'),
+      templateInfoText: document.getElementById('template-info-text'),
+      blankAdjustBox: document.getElementById('blank-adjust-box'),
+      langSelect: document.getElementById('lang-select'),
+      targetInput: document.getElementById('target-input'),
+      rtlBadge: document.getElementById('rtl-badge'),
+      autoSwitchBtn: document.getElementById('auto-switch-btn'),
+      customHeading: document.getElementById('custom-heading'),
+      customSubtitle: document.getElementById('custom-subtitle'),
+      customButton: document.getElementById('custom-button'),
+      customPrivacy: document.getElementById('custom-privacy'),
+      themeColor: document.getElementById('theme-color'),
+      themeColorHex: document.getElementById('theme-color-hex'),
+      singleModePanel: document.getElementById('single-mode-panel'),
+      individualModePanel: document.getElementById('individual-mode-panel'),
+      singleDropzone: document.getElementById('single-dropzone'),
+      singleFileInput: document.getElementById('single-file-input'),
+      bulkFileInput: document.getElementById('bulk-file-input'),
+      singleSlotFileInput: document.getElementById('single-slot-file-input'),
+      tileSlots: document.getElementById('tile-slots'),
+      toast: document.getElementById('toast')
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+    }
+
+    function getCurrentLang() {
+      return LANGUAGES.find(l => l.code === state.langCode) || LANGUAGES[0];
+    }
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * アップロードされたテンプレート画像から青いヘッダー色を自動サンプリング
+     */
+    function sampleHeaderColor(img) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 200;
+        c.height = Math.round(200 * (img.naturalHeight / img.naturalWidth));
+        const cctx = c.getContext('2d');
+        cctx.drawImage(img, 0, 0, c.width, c.height);
+        // ヘッダー左上内側（文字のない青い領域）をサンプリング
+        const sx = Math.floor(c.width * 0.12);
+        const sy = Math.floor(c.height * 0.06);
+        const d = cctx.getImageData(sx, sy, 1, 1).data;
+        if (d[3] > 200) {
+          const hex = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+          return hex;
+        }
+      } catch (e) {
+        console.warn('Color sampling skipped:', e);
+      }
+      return '#1673e6';
+    }
+
+    /**
+     * サンプル用の街並み＆信号機イラスト画像をCanvasで生成
+     */
+    function createDemoSceneImage() {
+      const c = document.createElement('canvas');
+      c.width = 900;
+      c.height = 900;
+      const g = c.getContext('2d');
+
+      const sky = g.createLinearGradient(0, 0, 0, 560);
+      sky.addColorStop(0, '#38bdf8');
+      sky.addColorStop(1, '#e0f2fe');
+      g.fillStyle = sky;
+      g.fillRect(0, 0, 900, 900);
+
+      // ビル
+      const buildings = [
+        { x: 20, w: 140, h: 320, col: '#94a3b8' },
+        { x: 175, w: 120, h: 250, col: '#cbd5e1' },
+        { x: 580, w: 145, h: 350, col: '#94a3b8' },
+        { x: 740, w: 145, h: 280, col: '#cbd5e1' }
+      ];
+      buildings.forEach(b => {
+        g.fillStyle = b.col;
+        g.fillRect(b.x, 560 - b.h, b.w, b.h);
+        g.fillStyle = 'rgba(255,255,255,0.45)';
+        for (let wy = 560 - b.h + 24; wy < 540; wy += 36) {
+          for (let wx = b.x + 16; wx < b.x + b.w - 20; wx += 28) {
+            g.fillRect(wx, wy, 16, 20);
+          }
+        }
+      });
+
+      // 道路・横断歩道
+      g.fillStyle = '#475569';
+      g.fillRect(0, 560, 900, 340);
+      g.fillStyle = '#f8fafc';
+      for (let i = 0; i < 6; i++) {
+        g.fillRect(60 + i * 140, 740, 86, 120);
+      }
+
+      // 信号機
+      g.fillStyle = '#334155';
+      g.fillRect(425, 190, 26, 420);
+      g.fillRect(280, 220, 170, 22);
+      g.fillStyle = '#1e293b';
+      g.beginPath();
+      g.roundRect(350, 140, 130, 300, 22);
+      g.fill();
+
+      [
+        { y: 205, col: '#ef4444', glow: 'rgba(239,68,68,0.4)' },
+        { y: 290, col: '#f59e0b', glow: 'rgba(245,158,11,0.28)' },
+        { y: 375, col: '#22c55e', glow: 'rgba(34,197,94,0.28)' }
+      ].forEach(l => {
+        g.fillStyle = l.glow;
+        g.beginPath();
+        g.arc(415, l.y, 40, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = l.col;
+        g.beginPath();
+        g.arc(415, l.y, 28, 0, Math.PI * 2);
+        g.fill();
+      });
+
+      const img = new Image();
+      img.src = c.toDataURL('image/png');
+      return img;
+    }
+
+    /**
+     * テキスト折り返しヘルパー
+     */
+    function wrapTextLines(context, text, maxWidth) {
+      const lines = [];
+      const paragraphs = String(text || '').split('\n');
+      for (const para of paragraphs) {
+        let current = '';
+        for (const ch of para) {
+          const test = current + ch;
+          if (context.measureText(test).width > maxWidth && current.length > 0) {
+            lines.push(current);
+            current = ch;
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current);
+      }
+      return lines.length ? lines : [''];
+    }
+
+    /**
+     * 画像を指定矩形にカバーフィット描画
+     */
+    function drawImageCover(context, img, dx, dy, dw, dh) {
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      if (!iw || !ih) return;
+      const r = Math.max(dw / iw, dh / ih);
+      const sw = dw / r;
+      const sh = dh / r;
+      const sx = (iw - sw) / 2;
+      const sy = (ih - sh) / 2;
+      context.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+
+    /**
+     * 標準レプリカテンプレートの描画（アップロード前の初期状態：900x1200）
+     */
+    function drawBuiltInTemplate(W, H) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // 外側白カード＋ソフトシャドウ
+      const cardX = W * 0.071;
+      const cardY = H * 0.031;
+      const cardW = W * 0.858;
+      const cardH = H * 0.937;
+      const cardR = W * 0.028;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.16)';
+      ctx.shadowBlur = W * 0.024;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = W * 0.008;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, cardR);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = Math.max(1.5, W * 0.002);
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, cardR);
+      ctx.stroke();
+
+      // 上部青ヘッダー
+      const hr = state.regions.header;
+      const hx = W * hr.left;
+      const hy = H * hr.top;
+      const hw = W * (hr.right - hr.left);
+      const hh = H * (hr.bottom - hr.top);
+
+      ctx.fillStyle = state.themeColor;
+      ctx.beginPath();
+      ctx.roundRect(hx, hy, hw, hh, [W * 0.02, W * 0.02, 0, 0]);
+      ctx.fill();
+
+      // グリッド下部の区切り線
+      const divY = H * 0.843;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = Math.max(1, W * 0.0015);
+      ctx.beginPath();
+      ctx.moveTo(cardX, divY);
+      ctx.lineTo(cardX + cardW, divY);
+      ctx.stroke();
+
+      // フッター左：3アイコン（リロード・ヘッドホン・インフォ）
+      const iconY = H * 0.886;
+      const iconR = W * 0.019;
+      ctx.strokeStyle = '#666666';
+      ctx.fillStyle = '#666666';
+      ctx.lineWidth = W * 0.005;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // 1. リロード
+      const rx = W * 0.128;
+      ctx.beginPath();
+      ctx.arc(rx, iconY, iconR, 0.25 * Math.PI, 1.85 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(rx + iconR * 0.95, iconY - iconR * 0.95);
+      ctx.lineTo(rx + iconR * 0.95, iconY - iconR * 0.25);
+      ctx.lineTo(rx + iconR * 0.25, iconY - iconR * 0.25);
+      ctx.stroke();
+
+      // 2. ヘッドホン
+      const hpx = W * 0.212;
+      ctx.beginPath();
+      ctx.arc(hpx, iconY, iconR * 0.95, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillRect(hpx - iconR * 1.1, iconY - 1, iconR * 0.55, iconR * 0.95);
+      ctx.fillRect(hpx + iconR * 0.55, iconY - 1, iconR * 0.55, iconR * 0.95);
+
+      // 3. インフォ
+      const ix = W * 0.296;
+      ctx.beginPath();
+      ctx.arc(ix, iconY, iconR * 1.05, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(ix, iconY - iconR * 0.15);
+      ctx.lineTo(ix, iconY + iconR * 0.52);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(ix, iconY - iconR * 0.5, iconR * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // フッター右：青ボタン
+      const br = state.regions.button;
+      const bx = W * br.left;
+      const by = H * br.top;
+      const bw = W * (br.right - br.left);
+      const bh = H * (br.bottom - br.top);
+
+      ctx.fillStyle = state.themeColor;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, W * 0.012);
+      ctx.fill();
+
+      // reCAPTCHAロゴ＋マーク
+      const logoY = H * 0.933;
+      const logoRightX = W * 0.907;
+      ctx.fillStyle = '#555555';
+      ctx.font = `500 ${Math.round(W * 0.02)}px ${FONT_STACK}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('reCAPTCHA', logoRightX, logoY);
+
+      const markX = logoRightX - ctx.measureText('reCAPTCHA').width - W * 0.022;
+      const markR = W * 0.012;
+      ctx.lineWidth = W * 0.0045;
+      ctx.strokeStyle = '#1673e6';
+      ctx.beginPath();
+      ctx.arc(markX, logoY, markR, -Math.PI * 0.75, Math.PI * 0.1);
+      ctx.stroke();
+      ctx.strokeStyle = '#9aa0a6';
+      ctx.beginPath();
+      ctx.arc(markX, logoY, markR, Math.PI * 0.25, Math.PI * 1.1);
+      ctx.stroke();
+    }
+
+    /**
+     * メインCanvas描画関数
+     */
+    function renderCanvas() {
+      // キャンバス解像度を決定（テンプレート画像がある場合はその比率・解像度に合わせる）
+      let W = 900;
+      let H = 1200;
+      if (state.templateImage) {
+        const iw = state.templateImage.naturalWidth;
+        const ih = state.templateImage.naturalHeight;
+        // 高解像度を維持しつつ最大1600px程度に収める
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(iw, ih));
+        W = Math.round(iw * scale);
+        H = Math.round(ih * scale);
+      }
+
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. ベースレイヤー描画
+      if (state.templateImage) {
+        ctx.drawImage(state.templateImage, 0, 0, W, H);
+      } else {
+        drawBuiltInTemplate(W, H);
+      }
+
+      const lang = getCurrentLang();
+      const target = state.target.trim();
+      const headingText = state.customHeading.trim() || lang.heading(target);
+      const subtitleText = state.customSubtitle.trim() || lang.subtitle(target);
+      const autoBtnText = state.autoSwitchBtn
+        ? (state.selectedTiles.size > 0 ? lang.verify : lang.skip)
+        : lang.verify;
+      const btnText = state.customButton.trim() || autoBtnText;
+      const privacyText = state.customPrivacy.trim() || lang.privacy;
+
+      // 2. ヘッダー＆フッターテキスト描画
+      const useFillBlanks = Boolean(state.templateImage && state.templateHeaderMode === 'fill-blanks');
+
+      if (useFillBlanks) {
+        // 空欄差し込みモード：元テンプレートの日本語テキストを残し、2箇所の空欄にお題だけを描画
+        const scaleFactor = W / 900;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        // 見出しの空欄
+        ctx.font = `700 ${Math.round(state.blanks.hSize * scaleFactor)}px ${FONT_STACK}`;
+        ctx.fillText(target, W * (state.blanks.hx / 100), H * (state.blanks.hy / 100));
+
+        // 説明文の空欄
+        ctx.font = `400 ${Math.round(state.blanks.sSize * scaleFactor)}px ${FONT_STACK}`;
+        ctx.fillText(target, W * (state.blanks.sx / 100), H * (state.blanks.sy / 100));
+      } else {
+        // 多言語上書きモード（または標準レプリカ）
+        const hr = state.regions.header;
+        const hx = W * hr.left;
+        const hy = H * hr.top;
+        const hw = W * (hr.right - hr.left);
+        const hh = H * (hr.bottom - hr.top);
+
+        // テンプレート画像がある場合は青ヘッダー内側をマスク
+        if (state.templateImage) {
+          ctx.fillStyle = state.themeColor;
+          ctx.beginPath();
+          ctx.roundRect(hx + W * 0.008, hy + H * 0.008, hw - W * 0.016, hh - H * 0.014, [W * 0.014, W * 0.014, 0, 0]);
+          ctx.fill();
+        }
+
+        // ヘッダー内テキスト
+        const padX = hw * 0.06;
+        const textMaxW = hw - padX * 2;
+        const headingFontSize = Math.round(W * 0.044);
+        const subFontSize = Math.round(W * 0.025);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textBaseline = 'top';
+        ctx.textAlign = lang.rtl ? 'right' : 'left';
+        if (ctx.direction !== undefined) ctx.direction = lang.rtl ? 'rtl' : 'ltr';
+
+        const tx = lang.rtl ? (hx + hw - padX) : (hx + padX);
+
+        ctx.font = `700 ${headingFontSize}px ${FONT_STACK}`;
+        const hLines = wrapTextLines(ctx, headingText, textMaxW);
+        const hLineHeight = headingFontSize * 1.25;
+
+        ctx.font = `400 ${subFontSize}px ${FONT_STACK}`;
+        const sLines = wrapTextLines(ctx, subtitleText, textMaxW);
+        const sLineHeight = subFontSize * 1.38;
+
+        const totalTextH = hLines.length * hLineHeight + H * 0.01 + sLines.length * sLineHeight;
+        let curY = hy + Math.max(H * 0.018, (hh - totalTextH) / 2);
+
+        ctx.font = `700 ${headingFontSize}px ${FONT_STACK}`;
+        hLines.forEach(line => {
+          ctx.fillText(line, tx, curY);
+          curY += hLineHeight;
+        });
+
+        curY += H * 0.01;
+        ctx.font = `400 ${subFontSize}px ${FONT_STACK}`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        sLines.forEach(line => {
+          ctx.fillText(line, tx, curY);
+          curY += sLineHeight;
+        });
+
+        if (ctx.direction !== undefined) ctx.direction = 'ltr';
+
+        // 右下ボタンのマスク＆描画
+        const br = state.regions.button;
+        const bx = W * br.left;
+        const by = H * br.top;
+        const bw = W * (br.right - br.left);
+        const bh = H * (br.bottom - br.top);
+
+        if (state.templateImage) {
+          ctx.fillStyle = state.themeColor;
+          ctx.beginPath();
+          ctx.roundRect(bx + 2, by + 2, bw - 4, bh - 4, W * 0.01);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        let btnFontSize = Math.round(W * 0.028);
+        ctx.font = `700 ${btnFontSize}px ${FONT_STACK}`;
+        while (ctx.measureText(btnText).width > bw * 0.88 && btnFontSize > 11) {
+          btnFontSize -= 1;
+          ctx.font = `700 ${btnFontSize}px ${FONT_STACK}`;
+        }
+        ctx.fillText(btnText, bx + bw / 2, by + bh / 2 + 1);
+
+        // プライバシー - 利用規約テキストのマスク＆描画
+        const pr = state.regions.privacy;
+        const px = W * pr.left;
+        const py = H * pr.top;
+        const pw = W * (pr.right - pr.left);
+        const ph = H * (pr.bottom - pr.top);
+
+        if (state.templateImage) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(px, py, pw, ph);
+        }
+
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.font = `400 ${Math.round(W * 0.0165)}px ${FONT_STACK}`;
+        ctx.fillText(privacyText, W * 0.907, py + ph * 0.55);
+      }
+
+      // 3. 中央グリッド描画
+      const gr = state.regions.grid;
+      const gx = W * gr.left;
+      const gy = H * gr.top;
+      const gw = W * (gr.right - gr.left);
+      const gh = H * (gr.bottom - gr.top);
+      const n = state.gridSize;
+      const gap = Math.max(3, Math.round(W * 0.005));
+      const tileW = (gw - gap * (n - 1)) / n;
+      const tileH = (gh - gap * (n - 1)) / n;
+
+      // 1枚分割モード用の一時キャンバス
+      let splitCanvas = null;
+      if (state.imageMode === 'single' && state.singleImage) {
+        splitCanvas = document.createElement('canvas');
+        splitCanvas.width = Math.round(gw);
+        splitCanvas.height = Math.round(gh);
+        const sctx = splitCanvas.getContext('2d');
+        const img = state.singleImage;
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const zoomScale = state.zoom / 100;
+        const baseScale = Math.max(splitCanvas.width / iw, splitCanvas.height / ih) * zoomScale;
+        const dw = iw * baseScale;
+        const dh = ih * baseScale;
+        const ox = (splitCanvas.width - dw) / 2 + (state.panX / 100) * splitCanvas.width;
+        const oy = (splitCanvas.height - dh) / 2 + (state.panY / 100) * splitCanvas.height;
+        sctx.drawImage(img, ox, oy, dw, dh);
+      }
+
+      // グリッド背景を白でクリア（画像があるか、4x4のとき）
+      const hasAnyImage = (state.imageMode === 'single' && state.singleImage) ||
+        (state.imageMode === 'individual' && state.tileImages.slice(0, n * n).some(Boolean));
+
+      if (hasAnyImage || !state.templateImage || n === 4) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(gx, gy, gw, gh);
+      }
+
+      for (let i = 0; i < n * n; i++) {
+        const row = Math.floor(i / n);
+        const col = i % n;
+        const tx = gx + col * (tileW + gap);
+        const ty = gy + row * (tileH + gap);
+        const isSelected = state.selectedTiles.has(i);
+
+        // 未設定タイルの枠線（画像がない場合）
+        const tileImg = state.imageMode === 'single' ? splitCanvas : state.tileImages[i];
+        if (!tileImg) {
+          if (!state.templateImage || n === 4) {
+            ctx.fillStyle = '#fcfcfd';
+            ctx.fillRect(tx, ty, tileW, tileH);
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(tx + 0.5, ty + 0.5, tileW - 1, tileH - 1);
+          }
+        } else {
+          // 選択時は少し縮小して白余白を作る
+          const pad = isSelected ? Math.min(tileW, tileH) * 0.085 : 0;
+          const dx = tx + pad;
+          const dy = ty + pad;
+          const dw = tileW - pad * 2;
+          const dh = tileH - pad * 2;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(dx, dy, dw, dh);
+          ctx.clip();
+
+          if (state.imageMode === 'single') {
+            const sx = col * (tileW + gap);
+            const sy = row * (tileH + gap);
+            ctx.drawImage(splitCanvas, sx, sy, tileW, tileH, dx, dy, dw, dh);
+          } else {
+            drawImageCover(ctx, tileImg, dx, dy, dw, dh);
+          }
+          ctx.restore();
+        }
+
+        // 選択チェックマークバッジ（左上）
+        if (isSelected) {
+          const badgeR = Math.min(tileW, tileH) * 0.125;
+          const bx = tx + badgeR * 1.25;
+          const by = ty + badgeR * 1.25;
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.22)';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = state.themeColor;
+          ctx.beginPath();
+          ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(2.5, badgeR * 0.22);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(bx - badgeR * 0.42, by);
+          ctx.lineTo(bx - badgeR * 0.1, by + badgeR * 0.34);
+          ctx.lineTo(bx + badgeR * 0.44, by - badgeR * 0.32);
+          ctx.stroke();
+        }
+      }
+    }
+
+    /**
+     * 個別タイルスロットUIの描画
+     */
+    function renderTileSlots() {
+      const n = state.gridSize;
+      el.tileSlots.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+      el.tileSlots.innerHTML = '';
+
+      for (let i = 0; i < n * n; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'tile-slot';
+        const img = state.tileImages[i];
+        if (img && img.src) {
+          const imgEl = document.createElement('img');
+          imgEl.src = img.src;
+          slot.appendChild(imgEl);
+
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'tile-slot-clear';
+          clearBtn.textContent = '×';
+          clearBtn.title = 'このタイルをクリア';
+          clearBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.tileImages[i] = null;
+            renderTileSlots();
+            renderCanvas();
+          });
+          slot.appendChild(clearBtn);
+        } else {
+          slot.textContent = `${i + 1}`;
+        }
+
+        slot.addEventListener('click', () => {
+          state.activeSlotIndex = i;
+          el.singleSlotFileInput.value = '';
+          el.singleSlotFileInput.click();
+        });
+        el.tileSlots.appendChild(slot);
+      }
+    }
+
+    /**
+     * 言語セレクト初期化
+     */
+    function initLanguageSelect() {
+      el.langSelect.innerHTML = '';
+      LANGUAGES.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l.code;
+        opt.textContent = l.name;
+        el.langSelect.appendChild(opt);
+      });
+      el.langSelect.value = state.langCode;
+    }
+
+    /**
+     * テンプレート読込処理
+     */
+    async function handleTemplateFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      try {
+        const img = await loadImageFromFile(file);
+        state.templateImage = img;
+        // ヘッダー色を自動サンプリング
+        const sampled = sampleHeaderColor(img);
+        state.themeColor = sampled;
+        el.themeColor.value = sampled;
+        el.themeColorHex.textContent = sampled.toUpperCase();
+
+        el.templateStatusBadge.textContent = 'テンプレート適用中';
+        el.templateInfoText.textContent = `${file.name} (${img.naturalWidth}×${img.naturalHeight})`;
+        el.templateLoadedControls.classList.remove('hidden');
+
+        renderCanvas();
+        showToast('ベーステンプレート画像を読み込みました');
+      } catch (err) {
+        console.error(err);
+        showToast('テンプレート画像の読み込みに失敗しました');
+      }
+    }
+
+    /**
+     * イベントリスナー登録
+     */
+    function bindEvents() {
+      // ベーステンプレート画像アップロード
+      el.templateDropzone.addEventListener('click', () => el.templateFileInput.click());
+      el.templateFileInput.addEventListener('change', (e) => handleTemplateFile(e.target.files[0]));
+      el.templateDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.templateDropzone.classList.add('dragover');
+      });
+      el.templateDropzone.addEventListener('dragleave', () => el.templateDropzone.classList.remove('dragover'));
+      el.templateDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.templateDropzone.classList.remove('dragover');
+        handleTemplateFile(e.dataTransfer.files[0]);
+      });
+
+      // テンプレート解除
+      document.getElementById('btn-clear-template').addEventListener('click', () => {
+        state.templateImage = null;
+        el.templateFileInput.value = '';
+        el.templateStatusBadge.textContent = '標準レプリカ使用中';
+        el.templateLoadedControls.classList.add('hidden');
+        renderCanvas();
+        showToast('標準レプリカに戻しました');
+      });
+
+      // ヘッダー文字モード切替
+      document.querySelectorAll('.header-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.templateHeaderMode = btn.dataset.headerMode;
+          document.querySelectorAll('.header-mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          el.blankAdjustBox.classList.toggle('hidden', state.templateHeaderMode !== 'fill-blanks');
+          renderCanvas();
+        });
+      });
+
+      // 空欄差し込みスライダー
+      const bindBlankSlider = (id, key, suffix) => {
+        const input = document.getElementById(id);
+        const valEl = document.getElementById(id + '-val');
+        input.addEventListener('input', () => {
+          state.blanks[key] = Number(input.value);
+          valEl.textContent = input.value + suffix;
+          renderCanvas();
+        });
+      };
+      bindBlankSlider('blank-h-x', 'hx', '%');
+      bindBlankSlider('blank-h-y', 'hy', '%');
+      bindBlankSlider('blank-h-size', 'hSize', 'px');
+      bindBlankSlider('blank-s-x', 'sx', '%');
+      bindBlankSlider('blank-s-y', 'sy', '%');
+      bindBlankSlider('blank-s-size', 'sSize', 'px');
+
+      document.getElementById('btn-reset-blanks').addEventListener('click', () => {
+        state.blanks = { hx: 27.0, hy: 10.2, hSize: 40, sx: 20.0, sy: 14.3, sSize: 22 };
+        document.getElementById('blank-h-x').value = 27.0;
+        document.getElementById('blank-h-x-val').textContent = '27%';
+        document.getElementById('blank-h-y').value = 10.2;
+        document.getElementById('blank-h-y-val').textContent = '10.2%';
+        document.getElementById('blank-h-size').value = 40;
+        document.getElementById('blank-h-size-val').textContent = '40px';
+        document.getElementById('blank-s-x').value = 20.0;
+        document.getElementById('blank-s-x-val').textContent = '20%';
+        document.getElementById('blank-s-y').value = 14.3;
+        document.getElementById('blank-s-y-val').textContent = '14.3%';
+        document.getElementById('blank-s-size').value = 22;
+        document.getElementById('blank-s-size-val').textContent = '22px';
+        renderCanvas();
+      });
+
+      // グリッド領域微調整スライダー
+      const bindRegionSlider = (id, side) => {
+        const input = document.getElementById(id);
+        const valEl = document.getElementById(id + '-val');
+        input.addEventListener('input', () => {
+          state.regions.grid[side] = Number(input.value) / 100;
+          valEl.textContent = Number(input.value).toFixed(1) + '%';
+          renderCanvas();
+        });
+      };
+      bindRegionSlider('region-top', 'top');
+      bindRegionSlider('region-bottom', 'bottom');
+      bindRegionSlider('region-left', 'left');
+      bindRegionSlider('region-right', 'right');
+
+      document.getElementById('btn-reset-regions').addEventListener('click', () => {
+        state.regions.grid = { top: 0.220, bottom: 0.832, left: 0.085, right: 0.915 };
+        document.getElementById('region-top').value = 22.0;
+        document.getElementById('region-top-val').textContent = '22.0%';
+        document.getElementById('region-bottom').value = 83.2;
+        document.getElementById('region-bottom-val').textContent = '83.2%';
+        document.getElementById('region-left').value = 8.5;
+        document.getElementById('region-left-val').textContent = '8.5%';
+        document.getElementById('region-right').value = 91.5;
+        document.getElementById('region-right-val').textContent = '91.5%';
+        renderCanvas();
+      });
+
+      // 言語変更
+      el.langSelect.addEventListener('change', (e) => {
+        state.langCode = e.target.value;
+        const lang = getCurrentLang();
+        state.target = lang.samples[0];
+        el.targetInput.value = state.target;
+        el.rtlBadge.classList.toggle('hidden', !lang.rtl);
+
+        // 日本語以外を選んだ場合、テンプレート読込中なら自動で多言語上書きモードへ
+        if (state.templateImage && state.langCode !== 'ja' && state.templateHeaderMode === 'fill-blanks') {
+          document.querySelector('.header-mode-btn[data-header-mode="overwrite"]').click();
+        }
+        renderCanvas();
+      });
+
+      // お題入力＆サンプル切替
+      el.targetInput.addEventListener('input', (e) => {
+        state.target = e.target.value;
+        renderCanvas();
+      });
+      document.getElementById('btn-sample-target').addEventListener('click', () => {
+        const lang = getCurrentLang();
+        const idx = (lang.samples.indexOf(state.target) + 1) % lang.samples.length;
+        state.target = lang.samples[idx];
+        el.targetInput.value = state.target;
+        renderCanvas();
+      });
+
+      // 自動ボタン切替＆手動テキスト
+      el.autoSwitchBtn.addEventListener('change', (e) => {
+        state.autoSwitchBtn = e.target.checked;
+        renderCanvas();
+      });
+      el.customHeading.addEventListener('input', (e) => { state.customHeading = e.target.value; renderCanvas(); });
+      el.customSubtitle.addEventListener('input', (e) => { state.customSubtitle = e.target.value; renderCanvas(); });
+      el.customButton.addEventListener('input', (e) => { state.customButton = e.target.value; renderCanvas(); });
+      el.customPrivacy.addEventListener('input', (e) => { state.customPrivacy = e.target.value; renderCanvas(); });
+      document.getElementById('btn-reset-text').addEventListener('click', () => {
+        state.customHeading = '';
+        state.customSubtitle = '';
+        state.customButton = '';
+        state.customPrivacy = '';
+        el.customHeading.value = '';
+        el.customSubtitle.value = '';
+        el.customButton.value = '';
+        el.customPrivacy.value = '';
+        renderCanvas();
+        showToast('手動編集をリセットしました');
+      });
+
+      // グリッドサイズ切替
+      document.querySelectorAll('.grid-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gridSize = Number(btn.dataset.grid);
+          state.selectedTiles.clear();
+          document.querySelectorAll('.grid-size-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderTileSlots();
+          renderCanvas();
+        });
+      });
+
+      // 画像モード切替
+      document.querySelectorAll('.img-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.imageMode = btn.dataset.imgMode;
+          document.querySelectorAll('.img-mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          el.singleModePanel.classList.toggle('hidden', state.imageMode !== 'single');
+          el.individualModePanel.classList.toggle('hidden', state.imageMode !== 'individual');
+          renderCanvas();
+        });
+      });
+
+      // 1枚分割モード：画像読込
+      const handleSingleImage = async (file) => {
+        if (!file || !file.type.startsWith('image/')) return;
+        state.singleImage = await loadImageFromFile(file);
+        renderCanvas();
+        showToast('グリッド画像を読み込みました');
+      };
+      el.singleDropzone.addEventListener('click', () => el.singleFileInput.click());
+      el.singleFileInput.addEventListener('change', (e) => handleSingleImage(e.target.files[0]));
+      el.singleDropzone.addEventListener('dragover', (e) => { e.preventDefault(); el.singleDropzone.classList.add('dragover'); });
+      el.singleDropzone.addEventListener('dragleave', () => el.singleDropzone.classList.remove('dragover'));
+      el.singleDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.singleDropzone.classList.remove('dragover');
+        handleSingleImage(e.dataTransfer.files[0]);
+      });
+
+      // ズーム・パン
+      document.getElementById('zoom-slider').addEventListener('input', (e) => {
+        state.zoom = Number(e.target.value);
+        document.getElementById('zoom-val').textContent = state.zoom + '%';
+        renderCanvas();
+      });
+      document.getElementById('pan-x-slider').addEventListener('input', (e) => {
+        state.panX = Number(e.target.value);
+        document.getElementById('pan-x-val').textContent = state.panX + '%';
+        renderCanvas();
+      });
+      document.getElementById('pan-y-slider').addEventListener('input', (e) => {
+        state.panY = Number(e.target.value);
+        document.getElementById('pan-y-val').textContent = state.panY + '%';
+        renderCanvas();
+      });
+      document.getElementById('btn-reset-transform').addEventListener('click', () => {
+        state.zoom = 100; state.panX = 0; state.panY = 0;
+        document.getElementById('zoom-slider').value = 100;
+        document.getElementById('pan-x-slider').value = 0;
+        document.getElementById('pan-y-slider').value = 0;
+        document.getElementById('zoom-val').textContent = '100%';
+        document.getElementById('pan-x-val').textContent = '0%';
+        document.getElementById('pan-y-val').textContent = '0%';
+        renderCanvas();
+      });
+
+      // 個別タイルモード：一括＆個別
+      el.bulkFileInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files).slice(0, state.gridSize * state.gridSize);
+        if (!files.length) return;
+        for (let i = 0; i < files.length; i++) {
+          state.tileImages[i] = await loadImageFromFile(files[i]);
+        }
+        renderTileSlots();
+        renderCanvas();
+        showToast(`${files.length}枚の画像をタイルに配置しました`);
+      });
+      el.singleSlotFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        state.tileImages[state.activeSlotIndex] = await loadImageFromFile(file);
+        renderTileSlots();
+        renderCanvas();
+      });
+      document.getElementById('btn-clear-all-tiles').addEventListener('click', () => {
+        state.tileImages = Array(16).fill(null);
+        renderTileSlots();
+        renderCanvas();
+        showToast('個別タイルの画像をクリアしました');
+      });
+
+      // カラー設定
+      el.themeColor.addEventListener('input', (e) => {
+        state.themeColor = e.target.value;
+        el.themeColorHex.textContent = state.themeColor.toUpperCase();
+        renderCanvas();
+      });
+      document.querySelectorAll('.swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.themeColor = btn.dataset.color;
+          el.themeColor.value = state.themeColor;
+          el.themeColorHex.textContent = state.themeColor.toUpperCase();
+          renderCanvas();
+        });
+      });
+
+      // Canvas上のタイルクリックで選択トグル
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = (e.clientX - rect.left) / rect.width;
+        const cy = (e.clientY - rect.top) / rect.height;
+        const gr = state.regions.grid;
+
+        if (cx >= gr.left && cx <= gr.right && cy >= gr.top && cy <= gr.bottom) {
+          const n = state.gridSize;
+          const col = Math.min(n - 1, Math.floor(((cx - gr.left) / (gr.right - gr.left)) * n));
+          const row = Math.min(n - 1, Math.floor(((cy - gr.top) / (gr.bottom - gr.top)) * n));
+          const idx = row * n + col;
+          if (state.selectedTiles.has(idx)) {
+            state.selectedTiles.delete(idx);
+          } else {
+            state.selectedTiles.add(idx);
+          }
+          renderCanvas();
+        }
+      });
+
+      // 選択全解除
+      document.getElementById('btn-clear-selection').addEventListener('click', () => {
+        state.selectedTiles.clear();
+        renderCanvas();
+      });
+
+      // サンプル画像適用
+      document.getElementById('btn-apply-demo').addEventListener('click', () => {
+        const demo = createDemoSceneImage();
+        demo.onload = () => {
+          state.singleImage = demo;
+          state.imageMode = 'single';
+          document.querySelector('.img-mode-btn[data-img-mode="single"]').click();
+          state.selectedTiles = new Set([1, 4]);
+          renderCanvas();
+          showToast('サンプル画像を適用しました');
+        };
+      });
+
+      // PNGダウンロード
+      document.getElementById('btn-download-png').addEventListener('click', () => {
+        try {
+          const link = document.createElement('a');
+          link.download = `recaptcha_${state.langCode}_${Date.now()}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('PNG画像をダウンロードしました');
+        } catch (err) {
+          console.error(err);
+          showToast('ダウンロードに失敗しました');
+        }
+      });
+
+      // クリップボードにコピー
+      document.getElementById('btn-copy-png').addEventListener('click', () => {
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            showToast('画像の生成に失敗しました');
+            return;
+          }
+          if (navigator.clipboard && window.ClipboardItem) {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              showToast('画像をクリップボードにコピーしました');
+              return;
+            } catch (err) {
+              console.warn('Clipboard API error:', err);
+            }
+          }
+          showToast('この環境ではコピー非対応のためダウンロードをご利用ください');
+        }, 'image/png');
+      });
+    }
+
+    /**
+     * 初期化
+     */
+    async function init() {
+      initLanguageSelect();
+      el.targetInput.value = state.target;
+      renderTileSlots();
+      bindEvents();
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      renderCanvas();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
