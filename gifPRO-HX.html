@@ -150,9 +150,9 @@
         </button>
         <label for="videoFileInput" class="hx-btn-accent cursor-pointer px-2.5 py-1.5 text-xs inline-flex items-center gap-1">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-          <span>動画選択</span>
+          <span>動画/画像選択</span>
         </label>
-        <input id="videoFileInput" type="file" accept=".gif,.ogv,.avi,.mp4,.mov,image/gif,video/ogg,video/x-msvideo,video/avi,video/mp4,video/quicktime" class="hidden" />
+        <input id="videoFileInput" type="file" accept=".gif,.ogv,.avi,.mp4,.mov,.png,.jpg,.jpeg,.webp,.bmp,.svg,image/*,video/ogg,video/x-msvideo,video/avi,video/mp4,video/quicktime" class="hidden" />
       </div>
     </div>
   </header>
@@ -235,8 +235,8 @@
 
           <div id="dragOverlay" class="hidden absolute inset-0 bg-[#ff9500]/30 border-4 border-dashed border-[#ff9500] flex flex-col items-center justify-center gap-2 z-10 pointer-events-none">
             <i data-lucide="file-video" class="w-10 h-10 text-white"></i>
-            <p class="text-sm font-black bg-black text-[#ff9500] px-3 py-1">動画ファイルをドロップ</p>
-            <p class="text-xs font-mono-hx bg-black text-white px-2 py-0.5">.GIF / .OGV / .AVI / .MP4 / .MOV</p>
+            <p class="text-sm font-black bg-black text-[#ff9500] px-3 py-1">動画 / 画像 / GIF をドロップ</p>
+            <p class="text-xs font-mono-hx bg-black text-white px-2 py-0.5">.PNG / .JPG / .WEBP / .GIF / .MP4 / .MOV / .AVI / .OGV</p>
           </div>
         </div>
 
@@ -801,7 +801,15 @@
             <span class="text-[11px] font-black text-accent">STAGE 2 // WEBGL SHADERS (200) <span class="ml-1 px-1 py-0.5 text-[9px] bg-[#ff9500] text-black">複数選択可</span></span>
             <span id="activeShaderName" class="text-[10px] font-mono-hx font-bold truncate max-w-[155px]">OFF</span>
           </div>
-          <div id="shadersGrid" class="grid grid-cols-2 gap-1.5 max-h-[280px] overflow-y-auto pr-1"></div>
+          <div id="shaderCatTabs" class="flex items-center gap-1 flex-wrap">
+            <button type="button" data-shcat="all" class="hx-tab active px-1.5 py-0.5 text-[10px]">全(200)</button>
+            <button type="button" data-shcat="color" class="hx-tab px-1.5 py-0.5 text-[10px]">色・カラー</button>
+            <button type="button" data-shcat="glow" class="hx-tab px-1.5 py-0.5 text-[10px]">発光・エッジ</button>
+            <button type="button" data-shcat="distort" class="hx-tab px-1.5 py-0.5 text-[10px]">歪み・レンズ</button>
+            <button type="button" data-shcat="geo" class="hx-tab px-1.5 py-0.5 text-[10px]">幾何・モザイク</button>
+            <button type="button" data-shcat="retro" class="hx-tab px-1.5 py-0.5 text-[10px]">レトロ・ノイズ</button>
+          </div>
+          <div id="shadersGrid" class="grid grid-cols-2 gap-1.5 max-h-[250px] overflow-y-auto pr-1"></div>
           <div class="pt-1.5 border-t border-[var(--border)]">
             <div class="flex justify-between text-[10px] mb-1"><span class="text-sub font-bold">通常シェーダー強度 (GLSL)</span><span id="shaderIntensityVal" class="font-mono-hx text-accent font-bold">80%</span></div>
             <input id="shaderIntensityRange" type="range" min="10" max="100" step="5" value="80" class="w-full" />
@@ -814,7 +822,14 @@
             <span class="text-[11px] font-black text-accent">STAGE 3 // SPECIAL SHADERS (100) <span class="ml-1 px-1 py-0.5 text-[9px] bg-[#ff9500] text-black">複数選択可</span></span>
             <span id="activeSpecialName" class="text-[10px] font-mono-hx font-bold truncate max-w-[155px]">OFF</span>
           </div>
-          <div id="specialShadersGrid" class="grid grid-cols-2 gap-1.5 max-h-[280px] overflow-y-auto pr-1"></div>
+          <div id="specialCatTabs" class="flex items-center gap-1 flex-wrap">
+            <button type="button" data-spcat="all" class="hx-tab active px-1.5 py-0.5 text-[10px]">全(100)</button>
+            <button type="button" data-spcat="color" class="hx-tab px-1.5 py-0.5 text-[10px]">色・プリズム</button>
+            <button type="button" data-spcat="cyber" class="hx-tab px-1.5 py-0.5 text-[10px]">サイバー・HUD</button>
+            <button type="button" data-spcat="space" class="hx-tab px-1.5 py-0.5 text-[10px]">空間・ワープ</button>
+            <button type="button" data-spcat="energy" class="hx-tab px-1.5 py-0.5 text-[10px]">衝撃・炎・雷</button>
+          </div>
+          <div id="specialShadersGrid" class="grid grid-cols-2 gap-1.5 max-h-[250px] overflow-y-auto pr-1"></div>
           <div class="pt-1.5 border-t border-[var(--border)]">
             <div class="flex justify-between text-[10px] mb-1"><span class="text-sub font-bold">特殊シェーダー強度 (PASS 2)</span><span id="specialIntensityVal" class="font-mono-hx text-accent font-bold">85%</span></div>
             <input id="specialIntensityRange" type="range" min="10" max="100" step="5" value="85" class="w-full" />
@@ -2092,6 +2107,36 @@
     })();
 
 
+
+    // --- Assign genres to all 200 Standard Shaders & 100 Special Shaders ---
+    const SHADER_CAT_LABELS = {
+      all: '全', color: '色・カラー', glow: '発光・エッジ',
+      distort: '歪み・レンズ', geo: '幾何・モザイク', retro: 'レトロ・ノイズ'
+    };
+    const SPECIAL_CAT_LABELS = {
+      all: '全', color: '色・プリズム', cyber: 'サイバー・HUD',
+      space: '空間・ワープ', energy: '衝撃・炎・雷'
+    };
+    function classifyStdShader(s) {
+      if (s.id === 'none') return 'all';
+      const txt = (s.name + ' ' + s.desc).toLowerCase();
+      if (/色|カラー|ルビー|サーマル|デュオトーン|lut|ポスタリ|ソラリ|ネガ|セピア|モノクロ|白黒|レインボー|虹|赤|青|緑|紫|黄|シアン|マゼンタ|オレンジ|ゴールド|シルバー|色相|分離|トーン|グレーディング|ヒート|ビビッド|チャンネル|温暖|寒冷|ウォーム|クール|ヴィンテージ/.test(txt)) return 'color';
+      if (/魚眼|レンズ|波|ディストーション|リップル|スワール|渦|歪み|曲面|ワープ|チェッカー|ピンチ|屈折|収縮|膨張|湾曲/.test(txt)) return 'distort';
+      if (/グリッド|タイル|万華鏡|ハッチ|ハーフトーン|ドット|モザイク|網点|ダイヤ|ピクセル|分割|格子|クロスハッチ/.test(txt)) return 'geo';
+      if (/crt|vhs|スキャン|グレイン|ノイズ|フィルム|レトロ|走査線|粒状|アーケード|グリッチ|ドット絵|紙/.test(txt)) return 'retro';
+      return 'glow';
+    }
+    function classifySpecialShader(s) {
+      if (s.id === 'none') return 'all';
+      const txt = (s.name + ' ' + s.desc).toLowerCase();
+      if (/レーザー|グリッド|hud|照準|レーダー|ヘックス|シールド|ホログラム|マトリックス|eq|イコライザー|サイバー|スキャン|ハニカム/.test(txt)) return 'cyber';
+      if (/ポータル|ワープ|ブラックホール|重力|オービット|クリスタル|クォンタム|ミラー|スライス|分裂|リフト|次元|時空|空間|万華鏡/.test(txt)) return 'space';
+      if (/衝撃波|ショック|ノヴァ|爆発|炎|インフェルノ|雷|ボルト|プラズマ|オーバードライブ|ジェネシス|電撃|火花|ストロボ|バースト|パルス/.test(txt)) return 'energy';
+      return 'color';
+    }
+    STANDARD_SHADERS.forEach((s) => { s.cat = classifyStdShader(s); });
+    SPECIAL_SHADERS.forEach((s) => { s.cat = classifySpecialShader(s); });
+
     const ALL_SHADERS_MAP = new Map();
     STANDARD_SHADERS.forEach((s) => ALL_SHADERS_MAP.set(s.id, s));
     SPECIAL_SHADERS.forEach((s) => ALL_SHADERS_MAP.set(s.id, s));
@@ -3308,6 +3353,10 @@
       showMotionOverlay: true,
       basicShapeCat: 'all',
       basicShapeId: 'bs_01',
+      shaderCat: 'all',
+      specialCat: 'all',
+      sourceImage: null,
+      sourceImageUrl: null,
       paintColor: '#ff9500',
       paintSize: 8,
       paintEraser: false,
@@ -3552,6 +3601,8 @@
       fxIntensityVal: document.getElementById('fxIntensityVal'),
       fxSpeedRange: document.getElementById('fxSpeedRange'),
       fxSpeedVal: document.getElementById('fxSpeedVal'),
+      shaderCatTabs: document.getElementById('shaderCatTabs'),
+      specialCatTabs: document.getElementById('specialCatTabs'),
       shadersGrid: document.getElementById('shadersGrid'),
       activeShaderName: document.getElementById('activeShaderName'),
       shaderIntensityRange: document.getElementById('shaderIntensityRange'),
@@ -3706,6 +3757,8 @@
       if (state.sourceType === 'white') {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, w, h);
+      } else if (state.sourceType === 'image' && state.sourceImage) {
+        ctx.drawImage(state.sourceImage, 0, 0, w, h);
       } else if (state.sourceType === 'gif' && state.gifFrames.length > 0) {
         const gf = getGifFrameAtTime(mappedT);
         if (gf) ctx.drawImage(gf, 0, 0, w, h);
@@ -4796,31 +4849,66 @@
       }
     }
 
+    function updateShaderCatCounts() {
+      if (els.shaderCatTabs) {
+        const counts = { all: 0, color: 0, glow: 0, distort: 0, geo: 0, retro: 0 };
+        for (const s of STANDARD_SHADERS) {
+          if (s.id === 'none') continue;
+          counts.all++;
+          if (counts[s.cat] !== undefined) counts[s.cat]++;
+        }
+        els.shaderCatTabs.querySelectorAll('[data-shcat]').forEach((btn) => {
+          const cat = btn.dataset.shcat;
+          btn.textContent = `${SHADER_CAT_LABELS[cat] || cat}(${counts[cat] ?? 0})`;
+          btn.classList.toggle('active', cat === state.shaderCat);
+        });
+      }
+      if (els.specialCatTabs) {
+        const counts = { all: 0, color: 0, cyber: 0, space: 0, energy: 0 };
+        for (const s of SPECIAL_SHADERS) {
+          if (s.id === 'none') continue;
+          counts.all++;
+          if (counts[s.cat] !== undefined) counts[s.cat]++;
+        }
+        els.specialCatTabs.querySelectorAll('[data-spcat]').forEach((btn) => {
+          const cat = btn.dataset.spcat;
+          btn.textContent = `${SPECIAL_CAT_LABELS[cat] || cat}(${counts[cat] ?? 0})`;
+          btn.classList.toggle('active', cat === state.specialCat);
+        });
+      }
+    }
+
     function renderShadersGrid() {
+      updateShaderCatCounts();
       els.shadersGrid.innerHTML = '';
-      for (const sh of STANDARD_SHADERS) {
+      const filtered = STANDARD_SHADERS.filter((sh) => sh.id === 'none' || state.shaderCat === 'all' || sh.cat === state.shaderCat);
+      for (const sh of filtered) {
         const orderIdx = sh.id === 'none' ? -1 : state.shaderIds.indexOf(sh.id);
         const isActive = sh.id === 'none' ? state.shaderIds.length === 0 : orderIdx >= 0;
         const orderBadge = orderIdx >= 0 ? `<span class="text-[9px] font-mono-hx font-black px-1 bg-[#ff9500] text-black shrink-0">#${orderIdx + 1}</span>` : '';
+        const catTag = sh.id === 'none' ? 'OFF' : (SHADER_CAT_LABELS[sh.cat] || 'GLSL').split('・')[0];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `hx-card text-left p-1.5 flex flex-col gap-0.5 ${isActive ? 'active' : ''}`;
-        btn.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="text-[11px] font-black truncate">${sh.name}</span><div class="flex items-center gap-0.5 shrink-0">${orderBadge}<span class="text-[9px] font-mono-hx font-black px-1 ${sh.id === 'none' ? 'bg-zinc-700 text-white' : 'bg-white text-black'}">${sh.id === 'none' ? 'OFF' : 'GLSL'}</span></div></div><span class="text-[10px] text-sub truncate">${sh.desc}</span>`;
+        btn.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="text-[11px] font-black truncate">${sh.name}</span><div class="flex items-center gap-0.5 shrink-0">${orderBadge}<span class="text-[9px] font-mono-hx font-black px-1 ${sh.id === 'none' ? 'bg-zinc-700 text-white' : 'bg-white text-black'}">${catTag}</span></div></div><span class="text-[10px] text-sub truncate">${sh.desc}</span>`;
         btn.addEventListener('click', () => { toggleMultiItem(state.shaderIds, sh.id); renderShadersGrid(); updatePipelineBar(); });
         els.shadersGrid.appendChild(btn);
       }
     }
 
     function renderSpecialShadersGrid() {
+      updateShaderCatCounts();
       els.specialShadersGrid.innerHTML = '';
-      for (const sh of SPECIAL_SHADERS) {
+      const filtered = SPECIAL_SHADERS.filter((sh) => sh.id === 'none' || state.specialCat === 'all' || sh.cat === state.specialCat);
+      for (const sh of filtered) {
         const orderIdx = sh.id === 'none' ? -1 : state.specialShaderIds.indexOf(sh.id);
         const isActive = sh.id === 'none' ? state.specialShaderIds.length === 0 : orderIdx >= 0;
         const orderBadge = orderIdx >= 0 ? `<span class="text-[9px] font-mono-hx font-black px-1 bg-white text-black shrink-0">#${orderIdx + 1}</span>` : '';
+        const catTag = sh.id === 'none' ? 'OFF' : (SPECIAL_CAT_LABELS[sh.cat] || 'SP').split('・')[0];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `hx-card text-left p-1.5 flex flex-col gap-0.5 ${isActive ? 'active-special' : ''}`;
-        btn.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="text-[11px] font-black truncate">${sh.name}</span><div class="flex items-center gap-0.5 shrink-0">${orderBadge}<span class="text-[9px] font-mono-hx font-black px-1 ${sh.id === 'none' ? 'bg-zinc-700 text-white' : 'bg-[#ff9500] text-black'}">${sh.id === 'none' ? 'OFF' : 'SP'}</span></div></div><span class="text-[10px] text-sub truncate">${sh.desc}</span>`;
+        btn.innerHTML = `<div class="flex items-center justify-between gap-1"><span class="text-[11px] font-black truncate">${sh.name}</span><div class="flex items-center gap-0.5 shrink-0">${orderBadge}<span class="text-[9px] font-mono-hx font-black px-1 ${sh.id === 'none' ? 'bg-zinc-700 text-white' : 'bg-[#ff9500] text-black'}">${catTag}</span></div></div><span class="text-[10px] text-sub truncate">${sh.desc}</span>`;
         btn.addEventListener('click', () => { toggleMultiItem(state.specialShaderIds, sh.id); renderSpecialShadersGrid(); updatePipelineBar(); });
         els.specialShadersGrid.appendChild(btn);
       }
@@ -5003,14 +5091,45 @@
       }
     }
 
-    const ALLOWED_EXTENSIONS = ['gif', 'ogv', 'avi', 'mp4', 'mov'];
+    const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'svg'];
+    const ALLOWED_EXTENSIONS = ['gif', 'ogv', 'avi', 'mp4', 'mov', ...IMAGE_EXTENSIONS];
     function getExt(name) { const i = name.lastIndexOf('.'); return i >= 0 ? name.slice(i + 1).toLowerCase() : ''; }
+
+    function loadImageAsSource(file) {
+      if (state.sourceImageUrl) URL.revokeObjectURL(state.sourceImageUrl);
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        els.sourceVideo.pause();
+        state.sourceImage = img;
+        state.sourceImageUrl = url;
+        state.sourceType = 'image';
+        state.videoName = (file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+        state.naturalWidth = img.naturalWidth || 1280;
+        state.naturalHeight = img.naturalHeight || 720;
+        state.duration = 5.0;
+        state.trimStart = 0.0;
+        state.trimEnd = 3.0;
+        state.currentTime = 0.0;
+        els.sourceBadge.textContent = `画像: ${file.name} (${state.naturalWidth}×${state.naturalHeight})`;
+        syncTrimUI();
+        if (typeof renderNleTimeline === 'function') renderNleTimeline();
+        showToast(`画像を読み込みました（${state.naturalWidth}×${state.naturalHeight}）。エフェクトやモーションを付けてGIF化できます。`, 'success');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('画像の読み込みに失敗しました。', 'error');
+      };
+      img.src = url;
+    }
 
     function loadVideoFile(file) {
       if (!file) return;
       const ext = getExt(file.name || '');
-      if (!ALLOWED_EXTENSIONS.includes(ext)) { showToast('対応拡張子は .gif / .ogv / .avi / .mp4 / .mov です。', 'error'); return; }
-      if (ext === 'gif') { loadGifBlobForEditing(file, file.name); return; }
+      const isImg = IMAGE_EXTENSIONS.includes(ext) || (file.type && file.type.startsWith('image/') && file.type !== 'image/gif');
+      if (ext === 'gif' || file.type === 'image/gif') { loadGifBlobForEditing(file, file.name); return; }
+      if (isImg) { loadImageAsSource(file); return; }
+      if (!ALLOWED_EXTENSIONS.includes(ext)) { showToast('対応形式は動画(.ogv/.avi/.mp4/.mov)・GIF(.gif)・画像(.png/.jpg/.webp/.bmp/.svg)です。', 'error'); return; }
       if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
       const url = URL.createObjectURL(file);
       state.videoUrl = url; state.videoName = file.name.replace(/\.[^.]+$/, '') || 'video';
@@ -5886,6 +6005,24 @@
         els.basicShapeModal.classList.remove('hidden');
       });
       els.shapePlaceDoneBtn.addEventListener('click', () => setCanvasMode('move'));
+
+      // Shader & Special Shader Genre Category Tabs
+      if (els.shaderCatTabs) {
+        els.shaderCatTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-shcat]');
+          if (!btn) return;
+          state.shaderCat = btn.dataset.shcat;
+          renderShadersGrid();
+        });
+      }
+      if (els.specialCatTabs) {
+        els.specialCatTabs.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-spcat]');
+          if (!btn) return;
+          state.specialCat = btn.dataset.spcat;
+          renderSpecialShadersGrid();
+        });
+      }
 
       // Mobile Pro Dock
       els.mobPlayBtn.addEventListener('click', () => els.playPauseBtn.click());
